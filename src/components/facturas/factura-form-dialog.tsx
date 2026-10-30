@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { apiFetch, ApiRequestError } from '@/lib/api'
 import type { ClinicaResponse, FacturaResponse, PlanResponse, ServicioResponse, SuscripcionResponse } from '@/types'
-import { calcularTotales, etiquetaPrecio, type ModoIva } from '@/lib/iva'
+import { calcularTotales, type ModoIva } from '@/lib/iva'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -224,7 +224,7 @@ export function FacturaFormDialog({
                       />
                     </div>
                     <div className="flex flex-col gap-1">
-                      {indice === 0 && <span className="text-xs text-muted-foreground">{etiquetaPrecio(modoIva).replace('Precio ', '')}</span>}
+                      {indice === 0 && <span className="text-xs text-muted-foreground">{modoIva === 'INCLUIDO' ? 'Precio c/IVA' : modoIva === 'AGREGADO' ? 'Precio s/IVA' : 'Precio'}</span>}
                       <Input
                         type="number"
                         min={0}
