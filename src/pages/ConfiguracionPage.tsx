@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils'
+import { calcularTotales, etiquetaPrecio, EVENTO_MODO_IVA, MODOS_IVA, type ModoIva } from '@/lib/iva'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { prepararLogo } from '@/lib/imagen'
 import { apiFetch, ApiRequestError } from '@/lib/api'
@@ -73,6 +75,7 @@ function LogoClinica({ logo, onCambio }: { logo: string | null; onCambio: (c: Cl
 function DatosClinica() {
   const [clinica, setClinica] = useState<ClinicaResponse | null>(null)
   const [valores, setValores] = useState({ nombre: '', nit: '', nrc: '', giro: '', telefono: '', direccion: '' })
+  const [modoIva, setModoIva] = useState<ModoIva>('INCLUIDO')
   const [guardando, setGuardando] = useState(false)
 
   useEffect(() => {
@@ -87,6 +90,7 @@ function DatosClinica() {
           telefono: c.telefono ?? '',
           direccion: c.direccion ?? '',
         })
+        setModoIva(c.modoIva)
       })
       .catch(() => toast.error('No se pudieron cargar los datos de la clínica'))
   }, [])
@@ -99,8 +103,9 @@ function DatosClinica() {
     event.preventDefault()
     setGuardando(true)
     try {
-      const c = await apiFetch<ClinicaResponse>('/api/v1/clinica', { method: 'PUT', body: valores })
+      const c = await apiFetch<ClinicaResponse>('/api/v1/clinica', { method: 'PUT', body: { ...valores, modoIva } })
       setClinica(c)
+      window.dispatchEvent(new CustomEvent(EVENTO_MODO_IVA, { detail: c.modoIva }))
       toast.success('Datos de la clínica guardados')
     } catch (err) {
       toast.error(mensajeError(err, 'No se pudieron guardar los datos'))
@@ -142,6 +147,27 @@ function DatosClinica() {
           <Input {...campo('direccion')} />
         </div>
       </div>
+      <fieldset className="mt-6 flex flex-col gap-2 border-t pt-5">
+        <legend className="mb-1 text-sm font-semibold text-tinta">IVA en sus cobros</legend>
+        <p className="mb-1 text-xs text-muted-foreground">Si tiene dudas, confírmelo con su contador.</p>
+        <div className="grid gap-2 md:grid-cols-3">
+          {MODOS_IVA.map((m) => (
+            <label
+              key={m.valor}
+              className={cn(
+                'flex cursor-pointer gap-3 rounded-lg border p-3 transition-colors',
+                modoIva === m.valor ? 'border-primary bg-info-suave/60 ring-1 ring-primary' : 'hover:border-primary/40',
+              )}
+            >
+              <input type="radio" name="modoIva" value={m.valor} checked={modoIva === m.valor} onChange={() => setModoIva(m.valor)} className="mt-0.5 size-4 accent-[var(--primary)]" />
+              <span>
+                <span className="block text-sm font-medium text-tinta">{m.titulo}</span>
+                <span className="block text-xs leading-relaxed text-muted-foreground">{m.detalle}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <div className="mt-5 flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">Estos datos aparecen en el encabezado de recetas y facturas impresas.</p>
         <Button type="submit" disabled={guardando}>
@@ -159,6 +185,16 @@ function ServiciosTarifas() {
   const [editandoId, setEditandoId] = useState<string | null>(null)
   const [edicion, setEdicion] = useState({ nombre: '', precio: '' })
   const [ocupado, setOcupado] = useState(false)
+  const [modoIva, setModoIva] = useState<ModoIva>('INCLUIDO')
+
+  useEffect(() => {
+    apiFetch<ClinicaResponse>('/api/v1/clinica')
+      .then((c) => setModoIva(c.modoIva))
+      .catch(() => {})
+    const alCambiar = (e: Event) => setModoIva((e as CustomEvent<ModoIva>).detail)
+    window.addEventListener(EVENTO_MODO_IVA, alCambiar)
+    return () => window.removeEventListener(EVENTO_MODO_IVA, alCambiar)
+  }, [])
 
   function cargar() {
     apiFetch<ServicioResponse[]>('/api/v1/servicios')
@@ -214,7 +250,7 @@ function ServiciosTarifas() {
           <Input id="servicio-nombre" required placeholder="Ej. Consulta general" value={nombre} onChange={(e) => setNombre(e.target.value)} />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="servicio-precio" className="text-xs">Precio sin IVA</Label>
+          <Label htmlFor="servicio-precio" className="text-xs">{etiquetaPrecio(modoIva)}</Label>
           <Input id="servicio-precio" required type="number" min={0} step="0.01" value={precio} onChange={(e) => setPrecio(e.target.value)} />
         </div>
         <Button type="submit" disabled={ocupado}>
@@ -228,8 +264,8 @@ function ServiciosTarifas() {
           <TableHeader>
             <TableRow>
               <TableHead>Servicio</TableHead>
-              <TableHead className="text-right">Precio sin IVA</TableHead>
-              <TableHead className="text-right">Con IVA</TableHead>
+              <TableHead className="text-right">{etiquetaPrecio(modoIva)}</TableHead>
+              <TableHead className="text-right">{modoIva === 'AGREGADO' ? 'El paciente paga' : modoIva === 'INCLUIDO' ? 'De eso, IVA' : ''}</TableHead>
               <TableHead>Estado</TableHead>
               <TableHead className="text-right">Acciones</TableHead>
             </TableRow>
@@ -263,7 +299,9 @@ function ServiciosTarifas() {
                 <TableRow key={s.id}>
                   <TableCell className="font-medium text-tinta">{s.nombre}</TableCell>
                   <TableCell className="text-right">${Number(s.precio).toFixed(2)}</TableCell>
-                  <TableCell className="text-right text-muted-foreground">${(Number(s.precio) * 1.13).toFixed(2)}</TableCell>
+                  <TableCell className="text-right text-muted-foreground">
+                    {modoIva === 'AGREGADO' ? `$${calcularTotales(Number(s.precio), 'AGREGADO').total.toFixed(2)}` : modoIva === 'INCLUIDO' ? `$${calcularTotales(Number(s.precio), 'INCLUIDO').iva.toFixed(2)}` : ''}
+                  </TableCell>
                   <TableCell><EstadoChip estado={s.activo ? 'ACTIVO' : 'INACTIVO'} /></TableCell>
                   <TableCell className="text-right">
                     <Button size="sm" variant="ghost" onClick={() => { setEditandoId(s.id); setEdicion({ nombre: s.nombre, precio: String(s.precio) }) }}>

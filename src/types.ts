@@ -168,6 +168,7 @@ export interface FacturaResponse {
   estado: string
   items: FacturaItemResponse[]
   creadoEn: string
+  modoIva: 'INCLUIDO' | 'AGREGADO' | 'NO_APLICA'
 }
 
 export interface DocumentoDteResponse {
@@ -241,6 +242,7 @@ export interface ClinicaResponse {
   direccion: string | null
   tipoPractica: string
   logoImagen: string | null
+  modoIva: 'INCLUIDO' | 'AGREGADO' | 'NO_APLICA'
 }
 
 export interface FarmaciaResponse {

@@ -553,14 +553,18 @@ export function ImprimirFacturaPage() {
           </table>
 
           <div className="mt-4 ml-auto w-64 [font-variant-numeric:tabular-nums]">
-            <div className="flex justify-between py-1">
-              <span className="text-slate-600">Subtotal</span>
-              <span>{dinero(f.subtotal)}</span>
-            </div>
-            <div className="flex justify-between py-1">
-              <span className="text-slate-600">IVA 13%</span>
-              <span>{dinero(f.iva)}</span>
-            </div>
+            {f.modoIva !== 'NO_APLICA' && (
+              <>
+                <div className="flex justify-between py-1">
+                  <span className="text-slate-600">{f.modoIva === 'INCLUIDO' ? 'Valor sin IVA' : 'Subtotal'}</span>
+                  <span>{dinero(f.subtotal)}</span>
+                </div>
+                <div className="flex justify-between py-1">
+                  <span className="text-slate-600">IVA 13 %{f.modoIva === 'INCLUIDO' ? ' (incluido)' : ''}</span>
+                  <span>{dinero(f.iva)}</span>
+                </div>
+              </>
+            )}
             <div className="flex justify-between py-2 text-base font-bold" style={{ borderTop: `2px solid ${AZUL}` }}>
               <span>Total</span>
               <span>{dinero(f.total)}</span>

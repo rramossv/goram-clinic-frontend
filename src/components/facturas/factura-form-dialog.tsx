@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { apiFetch, ApiRequestError } from '@/lib/api'
-import type { FacturaResponse, PlanResponse, ServicioResponse, SuscripcionResponse } from '@/types'
+import type { ClinicaResponse, FacturaResponse, PlanResponse, ServicioResponse, SuscripcionResponse } from '@/types'
+import { calcularTotales, etiquetaPrecio, type ModoIva } from '@/lib/iva'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -50,6 +51,7 @@ export function FacturaFormDialog({
   const [items, setItems] = useState<ItemFormulario[]>([{ ...ITEM_VACIO }])
   const [imprimir, setImprimir] = useState(true)
   const [enviando, setEnviando] = useState(false)
+  const [modoIva, setModoIva] = useState<ModoIva>('INCLUIDO')
 
   useEffect(() => {
     if (!open) return
@@ -60,6 +62,9 @@ export function FacturaFormDialog({
     apiFetch<ServicioResponse[]>('/api/v1/servicios')
       .then((data) => setServicios(data.filter((s) => s.activo)))
       .catch(() => setServicios([]))
+    apiFetch<ClinicaResponse>('/api/v1/clinica')
+      .then((c) => setModoIva(c.modoIva))
+      .catch(() => {})
 
     Promise.all([
       apiFetch<SuscripcionResponse>('/api/v1/suscripciones/actual'),
@@ -95,12 +100,11 @@ export function FacturaFormDialog({
     setItems((anteriores) => anteriores.filter((_, i) => i !== indice))
   }
 
-  const subtotal = items.reduce(
+  const suma = items.reduce(
     (acumulado, item) => acumulado + (Number(item.cantidad) || 0) * (Number(item.precioUnitario) || 0),
     0,
   )
-  const iva = Math.round(subtotal * 0.13 * 100) / 100
-  const total = subtotal + iva
+  const { subtotal, iva, total } = calcularTotales(suma, modoIva)
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -138,7 +142,13 @@ export function FacturaFormDialog({
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>Nueva factura</DialogTitle>
-            <DialogDescription>Los precios van sin IVA; el 13% se suma automáticamente.</DialogDescription>
+            <DialogDescription>
+              {modoIva === 'INCLUIDO'
+                ? 'Los precios ya incluyen IVA: el paciente paga el total que ve aquí.'
+                : modoIva === 'AGREGADO'
+                  ? 'Los precios van sin IVA; el 13 % se suma automáticamente.'
+                  : 'Su clínica no cobra IVA.'}
+            </DialogDescription>
           </DialogHeader>
 
           <div className="flex flex-col gap-5 py-4">
@@ -214,7 +224,7 @@ export function FacturaFormDialog({
                       />
                     </div>
                     <div className="flex flex-col gap-1">
-                      {indice === 0 && <span className="text-xs text-muted-foreground">Precio</span>}
+                      {indice === 0 && <span className="text-xs text-muted-foreground">{etiquetaPrecio(modoIva).replace('Precio ', '')}</span>}
                       <Input
                         type="number"
                         min={0}
@@ -246,14 +256,18 @@ export function FacturaFormDialog({
             </div>
 
             <div className="flex flex-col items-end gap-1 rounded-md bg-carton/60 p-3 text-sm [font-variant-numeric:tabular-nums]">
-              <div className="flex w-52 justify-between">
-                <span className="text-muted-foreground">Subtotal</span>
-                <span>${subtotal.toFixed(2)}</span>
-              </div>
-              <div className="flex w-52 justify-between">
-                <span className="text-muted-foreground">IVA (13%)</span>
-                <span>${iva.toFixed(2)}</span>
-              </div>
+              {modoIva !== 'NO_APLICA' && (
+                <>
+                  <div className="flex w-52 justify-between">
+                    <span className="text-muted-foreground">{modoIva === 'INCLUIDO' ? 'Valor sin IVA' : 'Subtotal'}</span>
+                    <span>${subtotal.toFixed(2)}</span>
+                  </div>
+                  <div className="flex w-52 justify-between">
+                    <span className="text-muted-foreground">IVA (13 %)</span>
+                    <span>${iva.toFixed(2)}</span>
+                  </div>
+                </>
+              )}
               <div className="flex w-52 justify-between border-t pt-1 text-base font-semibold text-tinta">
                 <span>Total</span>
                 <span>${total.toFixed(2)}</span>
