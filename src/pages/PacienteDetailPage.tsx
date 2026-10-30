@@ -27,7 +27,8 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { toast } from 'sonner'
-import { ArrowLeft, CalendarPlus, ChevronRight, Droplet, Pencil, Receipt, Stethoscope } from 'lucide-react'
+import { ArrowLeft, CalendarPlus, ChevronRight, Droplet, MoreHorizontal, Pencil, Receipt, Stethoscope, UserCheck, UserX } from 'lucide-react'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 
 function Dato({ etiqueta, valor }: { etiqueta: string; valor: React.ReactNode }) {
   return (
@@ -204,21 +205,35 @@ export function PacienteDetailPage() {
         }
         acciones={
           <>
-            <Button variant="outline" onClick={() => setDialogFacturaAbierto(true)}>
-              <Receipt />
-              Nueva factura
-            </Button>
-            <Button variant="outline" onClick={() => setDialogEditarAbierto(true)}>
-              <Pencil />
-              Editar
-            </Button>
-            <Button variant="outline" disabled={actualizandoActivo} onClick={() => (paciente.activo ? setConfirmarDesactivar(true) : cambiarActivo(true))}>
-              {paciente.activo ? 'Desactivar' : 'Activar'}
-            </Button>
-            <Button onClick={() => setDialogCitaAbierto(true)}>
+            <Button onClick={() => setDialogCitaAbierto(true)} className="sm:order-last">
               <CalendarPlus />
               Nueva cita
             </Button>
+            <Button variant="outline" onClick={() => setDialogFacturaAbierto(true)}>
+              <Receipt />
+              Facturar
+            </Button>
+            <Button variant="outline" onClick={() => setDialogEditarAbierto(true)} aria-label="Editar paciente">
+              <Pencil />
+              <span className="hidden sm:inline">Editar</span>
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="icon" aria-label="Más opciones del paciente">
+                  <MoreHorizontal />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  variant={paciente.activo ? 'destructive' : 'default'}
+                  disabled={actualizandoActivo}
+                  onSelect={() => (paciente.activo ? setConfirmarDesactivar(true) : cambiarActivo(true))}
+                >
+                  {paciente.activo ? <UserX /> : <UserCheck />}
+                  {paciente.activo ? 'Desactivar paciente' : 'Activar paciente'}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </>
         }
       />

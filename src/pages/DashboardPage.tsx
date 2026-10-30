@@ -209,7 +209,7 @@ export function DashboardPage() {
                         onClick={() => setCitaDetalle(cita)}
                         onKeyDown={(e) => e.key === 'Enter' && setCitaDetalle(cita)}
                         className={cn(
-                          'grid cursor-pointer transition-colors hover:bg-accent/45 grid-cols-[5.25rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-3 sm:grid-cols-[5.5rem_auto_minmax(0,1fr)_auto]',
+                          'grid cursor-pointer grid-cols-[5.25rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-3.5 transition-colors duration-150 hover:bg-accent/45 sm:grid-cols-[5.5rem_auto_minmax(0,1fr)_auto] sm:px-5',
                           esSiguiente && 'bg-info-suave/60',
                           cita.estado === 'EN_ESPERA' && 'bg-aviso-suave/50',
                           cita.estado === 'EN_CONSULTA' && 'bg-info-suave/70',
@@ -236,14 +236,17 @@ export function DashboardPage() {
                         </div>
                         <div className="col-start-2 flex flex-wrap items-center gap-2 sm:col-start-auto sm:justify-end">
                           {esSiguiente && (
-                            <span className="text-xs font-semibold tracking-wide text-info uppercase">Siguiente</span>
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-primary-foreground uppercase">
+                              <span className="size-1.5 rounded-full bg-current opacity-80" aria-hidden="true" />
+                              Siguiente
+                            </span>
                           )}
                           {cita.estado === 'EN_ESPERA' && (
                             <span className={cn('text-xs font-medium tabular-nums', minutosEspera(cita) >= 20 ? 'text-destructive' : 'text-aviso')}>
                               Espera {minutosEspera(cita)} min
                             </span>
                           )}
-                          <EstadoChip estado={cita.estado} />
+                          {cita.estado !== 'PROGRAMADA' && <EstadoChip estado={cita.estado} />}
                           {['PROGRAMADA', 'CONFIRMADA'].includes(cita.estado) && (
                             <Button
                               size="sm"

@@ -123,7 +123,7 @@ export function ConsultasPage() {
                           {c.motivo ?? 'Sin motivo registrado'} · {c.doctorNombre}
                         </p>
                       </div>
-                      <EstadoChip estado={c.estado} className="hidden sm:inline-flex" />
+                      {c.estado !== 'PROGRAMADA' && <EstadoChip estado={c.estado} className="hidden sm:inline-flex" />}
                       <span className="hidden items-center gap-1 text-sm font-medium text-primary md:inline-flex">
                         Atender
                         <ChevronRight className="size-4" />

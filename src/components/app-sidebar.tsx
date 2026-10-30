@@ -145,7 +145,9 @@ export function AppSidebar() {
         <div className="flex items-center gap-3">
           <MarcaGoRam />
           <div className="min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
-            <p className="text-[15px] font-semibold tracking-[-0.01em] text-sidebar-accent-foreground">GoRam Clinic</p>
+            <p className="font-heading text-base font-bold tracking-[-0.01em] text-sidebar-accent-foreground">
+              GoRam <span className="font-normal">Clinic</span>
+            </p>
             <p className="truncate text-xs text-sidebar-foreground/65">{sesion?.clinicaNombre ?? (consultorio ? 'Consultorio individual' : 'Clínica')}</p>
           </div>
         </div>

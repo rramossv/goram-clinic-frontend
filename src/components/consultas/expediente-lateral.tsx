@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { ConsultaResponse, PacienteResponse } from '@/types'
 import { edadLegible, fechaCorta, presion, tieneAlergias } from '@/lib/clinica'
 import { AvatarPaciente } from '@/components/avatar-paciente'
-import { AlertTriangle, ChevronRight, Droplet, Pill } from 'lucide-react'
+import { AlertTriangle, ChevronDown, ChevronRight, Droplet, Pill } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 function Dato({ etiqueta, children }: { etiqueta: string; children: React.ReactNode }) {
   return (
@@ -35,10 +37,11 @@ interface Props {
 export function ExpedienteLateral({ paciente, anteriores }: Props) {
   const sexo = paciente.sexo === 'F' ? 'Femenino' : paciente.sexo === 'M' ? 'Masculino' : null
   const edad = edadLegible(paciente.fechaNacimiento)
+  const [abierto, setAbierto] = useState(false)
 
   return (
     <aside className="flex flex-col gap-4 rounded-lg border bg-card p-4">
-      <div className="flex items-center gap-3">
+      <div className="hidden items-center gap-3 xl:flex">
         <AvatarPaciente id={paciente.id} nombre={paciente.nombre} tamano="lg" />
         <div className="min-w-0">
           <p className="truncate font-semibold text-tinta">{paciente.nombre}</p>
@@ -65,6 +68,17 @@ export function ExpedienteLateral({ paciente, anteriores }: Props) {
         </Dato>
       )}
 
+      {/* en el telefono y la tablet el resto del expediente se pliega para llegar rapido a la consulta */}
+      <button
+        type="button"
+        onClick={() => setAbierto((a) => !a)}
+        aria-expanded={abierto}
+        className="-my-1 flex items-center justify-between gap-2 rounded-md py-1 text-left text-sm font-medium text-primary xl:hidden"
+      >
+        {abierto ? 'Ocultar expediente' : `Ver antecedentes y ${anteriores.length ? `${anteriores.length} consultas anteriores` : 'medicamentos'}`}
+        <ChevronDown className={cn('size-4 transition-transform', abierto && 'rotate-180')} />
+      </button>
+      <div className={cn('flex-col gap-4 xl:flex', abierto ? 'flex' : 'hidden')}>
       {paciente.antecedentes && <Dato etiqueta="Antecedentes">{paciente.antecedentes}</Dato>}
       {paciente.medicamentosActuales && (
         <Dato etiqueta="Medicamentos actuales">
@@ -120,6 +134,7 @@ export function ExpedienteLateral({ paciente, anteriores }: Props) {
         <Link to={`/pacientes/${paciente.id}`} className="text-sm font-medium text-primary hover:underline">
           Ver expediente completo
         </Link>
+      </div>
       </div>
     </aside>
   )

@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/public-sans";
+@import "@fontsource-variable/instrument-sans";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -12,7 +13,8 @@
  * archivo por digito, reservada para identificar pacientes y estados.
  */
 @theme inline {
-    --font-heading: var(--font-sans);
+    /* titulos con la voz de la marca (la misma de la portada y el ingreso) */
+    --font-heading: 'Instrument Sans Variable', 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
     --font-sans: 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
     --color-carton: var(--carton);
     --color-carton-foreground: var(--carton-foreground);
@@ -72,8 +74,8 @@
     --card-foreground: oklch(0.255 0.038 256);
     --popover: oklch(0.996 0.002 240);
     --popover-foreground: oklch(0.255 0.038 256);
-    /* azul de carton prensado: acciones principales y seleccion */
-    --primary: oklch(0.355 0.075 255);
+    /* azul de la marca GoRam (#0B5E99): acciones principales y seleccion */
+    --primary: oklch(0.465 0.115 248);
     --primary-foreground: oklch(0.985 0.004 240);
     --secondary: oklch(0.946 0.012 245);
     --secondary-foreground: oklch(0.3 0.05 256);
@@ -84,7 +86,7 @@
     --destructive: oklch(0.53 0.185 27);
     --border: oklch(0.895 0.012 245);
     --input: oklch(0.865 0.015 245);
-    --ring: oklch(0.56 0.11 252);
+    --ring: oklch(0.6 0.12 245);
     /* segunda capa neutra: encabezados de tabla, barras, columna de horas */
     --carton: oklch(0.948 0.012 245);
     --carton-foreground: oklch(0.42 0.04 255);
@@ -96,7 +98,7 @@
     --info: oklch(0.45 0.11 255);
     --info-suave: oklch(0.945 0.025 250);
     --peligro-suave: oklch(0.955 0.03 25);
-    --chart-1: oklch(0.355 0.075 255);
+    --chart-1: oklch(0.465 0.115 248);
     --chart-2: oklch(0.47 0.095 168);
     --chart-3: oklch(0.6 0.13 75);
     --chart-4: oklch(0.53 0.14 52);
@@ -191,6 +193,26 @@
   h1, h2, h3 {
     text-wrap: balance;
   }
+  h1 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.012em;
+    word-spacing: 0.04em;
+  }
+  /* foco visible y consistente en todo control */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* barras de desplazamiento discretas en paneles con scroll propio */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in oklch, var(--muted-foreground) 35%, transparent);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in oklch, var(--muted-foreground) 55%, transparent); }
+  ::-webkit-scrollbar-track { background: transparent; }
 }
 
 /* el unico movimiento de autor: la hoja entra al cambiar de modulo */

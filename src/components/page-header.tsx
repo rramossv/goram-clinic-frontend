@@ -22,7 +22,7 @@ export function PageHeader({ titulo, descripcion, acciones, inicio, className }:
       <div className="flex min-w-0 items-start gap-3">
         {inicio}
         <div className="min-w-0">
-          <h1 className="text-[1.375rem] leading-tight font-semibold tracking-[-0.015em] text-tinta">{titulo}</h1>
+          <h1 className="text-[1.5rem] leading-tight font-semibold tracking-[-0.012em] [word-spacing:0.04em] text-tinta md:text-[1.75rem]">{titulo}</h1>
           {descripcion && <div className="mt-1 text-sm text-muted-foreground">{descripcion}</div>}
         </div>
       </div>
