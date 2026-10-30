@@ -35,7 +35,7 @@ export function FarmaciasConfig() {
     event.preventDefault()
     const url = normalizarUrl(valores.url)
     if (!url) {
-      toast.error('Escribí la dirección del sitio, por ejemplo farmavalue.com')
+      toast.error('Escriba la dirección del sitio, por ejemplo farmavalue.com')
       return
     }
     const busqueda = valores.urlBusqueda.trim() ? normalizarUrl(valores.urlBusqueda) : ''
@@ -101,7 +101,7 @@ export function FarmaciasConfig() {
             onChange={(e) => setValores((v) => ({ ...v, urlBusqueda: e.target.value }))}
           />
           <p className="text-xs text-muted-foreground">
-            Si la farmacia tiene una dirección de búsqueda, escribí {'{medicamento}'} donde va el producto y el sistema abrirá la búsqueda ya hecha.
+            Si la farmacia tiene una dirección de búsqueda, escriba {'{medicamento}'} donde va el producto y el sistema abrirá la búsqueda ya hecha.
           </p>
         </div>
         <div className="flex justify-end gap-2 sm:col-span-2">

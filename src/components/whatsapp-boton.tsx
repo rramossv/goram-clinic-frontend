@@ -35,7 +35,7 @@ export function WhatsAppBoton({ pacienteId, mensaje, etiqueta = 'WhatsApp', vari
       const telefono = telefonoWhatsApp(paciente.telefono)
       if (!telefono) {
         ventana?.close()
-        toast.error(`${paciente.nombre} no tiene un teléfono válido registrado. Agregalo en su ficha.`)
+        toast.error(`${paciente.nombre} no tiene un teléfono válido registrado. Agréguelo en su ficha.`)
         return
       }
       const url = enlaceWhatsApp(telefono, mensaje(paciente))

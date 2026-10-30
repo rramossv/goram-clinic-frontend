@@ -189,7 +189,7 @@ export function AtencionPage() {
         setForm(inicial)
         setEditando(!actual || restaurado)
         if (restaurado) {
-          toast('Recuperamos el borrador que dejaste sin guardar', {
+          toast('Recuperamos el borrador que quedó sin guardar', {
             action: {
               label: 'Descartar',
               onClick: () => {
@@ -201,7 +201,7 @@ export function AtencionPage() {
           })
         }
       } catch (err) {
-        toast.error(err instanceof ApiRequestError && err.status === 403 ? 'No tenés acceso a las notas clínicas' : 'No se pudo abrir la consulta')
+        toast.error(err instanceof ApiRequestError && err.status === 403 ? 'No tiene acceso a las notas clínicas' : 'No se pudo abrir la consulta')
         navigate('/consultas')
       } finally {
         if (!cancelado) setCargando(false)
@@ -283,7 +283,7 @@ export function AtencionPage() {
       setPlantillas((ps) => [...ps, nueva].sort((a, b) => a.nombre.localeCompare(b.nombre)))
       setPlantillaDialogo(false)
       setNombrePlantilla('')
-      toast.success('Plantilla guardada; la encontrás en el menú Plantillas')
+      toast.success('Plantilla guardada; la encuentra en el menú Plantillas')
     } catch (err) {
       toast.error(err instanceof ApiRequestError ? (err.body?.message ?? 'No se pudo guardar la plantilla') : 'No se pudo conectar con el servidor')
     }
@@ -304,7 +304,7 @@ export function AtencionPage() {
     if (!cita) return
     const s = signosANumeros(form.signos)
     if ((s.presionSistolica === null) !== (s.presionDiastolica === null)) {
-      toast.error('Completá la presión arterial con los dos valores (ej. 120/80)')
+      toast.error('Complete la presión arterial con los dos valores (ej. 120/80)')
       return
     }
     // la pestana de impresion se abre dentro del clic: si se abre despues de
@@ -341,7 +341,7 @@ export function AtencionPage() {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (err) {
       ventana?.close()
-      toast.error(err instanceof ApiRequestError ? (err.body?.message ?? 'Revisá los datos: hay un valor fuera de rango') : 'No se pudo conectar con el servidor')
+      toast.error(err instanceof ApiRequestError ? (err.body?.message ?? 'Revise los datos: hay un valor fuera de rango') : 'No se pudo conectar con el servidor')
     } finally {
       setEnviando(false)
     }
@@ -384,7 +384,7 @@ export function AtencionPage() {
           <FilePlus2 />
           Incapacidad médica
         </DropdownMenuItem>
-        {!consulta && <p className="px-2 py-1.5 text-xs text-muted-foreground">Guardá la consulta para emitir documentos.</p>}
+        {!consulta && <p className="px-2 py-1.5 text-xs text-muted-foreground">Guarde la consulta para emitir documentos.</p>}
       </DropdownMenuContent>
     </DropdownMenu>
   )
@@ -400,7 +400,7 @@ export function AtencionPage() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72">
         <DropdownMenuLabel>Usar una plantilla</DropdownMenuLabel>
-        {plantillas.length === 0 && <p className="px-2 pb-2 text-xs text-muted-foreground">Todavía no tenés plantillas. Guardá una consulta típica para reutilizarla.</p>}
+        {plantillas.length === 0 && <p className="px-2 pb-2 text-xs text-muted-foreground">Todavía no tiene plantillas. Guarde una consulta típica para reutilizarla.</p>}
         {plantillas.map((p) => (
           <DropdownMenuItem key={p.id} onSelect={() => aplicarPlantilla(p)} className="group justify-between">
             <span className="truncate">{p.nombre}</span>
@@ -551,7 +551,7 @@ export function AtencionPage() {
               />
             </Hoja>
 
-            <Hoja titulo="Signos vitales" descripcion={anterior ? `Debajo de cada campo ves el valor de la consulta anterior (${new Date(anterior.citaFechaHora).toLocaleDateString('es-SV', { day: 'numeric', month: 'short' })}).` : 'Los valores fuera de rango se marcan solos.'}>
+            <Hoja titulo="Signos vitales" descripcion={anterior ? `Debajo de cada campo verá el valor de la consulta anterior (${new Date(anterior.citaFechaHora).toLocaleDateString('es-SV', { day: 'numeric', month: 'short' })}).` : 'Los valores fuera de rango se marcan solos.'}>
               <SignosVitalesEditor valor={form.signos} onChange={(v) => actualizar('signos', v)} edad={edad} anteriores={anterior} />
             </Hoja>
 
@@ -575,7 +575,7 @@ export function AtencionPage() {
 
             <Hoja
               titulo="Receta"
-              descripcion="Sale impresa con tu membrete, firma y un código QR de verificación."
+              descripcion="Sale impresa con su membrete, firma y un código QR de verificación."
               accion={<ConsultarFarmaciasBoton terminoInicial={() => form.recetaItems[recetaFoco.current]?.medicamento ?? form.recetaItems[0]?.medicamento ?? ''} />}
             >
               <RecetaEditor valor={form.recetaItems} onChange={(v) => actualizar('recetaItems', v)} frecuentes={frecuentes} onFoco={(i) => (recetaFoco.current = i)} />
@@ -612,7 +612,7 @@ export function AtencionPage() {
 
             <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-10 flex flex-col gap-3 rounded-b-lg border-t md:bottom-0 bg-card/95 px-4 py-3 backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:px-6">
               <p className="text-xs text-muted-foreground">
-                {borradorGuardadoEn ? `Borrador guardado en este equipo a las ${borradorGuardadoEn.toLocaleTimeString('es-SV', { hour: 'numeric', minute: '2-digit' })}` : 'Se guarda un borrador mientras escribís'}
+                {borradorGuardadoEn ? `Borrador guardado en este equipo a las ${borradorGuardadoEn.toLocaleTimeString('es-SV', { hour: 'numeric', minute: '2-digit' })}` : 'Se guarda un borrador mientras escribe'}
                 <span className="hidden md:inline"> · Ctrl+S para guardar</span>
               </p>
               <div className="flex flex-wrap gap-2">

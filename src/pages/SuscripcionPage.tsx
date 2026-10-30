@@ -77,7 +77,7 @@ export function SuscripcionPage() {
     setCambiando(true)
     try {
       await apiFetch('/api/v1/suscripciones/cambiar-plan', { method: 'POST', body: { planCodigo: planElegido.codigo } })
-      toast.success(`Ahora estás en el plan ${planElegido.nombre}`)
+      toast.success(`Ahora está en el plan ${planElegido.nombre}`)
       setPlanElegido(null)
       cargar()
     } catch (err) {
@@ -100,7 +100,7 @@ export function SuscripcionPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader titulo="Suscripción" descripcion="Tu plan de GoRam Clinic, su próximo cobro y los planes disponibles." />
+      <PageHeader titulo="Suscripción" descripcion="Su plan de GoRam Clinic, su próximo cobro y los planes disponibles." />
 
       <Seccion titulo="Plan actual">
         <div className="flex flex-col gap-4 rounded-lg border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -122,7 +122,7 @@ export function SuscripcionPage() {
         </div>
         {suscripcion.estado === 'SUSPENDIDA' && (
           <p role="alert" className="rounded-md bg-peligro-suave px-4 py-3 text-sm text-destructive">
-            Tu cuenta está suspendida por falta de pago. Realizá el pago para reactivarla.
+            Su cuenta está suspendida por falta de pago. Realice el pago para reactivarla.
           </p>
         )}
       </Seccion>
@@ -155,14 +155,14 @@ export function SuscripcionPage() {
                   disabled={esActual}
                   onClick={() => setPlanElegido(plan)}
                 >
-                  {esActual ? 'Tu plan actual' : `Cambiar a ${plan.nombre}`}
+                  {esActual ? 'Su plan actual' : `Cambiar a ${plan.nombre}`}
                 </Button>
               </div>
             )
           })}
         </div>
         <p className="text-sm text-muted-foreground">
-          El cambio se aplica de inmediato. El nuevo precio se cobra a partir de tu próxima renovación.
+          El cambio se aplica de inmediato. El nuevo precio se cobra a partir de su próxima renovación.
         </p>
       </Seccion>
 
@@ -171,7 +171,7 @@ export function SuscripcionPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Cambiar al plan {planElegido?.nombre}</AlertDialogTitle>
             <AlertDialogDescription>
-              Pasarás a pagar ${Number(planElegido?.precioMensual ?? 0).toFixed(2)} al mes desde tu próximo cobro (
+              Pagará ${Number(planElegido?.precioMensual ?? 0).toFixed(2)} al mes desde su próximo cobro (
               {fechaLarga(suscripcion.proximaFechaCobro)}). Los límites del nuevo plan aplican desde ahora.
             </AlertDialogDescription>
           </AlertDialogHeader>

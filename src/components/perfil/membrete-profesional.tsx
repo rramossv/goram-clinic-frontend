@@ -27,7 +27,7 @@ export function MembreteProfesional() {
         setJvpm(p.jvpm ?? '')
         setFirma(p.firmaImagen)
       })
-      .catch(() => toast.error('No se pudo cargar tu membrete'))
+      .catch(() => toast.error('No se pudo cargar su membrete'))
   }, [])
 
   async function subirFirma(archivo: File | undefined) {
@@ -35,7 +35,7 @@ export function MembreteProfesional() {
     try {
       const url = await prepararFirmaDesdeArchivo(archivo)
       if (!url) {
-        toast.error('No encontramos una firma en esa imagen: usá una foto con fondo blanco y tinta oscura')
+        toast.error('No encontramos una firma en esa imagen: use una foto con fondo blanco y tinta oscura')
         return
       }
       setFirma(url)
@@ -55,7 +55,7 @@ export function MembreteProfesional() {
         body: { especialidad: especialidad.trim() || null, jvpm: jvpm.trim() || null, firmaImagen: firma },
       })
       setPerfil(p)
-      toast.success('Membrete guardado; ya sale en tus recetas y constancias')
+      toast.success('Membrete guardado; ya sale en sus recetas y constancias')
     } catch (err) {
       toast.error(err instanceof ApiRequestError ? (err.body?.message ?? 'No se pudo guardar el membrete') : 'No se pudo conectar con el servidor')
     } finally {
@@ -92,7 +92,7 @@ export function MembreteProfesional() {
           ) : (
             <>
               <div className="flex h-28 items-center justify-center rounded-lg border border-dashed bg-white px-4">
-                {firma ? <img src={firma} alt="Tu firma" className="max-h-24 max-w-full object-contain" /> : <p className="text-sm text-slate-400">Sin firma cargada</p>}
+                {firma ? <img src={firma} alt="Su firma" className="max-h-24 max-w-full object-contain" /> : <p className="text-sm text-slate-400">Sin firma cargada</p>}
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" onClick={() => setDibujando(true)}>
@@ -111,14 +111,14 @@ export function MembreteProfesional() {
                 )}
                 <input ref={archivoRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => subirFirma(e.target.files?.[0])} />
               </div>
-              <p className="text-xs text-muted-foreground">Si subís una foto, firmá en papel blanco con tinta oscura: el fondo se quita solo. Es una imagen de tu firma, no una firma electrónica con validez legal.</p>
+              <p className="text-xs text-muted-foreground">Si sube una foto, firme en papel blanco con tinta oscura: el fondo se quita solo. Es una imagen de su firma, no una firma electrónica con validez legal.</p>
             </>
           )}
         </div>
       </div>
 
       <div className="flex flex-col gap-3">
-        <p className="text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">Así se ve en tus documentos</p>
+        <p className="text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">Así se ve en sus documentos</p>
         <div className="flex flex-1 flex-col justify-between rounded-md bg-white p-5 text-[12px] text-[#16263d] shadow-[0_4px_18px_-8px_rgb(16_38_59/0.35)] ring-1 ring-slate-200">
           <div className="flex justify-between gap-4 border-b-2 border-[#1f3a5f] pb-2">
             <p className="font-serif text-xl font-bold text-[#1f3a5f] italic">Rx</p>

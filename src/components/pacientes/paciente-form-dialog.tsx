@@ -216,7 +216,7 @@ export function PacienteFormDialog({ open, onOpenChange, paciente, onGuardado }:
               <Textarea
                 id="alergias"
                 rows={2}
-                placeholder="Medicamentos, alimentos u otras. Escribí «Ninguna» si no tiene."
+                placeholder="Medicamentos, alimentos u otras. Escriba «Ninguna» si no tiene."
                 value={valores.alergias}
                 onChange={(e) => actualizar('alergias', e.target.value)}
               />

@@ -125,7 +125,7 @@ export function DiagnosticoEditor({ valor, onChange }: Props) {
         )}
       </div>
       <p className="text-xs text-muted-foreground">
-        Incluye una selección de códigos CIE-10 de uso frecuente. Si el diagnóstico no aparece, escribilo y agregalo sin código.
+        Incluye una selección de códigos CIE-10 de uso frecuente. Si el diagnóstico no aparece, escríbalo y agréguelo sin código.
       </p>
     </div>
   )

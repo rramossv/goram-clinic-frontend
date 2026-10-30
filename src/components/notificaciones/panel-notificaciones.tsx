@@ -114,9 +114,9 @@ export function PanelNotificaciones() {
           <div className="flex items-start gap-3 rounded-lg bg-exito-suave px-4 py-3 text-exito ring-1 ring-exito/20 ring-inset">
             <CheckCircle2 className="mt-0.5 size-5 shrink-0" />
             <div>
-              <p className="text-sm font-semibold">Este dispositivo recibe tus avisos</p>
+              <p className="text-sm font-semibold">Este dispositivo recibe sus avisos</p>
               <p className="text-xs">
-                {prefs.dispositivos > 1 ? `También están activos en otros ${prefs.dispositivos - 1} dispositivos.` : 'Activalos también en tu teléfono para recibirlos donde estés.'}
+                {prefs.dispositivos > 1 ? `También están activos en otros ${prefs.dispositivos - 1} dispositivos.` : 'Actívelos también en su teléfono para recibirlos donde esté.'}
               </p>
             </div>
           </div>
@@ -125,9 +125,9 @@ export function PanelNotificaciones() {
           <div className="flex flex-col gap-3 rounded-lg bg-info-suave px-4 py-4 ring-1 ring-info/20 ring-inset">
             <p className="flex items-center gap-2 text-sm font-semibold text-info">
               <BellRing className="size-5" />
-              Recibí tus citas en este dispositivo
+              Reciba sus avisos en este dispositivo
             </p>
-            <p className="text-sm text-tinta">Te avisamos antes de cada cita, cuando un paciente llega y cada mañana con el resumen del día, aunque la app esté cerrada.</p>
+            <p className="text-sm text-tinta">Le avisamos antes de cada cita, cuando un paciente llega y cada mañana con el resumen del día, aunque la app esté cerrada.</p>
             <Button onClick={activar} disabled={ocupado} className="self-start">
               <BellRing />
               {ocupado ? 'Activando…' : 'Activar avisos'}
@@ -138,25 +138,25 @@ export function PanelNotificaciones() {
           <div className="flex items-start gap-3 rounded-lg bg-aviso-suave px-4 py-3 text-aviso ring-1 ring-aviso/25 ring-inset">
             <BellOff className="mt-0.5 size-5 shrink-0" />
             <p className="text-sm">
-              Los avisos están bloqueados para este sitio. Tocá el candado junto a la dirección, permití <strong>Notificaciones</strong> y recargá la página.
+              Los avisos están bloqueados para este sitio. Toque el candado junto a la dirección, permita <strong>Notificaciones</strong> y recargue la página.
             </p>
           </div>
         )}
         {estado === 'requiere-instalar' && (
           <div className="flex flex-col gap-2 rounded-lg bg-info-suave px-4 py-4 text-sm text-tinta ring-1 ring-info/20 ring-inset">
-            <p className="font-semibold text-info">En iPhone, primero instalá la app</p>
+            <p className="font-semibold text-info">En iPhone, primero instale la app</p>
             <ol className="flex flex-col gap-1.5">
               <li className="flex items-center gap-2">
-                1. Tocá <Share className="size-4 text-info" /> <strong>Compartir</strong> en Safari
+                1. Toque <Share className="size-4 text-info" /> <strong>Compartir</strong> en Safari
               </li>
               <li className="flex items-center gap-2">
-                2. Elegí <SquarePlus className="size-4 text-info" /> <strong>Agregar a inicio</strong>
+                2. Elija <SquarePlus className="size-4 text-info" /> <strong>Agregar a inicio</strong>
               </li>
-              <li>3. Abrí GoRam Clinic desde el ícono y activá los avisos aquí.</li>
+              <li>3. Abra GoRam Clinic desde el ícono y active los avisos aquí.</li>
             </ol>
           </div>
         )}
-        {estado === 'no-soportado' && <p className="text-sm text-muted-foreground">Este navegador no permite avisos. Usá Chrome, Edge o Safari actualizados.</p>}
+        {estado === 'no-soportado' && <p className="text-sm text-muted-foreground">Este navegador no permite avisos. Use Chrome, Edge o Safari actualizados.</p>}
 
         <div className="flex flex-wrap gap-2">
           {estado === 'activo' && (
@@ -184,13 +184,13 @@ export function PanelNotificaciones() {
         </div>
         {!esIOS() && estado !== 'requiere-instalar' && (
           <p className="text-xs text-muted-foreground">
-            Consejo: instalá GoRam Clinic en tu teléfono (menú del navegador → <em>Instalar app</em> o <em>Agregar a pantalla de inicio</em>) para abrirla con un toque, como cualquier app.
+            Consejo: instale GoRam Clinic en su teléfono (menú del navegador → <em>Instalar app</em> o <em>Agregar a pantalla de inicio</em>) para abrirla con un toque, como cualquier app.
           </p>
         )}
       </div>
 
       <div className="flex flex-col">
-        <p className="mb-1 text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">Qué te avisamos</p>
+        <p className="mb-1 text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">Qué le avisamos</p>
         <div className="flex items-start justify-between gap-4 border-b py-3">
           <span>
             <span className="block text-sm font-medium text-tinta">Antes de cada cita</span>
@@ -210,9 +210,9 @@ export function PanelNotificaciones() {
           </select>
         </div>
         <div className="border-b">
-          <Interruptor activo={prefs.avisoLlegada} onChange={(v) => guardar({ avisoLlegada: v })} etiqueta="Cuando un paciente llega" detalle="La recepción lo marca en sala de espera y tu teléfono vibra." />
+          <Interruptor activo={prefs.avisoLlegada} onChange={(v) => guardar({ avisoLlegada: v })} etiqueta="Cuando un paciente llega" detalle="La recepción lo marca en sala de espera y su teléfono vibra." />
         </div>
-        <Interruptor activo={prefs.resumenDiario} onChange={(v) => guardar({ resumenDiario: v })} etiqueta="Resumen de la mañana" detalle="A las 6:30 a. m.: cuántas citas tenés y con quién empezás." />
+        <Interruptor activo={prefs.resumenDiario} onChange={(v) => guardar({ resumenDiario: v })} etiqueta="Resumen de la mañana" detalle="A las 6:30 a. m.: cuántas citas tiene y con quién empieza." />
       </div>
     </div>
   )

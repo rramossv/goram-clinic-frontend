@@ -97,7 +97,7 @@ export function VerificarRecetaPage() {
             <div className="border-t px-5 py-4">
               <p className="mb-2 text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">Medicamentos indicados</p>
               {resultado.medicamentos.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Esta receta fue escrita en texto libre; compará con el documento impreso.</p>
+                <p className="text-sm text-muted-foreground">Esta receta fue escrita en texto libre; compárela con el documento impreso.</p>
               ) : (
                 <ol className="flex flex-col gap-2">
                   {resultado.medicamentos.map((m, i) => (
@@ -120,12 +120,12 @@ export function VerificarRecetaPage() {
             <SearchX className="mt-0.5 size-6 shrink-0 text-destructive" />
             <div>
               <p className="font-semibold text-tinta">No encontramos una receta con ese código</p>
-              <p className="text-sm text-muted-foreground">Revisá que esté escrito igual que en el papel. Si el código es correcto, el documento no fue emitido por GoRam Clinic.</p>
+              <p className="text-sm text-muted-foreground">Revise que esté escrito igual que en el papel. Si el código es correcto, el documento no fue emitido por GoRam Clinic.</p>
             </div>
           </section>
         )}
 
-        {estado === 'error' && <p className="text-sm text-destructive">No se pudo verificar en este momento. Intentá de nuevo en unos minutos.</p>}
+        {estado === 'error' && <p className="text-sm text-destructive">No se pudo verificar en este momento. Intente de nuevo en unos minutos.</p>}
       </main>
     </div>
   )

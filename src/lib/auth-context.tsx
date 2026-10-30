@@ -88,7 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     function alRecibirNoAutorizado() {
       // solo si habia sesion: un 401 al iniciar sesion es contrasena incorrecta
       if (localStorage.getItem(SESION_STORAGE_KEY)) {
-        toast.warning('Tu sesión expiró. Ingresá de nuevo para continuar.', { id: 'sesion-expirada' })
+        toast.warning('Su sesión expiró. Ingrese de nuevo para continuar.', { id: 'sesion-expirada' })
       }
       logout()
     }

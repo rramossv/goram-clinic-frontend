@@ -10,7 +10,7 @@ export function NotFoundPage() {
       <p className="text-sm font-medium text-muted-foreground">Error 404</p>
       <h1 className="text-3xl font-semibold">Esta página no existe</h1>
       <p className="max-w-sm text-muted-foreground">
-        Revisa el enlace que usaste, o volvé al inicio.
+        Revise el enlace o vuelva al inicio.
       </p>
       <Button asChild className="mt-2">
         <Link to={sesion ? '/panel' : '/'}>{sesion ? 'Ir a mi panel' : 'Volver al inicio'}</Link>

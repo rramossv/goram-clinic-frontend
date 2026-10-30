@@ -69,7 +69,7 @@ export function PersonalFormDialog({ open, onOpenChange, onGuardado }: PersonalF
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>Agregar personal</DialogTitle>
-            <DialogDescription>Crea un nuevo usuario para tu clínica.</DialogDescription>
+            <DialogDescription>Cree un nuevo usuario para su clínica.</DialogDescription>
           </DialogHeader>
 
           <div className="flex flex-col gap-4 py-4">

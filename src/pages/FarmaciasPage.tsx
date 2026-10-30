@@ -37,7 +37,7 @@ export function FarmaciasPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         titulo="Farmacias"
-        descripcion="Consultá disponibilidad y precios directamente en el sitio de cada farmacia."
+        descripcion="Consulte disponibilidad y precios directamente en el sitio de cada farmacia."
         acciones={
           esAdmin && (
             <Button variant="outline" asChild>
@@ -69,7 +69,7 @@ export function FarmaciasPage() {
           {esAdmin ? (
             <>
               <p className="max-w-lg text-sm text-muted-foreground">
-                Agregá las farmacias donde tus pacientes compran. Podés empezar con{' '}
+                Agregue las farmacias donde sus pacientes compran. Puede empezar con{' '}
                 {FARMACIAS_SUGERIDAS.map((f) => f.nombre).join(' y ')}, que tienen tienda en línea, y sumar otras desde
                 Configuración.
               </p>
@@ -108,7 +108,7 @@ export function FarmaciasPage() {
 
       {farmacias && farmacias.length > 0 && medicamento.trim() && farmacias.some((f) => !f.urlBusqueda) && (
         <p className="text-sm text-muted-foreground">
-          Algunas farmacias no permiten abrir la búsqueda directo: se abre su sitio y ahí buscás el medicamento.
+          Algunas farmacias no permiten abrir la búsqueda directo: se abre su sitio y ahí busca el medicamento.
         </p>
       )}
     </div>

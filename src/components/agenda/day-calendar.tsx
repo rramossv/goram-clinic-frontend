@@ -74,7 +74,7 @@ export function AgendaGrid({ columnas, citas, horarios, bloqueos, onCeldaVacia, 
   if (columnas.length === 0) {
     return (
       <div className="rounded-lg border bg-card p-8 text-center text-muted-foreground">
-        No hay médicos registrados. Agregá uno en Personal para poder agendar citas.
+        No hay médicos registrados. Agregue uno en Personal para poder agendar citas.
       </div>
     )
   }

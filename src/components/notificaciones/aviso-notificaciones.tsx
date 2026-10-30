@@ -47,7 +47,7 @@ export function AvisoNotificaciones() {
       <div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 md:px-8">
         <BellRing className="size-5 shrink-0 text-info" />
         <p className="min-w-0 flex-1 text-sm text-tinta">
-          <span className="font-semibold">Que tu teléfono te avise de cada cita.</span>{' '}
+          <span className="font-semibold">Que su teléfono le avise de cada cita.</span>{' '}
           <span className="text-muted-foreground">Antes de cada paciente, cuando alguien llega y un resumen cada mañana.</span>
         </p>
         <div className="flex items-center gap-1.5">
@@ -59,10 +59,10 @@ export function AvisoNotificaciones() {
                 setOcupado(true)
                 try {
                   await activarPush()
-                  toast.success('Listo: vas a recibir tus avisos en este dispositivo')
+                  toast.success('Listo: recibirá sus avisos en este dispositivo')
                   setOculto(true)
                 } catch {
-                  toast.error('No se activaron los avisos. Podés hacerlo después en Mi perfil.')
+                  toast.error('No se activaron los avisos. Puede hacerlo después en Mi perfil.')
                 } finally {
                   setOcupado(false)
                 }

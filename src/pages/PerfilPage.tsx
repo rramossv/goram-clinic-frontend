@@ -85,11 +85,11 @@ export function PerfilPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader titulo="Mi perfil" descripcion={esMedico ? 'Tu membrete profesional, tus datos de acceso y tu contraseña.' : 'Tus datos de acceso y tu contraseña.'} />
+      <PageHeader titulo="Mi perfil" descripcion={esMedico ? 'Su membrete profesional, sus datos de acceso y su contraseña.' : 'Sus datos de acceso y su contraseña.'} />
 
       {esMedico && (
         <div id="avisos" className="scroll-mt-20">
-          <Seccion titulo="Avisos en tu teléfono">
+          <Seccion titulo="Avisos en su teléfono">
             <PanelNotificaciones />
           </Seccion>
         </div>
@@ -141,7 +141,7 @@ export function PerfilPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Cambiar mi contraseña</CardTitle>
-            <CardDescription>Necesitás tu contraseña actual para establecer una nueva.</CardDescription>
+            <CardDescription>Necesita su contraseña actual para establecer una nueva.</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">

@@ -342,7 +342,7 @@ export function PacienteDetailPage() {
             {accesoClinico && citas.length > 0 && !consultas.length && (
               <p className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Stethoscope className="size-3.5" />
-                Abrí una cita para registrar la consulta con signos vitales, diagnóstico y receta.
+                Abra una cita para registrar la consulta con signos vitales, diagnóstico y receta.
               </p>
             )}
           </Seccion>
@@ -420,7 +420,7 @@ export function PacienteDetailPage() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Desactivar a {paciente.nombre}</AlertDialogTitle>
-            <AlertDialogDescription>El paciente quedará marcado como inactivo. Podés reactivarlo en cualquier momento.</AlertDialogDescription>
+            <AlertDialogDescription>El paciente quedará marcado como inactivo. Puede reactivarlo en cualquier momento.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>

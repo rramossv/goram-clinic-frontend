@@ -39,14 +39,14 @@ export function OlvidePasswordPage() {
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Recuperar acceso</CardTitle>
-          <CardDescription>Te mandamos un enlace para elegir una contraseña nueva.</CardDescription>
+          <CardDescription>Le enviaremos un enlace para elegir una contraseña nueva.</CardDescription>
         </CardHeader>
         <CardContent>
           {enviado ? (
             <div className="flex flex-col gap-4">
               <p className="text-sm text-muted-foreground">
-                Si <strong>{email}</strong> esta registrado en GoRam Clinic, te llegara un correo con un
-                enlace para restablecer tu contraseña. Revisa también la carpeta de spam.
+                Si <strong>{email}</strong> está registrado en GoRam Clinic, le llegará un correo con un
+                enlace para restablecer su contraseña. Revise también la carpeta de spam.
               </p>
               <Link to="/login" className="text-sm font-medium underline underline-offset-4">
                 Volver a iniciar sesión

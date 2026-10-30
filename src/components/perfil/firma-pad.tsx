@@ -70,7 +70,7 @@ export function FirmaPad({ onListo, onCancelar }: { onListo: (dataUrl: string) =
           }}
         />
         <div className="pointer-events-none absolute inset-x-8 bottom-10 border-b border-dashed border-slate-300" />
-        {vacio && <p className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-sm text-slate-400">Firmá aquí</p>}
+        {vacio && <p className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-sm text-slate-400">Firme aquí</p>}
       </div>
       <div className="flex flex-wrap justify-between gap-2">
         <Button type="button" variant="ghost" onClick={limpiar} disabled={vacio}>

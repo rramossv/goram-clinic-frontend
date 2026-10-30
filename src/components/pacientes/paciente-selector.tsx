@@ -125,7 +125,7 @@ export function PacienteSelector({ id, value, onChange }: PacienteSelectorProps)
             <Input id="nuevo-paciente-documento" value={nuevoDocumento} onChange={(e) => setNuevoDocumento(e.target.value)} />
           </div>
         </div>
-        <p className="text-xs text-muted-foreground">Podés completar el resto del expediente después, desde su ficha.</p>
+        <p className="text-xs text-muted-foreground">Puede completar el resto del expediente después, desde su ficha.</p>
         <div className="flex justify-end gap-2">
           <Button type="button" variant="ghost" size="sm" onClick={() => setCreando(false)}>
             Cancelar

@@ -76,8 +76,8 @@ export function TextareaDictable({ value, onValueChange, className, ...props }: 
       setParcial(provisional)
     }
     r.onerror = (e) => {
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast.error('Permití el uso del micrófono para dictar')
-      else if (e.error !== 'no-speech' && e.error !== 'aborted') toast.error('El dictado se detuvo; tocá el micrófono para seguir')
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast.error('Permita el uso del micrófono para dictar')
+      else if (e.error !== 'no-speech' && e.error !== 'aborted') toast.error('El dictado se detuvo; toque el micrófono para seguir')
     }
     r.onend = () => {
       setEscuchando(false)
@@ -100,7 +100,7 @@ export function TextareaDictable({ value, onValueChange, className, ...props }: 
           onClick={alternar}
           aria-pressed={escuchando}
           aria-label={escuchando ? 'Terminar dictado' : 'Dictar con la voz'}
-          title={escuchando ? 'Terminar dictado' : 'Dictar con la voz (decí "punto", "coma" o "nueva línea")'}
+          title={escuchando ? 'Terminar dictado' : 'Dictar con la voz (diga "punto", "coma" o "nueva línea")'}
           className={cn(
             'absolute top-2 right-2 flex size-8 items-center justify-center rounded-full transition-colors',
             escuchando ? 'animate-pulse bg-destructive text-white' : 'text-muted-foreground hover:bg-muted hover:text-primary',

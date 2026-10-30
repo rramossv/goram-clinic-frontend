@@ -80,7 +80,7 @@ export function PersonalPage() {
         titulo={esConsultorio(sesion) ? 'Mi asistente' : 'Personal'}
         descripcion={
           esConsultorio(sesion)
-            ? 'La persona que te ayuda en recepción, con su propio acceso.'
+            ? 'La persona que le ayuda en recepción, con su propio acceso.'
             : 'Doctores, recepción y administradores con acceso a la clínica.'
         }
         acciones={
@@ -167,7 +167,7 @@ export function PersonalPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Desactivar a {usuarioADesactivar?.nombre}</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta persona ya no podrá iniciar sesión. Podés reactivarla en cualquier momento.
+              Esta persona ya no podrá iniciar sesión. Puede reactivarla en cualquier momento.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

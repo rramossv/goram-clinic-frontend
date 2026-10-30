@@ -67,7 +67,7 @@ export function RestablecerPasswordPage() {
           {!token ? (
             <div className="flex flex-col gap-4">
               <p className="text-sm text-destructive">
-                Este enlace no es válido. Solicita uno nuevo desde la pantalla de inicio de sesión.
+                Este enlace no es válido. Solicite uno nuevo desde la pantalla de inicio de sesión.
               </p>
               <Link to="/olvide-password" className="text-sm font-medium underline underline-offset-4">
                 Solicitar un enlace nuevo

@@ -86,7 +86,7 @@ export function PersonalEditDialog({ usuario, esUnoMismo, onOpenChange, onGuarda
                   ))}
                 </SelectContent>
               </Select>
-              {esUnoMismo && <p className="text-xs text-muted-foreground">No podés cambiar tu propio rol.</p>}
+              {esUnoMismo && <p className="text-xs text-muted-foreground">No puede cambiar su propio rol.</p>}
             </div>
             {rol === 'ADMIN_CLINICA' && (
               <label className="flex items-center gap-2 text-sm">

@@ -81,7 +81,7 @@ export function CitaFormDialog({ open, onOpenChange, onGuardado, prefill, cita }
     event.preventDefault()
     const inicio = new Date(fechaHora)
     if (inicio.getTime() <= Date.now()) {
-      toast.error('Elegí una fecha y hora que todavía no haya pasado')
+      toast.error('Elija una fecha y hora que todavía no haya pasado')
       return
     }
     await guardar(false)
@@ -128,8 +128,8 @@ export function CitaFormDialog({ open, onOpenChange, onGuardado, prefill, cita }
             <DialogTitle>{editando ? 'Reprogramar cita' : 'Nueva cita'}</DialogTitle>
             <DialogDescription>
               {editando
-                ? 'Cambiá la fecha, la hora o los detalles. El recordatorio se vuelve a enviar.'
-                : 'Buscá al paciente o registralo si es su primera visita.'}
+                ? 'Cambie la fecha, la hora o los detalles. El recordatorio se vuelve a enviar.'
+                : 'Busque al paciente o regístrelo si es su primera visita.'}
             </DialogDescription>
           </DialogHeader>
 
@@ -212,7 +212,7 @@ export function CitaFormDialog({ open, onOpenChange, onGuardado, prefill, cita }
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Fuera del horario de atención</AlertDialogTitle>
-          <AlertDialogDescription>{avisoHorario}. ¿Querés agendarla igual?</AlertDialogDescription>
+          <AlertDialogDescription>{avisoHorario}. ¿Desea agendarla de todos modos?</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Elegir otra hora</AlertDialogCancel>

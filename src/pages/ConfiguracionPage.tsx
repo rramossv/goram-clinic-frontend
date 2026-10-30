@@ -279,7 +279,7 @@ function ServiciosTarifas() {
             {servicios?.length === 0 && (
               <TableRow>
                 <TableCell colSpan={5} className="py-6 text-center text-muted-foreground">
-                  Agregá tus servicios (consulta, control, procedimientos) para facturar con un clic.
+                  Agregue sus servicios (consulta, control, procedimientos) para facturar con un clic.
                 </TableCell>
               </TableRow>
             )}
@@ -331,7 +331,7 @@ export function ConfiguracionPage() {
   }, [])
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader titulo="Configuración" descripcion="Datos de tu clínica, horario de atención, servicios que cobrás y farmacias de referencia." />
+      <PageHeader titulo="Configuración" descripcion="Datos de su clínica, horario de atención, servicios que cobra y farmacias de referencia." />
       <Seccion titulo="Datos de la clínica">
         <DatosClinica />
       </Seccion>

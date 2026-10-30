@@ -125,7 +125,7 @@ export function FacturaFormDialog({
           })),
         },
       })
-      toast.success(tipoDte === 'FE' ? 'Factura creada; emití el DTE desde Facturación' : 'Factura emitida')
+      toast.success(tipoDte === 'FE' ? 'Factura creada; emita el DTE desde Facturación' : 'Factura emitida')
       if (ventana) ventana.location.href = `/imprimir/factura/${factura.id}`
       onGuardado()
     } catch (err) {
@@ -171,7 +171,7 @@ export function FacturaFormDialog({
                   </SelectContent>
                 </Select>
                 {!permiteFe && (
-                  <p className="text-xs text-muted-foreground">Tu plan no incluye facturación electrónica.</p>
+                  <p className="text-xs text-muted-foreground">Su plan no incluye facturación electrónica.</p>
                 )}
               </div>
             </div>
@@ -250,7 +250,7 @@ export function FacturaFormDialog({
               </div>
               {servicios.length === 0 && (
                 <p className="text-xs text-muted-foreground">
-                  Tip: cargá tus servicios y tarifas en Configuración para llenar la factura con un clic.
+                  Consejo: cargue sus servicios y tarifas en Configuración para llenar la factura con un clic.
                 </p>
               )}
             </div>

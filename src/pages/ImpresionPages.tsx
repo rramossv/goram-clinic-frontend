@@ -170,7 +170,7 @@ function useDatosClinicos(citaId: string | undefined) {
         ])
         setDatos({ cita, consulta, paciente, clinica, medico })
       })
-      .catch(() => setError('No se pudo cargar el documento. Verificá que la consulta esté registrada.'))
+      .catch(() => setError('No se pudo cargar el documento. Verifique que la consulta esté registrada.'))
   }, [citaId])
   return { datos, error }
 }
@@ -292,7 +292,7 @@ export function ImprimirRecetaPage() {
               {qr && <img src={qr} alt="Código QR de verificación" className={media ? 'size-14' : 'size-20'} />}
               <div className="text-[0.8em] leading-tight text-slate-500">
                 <p className="font-semibold text-slate-700">Receta verificable</p>
-                <p>Escaneá el código o ingresá a</p>
+                <p>Escanee el código o ingrese a</p>
                 <p>{window.location.host}/verificar</p>
                 <p>
                   Código: <span className="font-mono font-semibold text-slate-700">{c.codigoVerificacion}</span>
@@ -393,7 +393,7 @@ export function ImprimirConstanciaPage() {
               Incluir el diagnóstico (solo si el paciente lo autoriza)
             </label>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="cuerpo">Texto de la constancia (podés ajustarlo antes de imprimir)</Label>
+              <Label htmlFor="cuerpo">Texto de la constancia (puede ajustarlo antes de imprimir)</Label>
               <Textarea id="cuerpo" rows={6} value={cuerpo} onChange={(e) => setCuerpo(e.target.value)} />
             </div>
           </PanelEdicion>
@@ -451,7 +451,7 @@ export function ImprimirIncapacidadPage() {
               </div>
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="cuerpo">Texto de la incapacidad (podés ajustarlo antes de imprimir)</Label>
+              <Label htmlFor="cuerpo">Texto de la incapacidad (puede ajustarlo antes de imprimir)</Label>
               <Textarea id="cuerpo" rows={6} value={cuerpo} onChange={(e) => setCuerpo(e.target.value)} />
             </div>
           </PanelEdicion>

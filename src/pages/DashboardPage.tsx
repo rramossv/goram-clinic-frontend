@@ -143,7 +143,7 @@ export function DashboardPage() {
           cargando
             ? etiquetaRol(sesion)
             : citasHoy.length === 0
-              ? 'No tenés citas agendadas para hoy.'
+              ? 'No tiene citas agendadas para hoy.'
               : `${citasHoy.length} ${citasHoy.length === 1 ? 'cita' : 'citas'} hoy, ${pendientesHoy} por atender.`
         }
         acciones={
@@ -189,9 +189,9 @@ export function DashboardPage() {
                 </div>
               ) : citasHoy.length === 0 ? (
                 <div className="flex flex-col items-start gap-3 px-5 py-8">
-                  <p className="font-medium text-tinta">Tu agenda de hoy está libre.</p>
+                  <p className="font-medium text-tinta">Su agenda de hoy está libre.</p>
                   <p className="max-w-md text-sm text-muted-foreground">
-                    Las citas que agendes para hoy aparecerán aquí en orden de hora, con el motivo de cada consulta.
+                    Las citas que agende para hoy aparecerán aquí en orden de hora, con el motivo de cada consulta.
                   </p>
                   <Button asChild variant="outline" size="sm" className="mt-1">
                     <Link to="/agenda">Abrir la agenda</Link>
@@ -284,7 +284,7 @@ export function DashboardPage() {
                 <div className="flex flex-col rounded-lg border bg-card">
                   <p className="flex items-start gap-2 border-b px-4 py-3 text-sm text-aviso">
                     <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-                    {sinCerrar.length === 1 ? 'Una cita de días anteriores' : `${sinCerrar.length} citas de días anteriores`} sin registrar. Cerralas para que tus reportes sean exactos.
+                    {sinCerrar.length === 1 ? 'Una cita de días anteriores' : `${sinCerrar.length} citas de días anteriores`} sin registrar. Ciérrelas para que sus reportes sean exactos.
                   </p>
                   <ul className="divide-y">
                     {sinCerrar.slice(0, 4).map((c) => (

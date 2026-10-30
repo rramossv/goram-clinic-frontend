@@ -142,12 +142,12 @@ export function RegistroPage() {
       <Card className="w-full max-w-2xl">
         <CardHeader>
           <CardTitle className="text-2xl">
-            {tipoPractica === null ? 'Crea tu cuenta' : esIndividual ? 'Registra tu consultorio' : 'Registra tu clínica'}
+            {tipoPractica === null ? 'Cree su cuenta' : esIndividual ? 'Registre su consultorio' : 'Registre su clínica'}
           </CardTitle>
           <CardDescription>
             {tipoPractica === null
-              ? 'Primero contanos como trabajas, para mostrarte solo lo que necesitas.'
-              : 'Crea tu espacio en GoRam Clinic y empieza a gestionar tus pacientes hoy mismo.'}
+              ? 'Primero cuéntenos cómo trabaja, para mostrarle solo lo que necesita.'
+              : 'Cree su espacio en GoRam Clinic y empiece a atender a sus pacientes hoy mismo.'}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -170,7 +170,7 @@ export function RegistroPage() {
                 ))}
               </div>
               <p className="text-center text-sm text-muted-foreground">
-                ¿Ya tenés cuenta?{' '}
+                ¿Ya tiene cuenta?{' '}
                 <Link to="/login" className="font-medium text-foreground underline underline-offset-4">
                   Inicia sesión
                 </Link>
@@ -191,7 +191,7 @@ export function RegistroPage() {
               </button>
 
               <div className="flex flex-col gap-2">
-                <Label>Elegi tu plan</Label>
+                <Label>Elija su plan</Label>
                 {cargandoPlanes ? (
                   <p className="text-sm text-muted-foreground">Cargando planes...</p>
                 ) : (
@@ -251,7 +251,7 @@ export function RegistroPage() {
                 </div>
                 <div className="flex flex-col gap-2 sm:col-span-2">
                   <Label htmlFor="nombreAdmin">
-                    {esIndividual ? 'Tu nombre, como aparecera en citas y recetas' : 'Tu nombre (administrador de la clínica)'}
+                    {esIndividual ? 'Su nombre, como aparecerá en citas y recetas' : 'Su nombre (administrador de la clínica)'}
                   </Label>
                   <Input
                     id="nombreAdmin"
@@ -312,15 +312,15 @@ export function RegistroPage() {
               <Button type="submit" disabled={enviando || !planCodigo} size="lg">
                 {enviando
                   ? esIndividual
-                    ? 'Creando tu consultorio...'
-                    : 'Creando tu clínica...'
+                    ? 'Creando su consultorio...'
+                    : 'Creando su clínica...'
                   : esIndividual
                     ? 'Crear mi consultorio'
                     : 'Crear mi clínica'}
               </Button>
 
               <p className="text-center text-sm text-muted-foreground">
-                ¿Ya tenés cuenta?{' '}
+                ¿Ya tiene cuenta?{' '}
                 <Link to="/login" className="font-medium text-foreground underline underline-offset-4">
                   Inicia sesión
                 </Link>

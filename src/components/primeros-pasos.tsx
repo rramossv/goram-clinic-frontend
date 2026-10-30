@@ -50,7 +50,7 @@ export function PrimerosPasos() {
           ? [
               {
                 clave: 'membrete',
-                titulo: 'Tu J.V.P.M. y tu firma',
+                titulo: 'Su J.V.P.M. y su firma',
                 detalle: 'Para recetas, constancias e incapacidades firmadas',
                 ruta: '/perfil',
                 hecho: !!perfil?.jvpm && !!perfil?.firmaImagen,
@@ -60,20 +60,20 @@ export function PrimerosPasos() {
         {
           clave: 'horario',
           titulo: 'Horario de atención',
-          detalle: 'La agenda marca cuándo no atendés',
+          detalle: 'La agenda marca cuándo no atiende',
           ruta: '/configuracion#horario',
           hecho: horarios.length > 0,
         },
         {
           clave: 'servicios',
           titulo: 'Servicios y tarifas',
-          detalle: 'Facturás una consulta con un clic',
+          detalle: 'Factura una consulta con un clic',
           ruta: '/configuracion#servicios',
           hecho: servicios.length > 0,
         },
         {
           clave: 'paciente',
-          titulo: 'Tu primer paciente',
+          titulo: 'Su primer paciente',
           detalle: 'Con alergias y antecedentes a la vista',
           ruta: '/pacientes',
           hecho: pacientes.length > 0,
@@ -88,7 +88,7 @@ export function PrimerosPasos() {
 
   return (
     <Seccion
-      titulo="Prepará tu consultorio"
+      titulo="Prepare su consultorio"
       accion={
         <button
           type="button"
