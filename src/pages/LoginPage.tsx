@@ -206,7 +206,9 @@ export function LoginPage() {
             ¿Su consultorio aún no tiene cuenta? <Link to="/registro">Crear cuenta</Link>
           </p>
         </div>
-        <p className="gx-pie">© {new Date().getFullYear()} GoRam · Sistema para consultorios y clínicas de El Salvador</p>
+        <p className="gx-pie">
+          © {new Date().getFullYear()} GoRam · <Link to="/terminos">Términos</Link> · <Link to="/privacidad">Privacidad</Link>
+        </p>
       </main>
 
       {/* ---------- bienvenida ---------- */}

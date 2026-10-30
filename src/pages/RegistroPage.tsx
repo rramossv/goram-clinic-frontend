@@ -297,6 +297,18 @@ export function RegistroPage() {
 
               {error && <p className="text-sm text-destructive">{error}</p>}
 
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Al crear la cuenta acepta los{' '}
+                <a href="/terminos" target="_blank" rel="noopener" className="font-medium text-primary underline underline-offset-2">
+                  Términos de uso
+                </a>{' '}
+                y el{' '}
+                <a href="/privacidad" target="_blank" rel="noopener" className="font-medium text-primary underline underline-offset-2">
+                  Aviso de privacidad
+                </a>
+                , y confirma que cuenta con el consentimiento de sus pacientes para registrar su información.
+              </p>
+
               <Button type="submit" disabled={enviando || !planCodigo} size="lg">
                 {enviando
                   ? esIndividual

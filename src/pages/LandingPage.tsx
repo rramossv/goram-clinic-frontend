@@ -456,7 +456,10 @@ export function LandingPage() {
             <a href={`mailto:${CORREO}`}>{CORREO}</a>
           </div>
         </div>
-        <div className="gl-ancho gl-pie-legal">© {new Date().getFullYear()} GoRam. Todos los derechos reservados.</div>
+        <div className="gl-ancho gl-pie-legal">
+          © {new Date().getFullYear()} GoRam. Todos los derechos reservados. · <Link to="/terminos">Términos de uso</Link> ·{' '}
+          <Link to="/privacidad">Aviso de privacidad</Link>
+        </div>
       </footer>
     </div>
   )
