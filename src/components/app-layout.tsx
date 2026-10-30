@@ -5,8 +5,9 @@ import { SidebarInset, SidebarProvider, SidebarTrigger, useSidebar } from '@/com
 import { esConsultorio, puede, useAuth } from '@/lib/auth-context'
 import { BuscadorGlobal } from '@/components/buscador-global'
 import { AvisoNotificaciones } from '@/components/notificaciones/aviso-notificaciones'
+import { AsistenteAyuda } from '@/components/ayuda/asistente-ayuda'
 import { cn } from '@/lib/utils'
-import { CalendarDays, LayoutDashboard, Menu, Receipt, Search, Stethoscope, Users } from 'lucide-react'
+import { CalendarDays, LayoutDashboard, Menu, MessageCircleQuestion, Receipt, Search, Stethoscope, Users } from 'lucide-react'
 
 function tituloDe(pathname: string, consultorio: boolean) {
   if (pathname === '/perfil') return 'Mi perfil'
@@ -67,6 +68,7 @@ export function AppLayout() {
   const { pathname } = useLocation()
   const { sesion } = useAuth()
   const [buscando, setBuscando] = useState(false)
+  const [ayuda, setAyuda] = useState(false)
   const hoy = new Date().toLocaleDateString('es-SV', { weekday: 'long', day: 'numeric', month: 'long' })
 
   useEffect(() => {
@@ -97,8 +99,17 @@ export function AppLayout() {
             <kbd className="ml-auto rounded border bg-muted px-1.5 py-0.5 text-[11px]">Ctrl K</kbd>
           </button>
           <time className="ml-auto hidden shrink-0 text-sm text-muted-foreground first-letter:uppercase md:block">{hoy}</time>
-          <button type="button" aria-label="Buscar" onClick={() => setBuscando(true)} className="-mr-1.5 ml-auto rounded-md p-2 text-muted-foreground hover:bg-muted md:hidden">
+          <button type="button" aria-label="Buscar" onClick={() => setBuscando(true)} className="ml-auto rounded-md p-2 text-muted-foreground hover:bg-muted md:hidden">
             <Search className="size-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setAyuda(true)}
+            aria-label="Ayuda"
+            className="-mr-1.5 flex shrink-0 items-center gap-1.5 rounded-md p-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:mr-0 md:h-9 md:border md:bg-card md:px-3"
+          >
+            <MessageCircleQuestion className="size-5 md:size-4" />
+            <span className="hidden md:inline">Ayuda</span>
           </button>
         </header>
         <AvisoNotificaciones />
@@ -109,6 +120,7 @@ export function AppLayout() {
       </SidebarInset>
       <BarraInferior />
       <BuscadorGlobal abierto={buscando} onAbiertoChange={setBuscando} />
+      <AsistenteAyuda abierto={ayuda} onAbiertoChange={setAyuda} />
     </SidebarProvider>
   )
 }

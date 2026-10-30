@@ -42,6 +42,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { alCambiarInstalable, instalarApp, puedeInstalar } from '@/lib/push'
+import { MarcaGoRam } from '@/components/marca'
 
 export const NAV_ATENCION = [
   { to: '/panel', label: 'Hoja del día', icon: LayoutDashboard, end: true },
@@ -70,18 +71,6 @@ function iniciales(nombre: string) {
 }
 
 /** Marca: un folder de expediente con su pestana y dos bandas de archivo. */
-export function MarcaArchivo() {
-  return (
-    <svg viewBox="0 0 32 32" className="size-8 shrink-0" aria-hidden="true">
-      <path d="M3 9.5A2.5 2.5 0 0 1 5.5 7h7l2.6 2.6H26.5A2.5 2.5 0 0 1 29 12.1v12.4A2.5 2.5 0 0 1 26.5 27h-21A2.5 2.5 0 0 1 3 24.5Z" fill="#EEF2F6" />
-      <rect x="21" y="15" width="3.2" height="8" rx="0.6" fill="#2457A6" />
-      <rect x="24.6" y="15" width="3.2" height="8" rx="0.6" fill="#3B8C3E" />
-      <rect x="7" y="15" width="10" height="1.6" rx="0.8" fill="#1B3150" opacity="0.55" />
-      <rect x="7" y="19" width="7" height="1.6" rx="0.8" fill="#1B3150" opacity="0.35" />
-    </svg>
-  )
-}
-
 interface ItemNav {
   to: string
   label: string
@@ -154,7 +143,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" className="border-r-0">
       <SidebarHeader className="px-4 pt-5 pb-4 group-data-[collapsible=icon]:px-2">
         <div className="flex items-center gap-3">
-          <MarcaArchivo />
+          <MarcaGoRam />
           <div className="min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
             <p className="text-[15px] font-semibold tracking-[-0.01em] text-sidebar-accent-foreground">GoRam Clinic</p>
             <p className="truncate text-xs text-sidebar-foreground/65">{sesion?.clinicaNombre ?? (consultorio ? 'Consultorio individual' : 'Clínica')}</p>

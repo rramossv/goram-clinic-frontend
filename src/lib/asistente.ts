@@ -14,15 +14,22 @@ interface RespuestaAsistente {
 }
 
 export const SALUDO =
-  'Buen día. Soy el asistente de GoRam Clinic y respondo a cualquier hora. Le explico el sistema en dos minutos, le muestro cómo se usa o le ayudo a elegir su plan. ¿Por dónde empezamos?'
+  'Buen día. Soy el asistente de ayuda de GoRam Clinic. Dígame qué quiere hacer en el sistema y le explico dónde tocar, o le enseño a usarlo paso a paso.'
 
-export const SUGERENCIAS_INICIALES = ['¿Cuánto cuesta?', 'Enséñeme a usarlo', '¿Cómo hago una receta?', '¿Funciona en el teléfono?', '¿Mis datos están seguros?']
+export const SUGERENCIAS_INICIALES = [
+  'Enséñeme a usarlo',
+  '¿Cómo agendo una cita?',
+  '¿Cómo hago una receta?',
+  '¿Dónde pongo mi firma y mi logo?',
+  '¿Cómo activo los avisos en el teléfono?',
+]
 
-const CLAVE = 'goram_asistente_conversacion'
+export const CORREO_SOPORTE = 'goramclinic.app@gmail.com'
+
+const CLAVE = 'goram_ayuda_conversacion'
 
 interface Estado {
   mensajes: MensajeAsistente[]
-  pantalla: string
   sugerencias: string[]
 }
 
@@ -35,14 +42,10 @@ function leer(): Estado | null {
   }
 }
 
-/**
- * Conversacion del asistente de la pagina publica. Un solo estado para el
- * asistente de la portada y el flotante: es la misma persona.
- */
+/** Conversacion con el asistente de ayuda; sobrevive a cambiar de pantalla dentro de la sesion. */
 export function useAsistente() {
   const inicial = leer()
   const [mensajes, setMensajes] = useState<MensajeAsistente[]>(inicial?.mensajes ?? [{ rol: 'asistente', texto: SALUDO }])
-  const [pantalla, setPantalla] = useState(inicial?.pantalla ?? 'hoja-del-dia')
   const [sugerencias, setSugerencias] = useState<string[]>(inicial?.sugerencias ?? SUGERENCIAS_INICIALES)
   const [pensando, setPensando] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -50,11 +53,11 @@ export function useAsistente() {
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(CLAVE, JSON.stringify({ mensajes, pantalla, sugerencias }))
+      sessionStorage.setItem(CLAVE, JSON.stringify({ mensajes, sugerencias }))
     } catch {
       // la conversacion se pierde al recargar; no es grave
     }
-  }, [mensajes, pantalla, sugerencias])
+  }, [mensajes, sugerencias])
 
   const preguntar = useCallback(
     async (texto: string) => {
@@ -67,14 +70,12 @@ export function useAsistente() {
       setSugerencias([])
       setPensando(true)
       try {
-        const r = await apiFetch<RespuestaAsistente>('/api/v1/publico/asistente', {
+        const r = await apiFetch<RespuestaAsistente>('/api/v1/asistente', {
           method: 'POST',
-          auth: false,
           // el saludo es local: no hace falta mandarlo
           body: { mensajes: historial.slice(1).slice(-14) },
         })
         setMensajes((m) => [...m, { rol: 'asistente', texto: r.respuesta }])
-        if (r.pantalla) setPantalla(r.pantalla)
         setSugerencias(r.sugerencias.length ? r.sugerencias : SUGERENCIAS_INICIALES)
       } catch (err) {
         const limite = err instanceof ApiRequestError && err.status === 429
@@ -90,12 +91,11 @@ export function useAsistente() {
 
   const reiniciar = useCallback(() => {
     setMensajes([{ rol: 'asistente', texto: SALUDO }])
-    setPantalla('hoja-del-dia')
     setSugerencias(SUGERENCIAS_INICIALES)
     setError(null)
   }, [])
 
-  return { mensajes, pantalla, sugerencias, pensando, error, preguntar, reiniciar, setPantalla }
+  return { mensajes, sugerencias, pensando, error, preguntar, reiniciar }
 }
 
 export type Asistente = ReturnType<typeof useAsistente>

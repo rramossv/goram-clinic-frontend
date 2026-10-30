@@ -1,161 +1,102 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '@/lib/auth-context'
 import { apiFetch } from '@/lib/api'
 import type { PlanResponse } from '@/types'
-import { useAsistente } from '@/lib/asistente'
-import { MarcaArchivo } from '@/components/app-sidebar'
-import { AsistenteChat } from '@/components/landing/asistente-chat'
-import { HojaPantalla, Notificacion, PantallaAvisos, Telefono } from '@/components/landing/pantallas'
+import { MarcaGoRam } from '@/components/marca'
 import { cn } from '@/lib/utils'
-import { ArrowRight, ArrowUp, Check, MessageCircle, Minus, X } from 'lucide-react'
+import {
+  ArrowRight,
+  Bell,
+  CalendarClock,
+  CalendarOff,
+  Check,
+  ClipboardList,
+  FileHeart,
+  KeyRound,
+  Lock,
+  Mail,
+  MessageCircle,
+  Mic,
+  Minus,
+  Plus,
+  QrCode,
+  ShieldCheck,
+  Stethoscope,
+  Users,
+} from 'lucide-react'
+import '@fontsource-variable/instrument-sans'
 import './LandingPage.css'
 
 /*
  * Pagina de inicio publica. Contrato de diseno (seed 03e27317) en index.html.
- * Mundo: el archivo de expedientes del panel llevado a escala de portada.
+ * Corporativa y clara: fotografia real, dispositivos con pantallas reales del
+ * sistema y un solo azul de marca.
  */
 
-const DIA = [
-  {
-    hora: '6:30',
-    periodo: 'a. m.',
-    titulo: 'Su teléfono le resume el día',
-    texto: 'Antes de salir de casa sabe cuántas citas tiene y con quién empieza.',
-    visual: 'avisos',
-  },
-  {
-    hora: '8:51',
-    periodo: 'a. m.',
-    titulo: 'Llega el paciente y usted se entera',
-    texto: 'La recepción lo marca en sala de espera, su teléfono vibra y la hoja del día muestra cuánto lleva esperando.',
-    visual: 'hoja-del-dia',
-  },
-  {
-    hora: '9:00',
-    periodo: 'a. m.',
-    titulo: 'Consulta con el expediente al lado',
-    texto: 'Alergias en rojo, la presión anterior para comparar, diagnóstico con CIE-10 y notas que puede dictar con la voz.',
-    visual: 'consulta',
-  },
-  {
-    hora: '9:20',
-    periodo: 'a. m.',
-    titulo: 'Receta con su firma y un código QR',
-    texto: 'Con su logo, su J.V.P.M. y su firma. La farmacia escanea el código y confirma que es auténtica.',
-    visual: 'receta',
-  },
-  {
-    hora: '9:25',
-    periodo: 'a. m.',
-    titulo: 'Las indicaciones, por WhatsApp',
-    texto: 'Con un toque el paciente recibe sus medicamentos y la fecha de su próximo control.',
-    visual: 'whatsapp',
-  },
-  {
-    hora: '6:00',
-    periodo: 'p. m.',
-    titulo: 'La evolución de cada paciente, a la vista',
-    texto: 'Peso y presión en el tiempo, el historial completo y las facturas en el mismo expediente.',
-    visual: 'evolucion',
-  },
+const CORREO = 'goramclinic.app@gmail.com'
+
+const AGENDA = [
+  { icon: CalendarClock, titulo: 'Día o semana completa', texto: 'Cada paciente con su código de color para reconocerlo de un vistazo.' },
+  { icon: CalendarOff, titulo: 'Su horario, respetado', texto: 'Marque sus horas de atención y bloquee vacaciones o congresos.' },
+  { icon: Bell, titulo: 'Sala de espera en vivo', texto: 'Recepción marca la llegada y su teléfono le avisa al instante.' },
+  { icon: MessageCircle, titulo: 'Recordatorios por WhatsApp', texto: 'Un toque y el paciente recibe la fecha y hora de su cita.' },
 ] as const
 
-const EL_SALVADOR = [
-  ['J.V.P.M. en cada documento', 'Recetas, constancias e incapacidades salen con su número de la Junta de Vigilancia y su firma.'],
-  ['IVA del 13 %', 'Calculado sobre el subtotal en cada factura, desde su propio catálogo de servicios y tarifas.'],
-  ['Facturación electrónica DTE', 'Incluida en Consultorio Pro, Clínica y Clínica Plus. La conexión con el proveedor autorizado por Hacienda está en su etapa final.'],
-  ['DUI y NIT', 'En la ficha de cada paciente y en sus facturas, con el formato de aquí.'],
-  ['Consultorio o clínica', 'Si atiende solo, el sistema se simplifica: sin selector de médicos y con "Mi asistente" para su recepción.'],
+const CONSULTA = [
+  { icon: ClipboardList, texto: 'Signos vitales con el valor de la consulta anterior al lado, e IMC calculado.' },
+  { icon: Stethoscope, texto: 'Diagnóstico con buscador CIE-10 y plantillas para sus consultas frecuentes.' },
+  { icon: Mic, texto: 'Dicte las notas con la voz; lo escrito se guarda como borrador si se va la luz.' },
+] as const
+
+const PACIENTES = [
+  'Recordatorio de su cita por WhatsApp, con su nombre y el del consultorio.',
+  'Al salir, sus medicamentos e indicaciones claras en su teléfono.',
+  'Una receta que cualquier farmacia verifica con el código QR.',
 ] as const
 
 const SEGURIDAD = [
-  ['Cada consultorio, aislado', 'La información de su consultorio está separada en la base de datos: nadie de otra clínica puede verla.'],
-  ['Cada quien ve lo suyo', 'La recepción agenda y cobra; las notas clínicas y los diagnósticos los ve el médico.'],
-  ['Privacidad en la receta', 'La verificación pública de una receta solo muestra las iniciales del paciente.'],
-  ['Nada se pierde a medias', 'Si se va la luz a mitad de una consulta, lo escrito queda guardado como borrador en su equipo.'],
+  { icon: Lock, titulo: 'Cada clínica, aislada', texto: 'La información de su consultorio está separada en la base de datos: nadie de otra clínica puede verla.' },
+  { icon: Users, titulo: 'Cada quien ve lo suyo', texto: 'Recepción agenda y cobra; las notas clínicas y los diagnósticos solo los ve el médico.' },
+  { icon: QrCode, titulo: 'Privacidad en la receta', texto: 'La verificación pública de una receta solo muestra las iniciales del paciente.' },
+  { icon: KeyRound, titulo: 'Acceso con su contraseña', texto: 'Cada persona entra con su propio usuario y puede recuperar su acceso por correo.' },
+] as const
+
+const PREGUNTAS = [
+  ['¿Necesito instalar algo?', 'No. GoRam Clinic funciona en el navegador de su computadora, tablet o teléfono. Si quiere, lo agrega a la pantalla de inicio del teléfono y se abre como una app.'],
+  ['¿Funciona en el teléfono?', 'Sí. En el teléfono la navegación queda abajo, al alcance del pulgar, y puede recibir avisos de sus citas y de los pacientes que llegan a sala de espera.'],
+  ['¿Cómo funciona la receta con código QR?', 'Cada receta sale con su logo, su J.V.P.M., su firma y un código único. La farmacia lo escanea y confirma que la receta es auténtica, quién la firmó y qué medicamentos indica.'],
+  ['¿Puedo tener asistente o varios médicos?', 'Sí. Su asistente o recepcionista tiene su propio usuario, y en los planes Clínica puede sumar varios médicos, cada uno con su agenda.'],
+  ['¿Emiten facturación electrónica DTE?', 'Hoy el sistema emite facturas internas con el IVA del 13 % calculado. La facturación electrónica DTE ante Hacienda está en integración con un proveedor autorizado y se activará en los planes que la incluyen.'],
+  ['¿Puedo cambiar de plan después?', 'Sí, desde la sección Suscripción, cuando lo necesite. Si baja a un plan más pequeño, el sistema le avisa si tiene más usuarios activos de los que ese plan permite.'],
 ] as const
 
 function precio(p: PlanResponse) {
   return Number(p.precioMensual).toFixed(0)
 }
 
-function VisualDia({ visual }: { visual: (typeof DIA)[number]['visual'] }) {
-  if (visual === 'avisos') {
-    return (
-      <div className="gl-dia-telefono">
-        <Telefono>
-          <PantallaAvisos />
-        </Telefono>
-      </div>
-    )
-  }
-  if (visual === 'whatsapp') {
-    return (
-      <div className="gl-dia-telefono">
-        <Telefono>
-          <div className="gl-whatsapp">
-            <p className="gl-whatsapp-contacto">Consultorio Dra. Demo</p>
-            <div className="gl-whatsapp-burbuja">
-              <p>Hola Gabriela, estas son las indicaciones de su consulta con Dra. Andrea Demo:</p>
-              <p className="mt-2 font-semibold">Medicamentos</p>
-              <p>1. Levotiroxina 75 mcg tabletas — 1 tableta · cada 24 horas · uso continuo</p>
-              <p>2. Vitamina D3 1,000 UI cápsulas — 1 cápsula · cada 24 horas · uso continuo</p>
-              <p className="mt-2">
-                <span className="font-semibold">Próximo control:</span> lunes, 11 de enero
-              </p>
-              <span className="gl-whatsapp-hora">9:25</span>
-            </div>
-          </div>
-        </Telefono>
-        <Notificacion className="gl-dia-notif" hora="9:25" titulo="Consultorio Dra. Demo" cuerpo="Hola Gabriela, estas son las indicaciones de su consulta…" />
-      </div>
-    )
-  }
-  const imagenes = {
-    'hoja-del-dia': { src: '/landing/hoja-del-dia.png', alt: 'Hoja del día con un paciente en sala de espera' },
-    consulta: { src: '/landing/consulta.png', alt: 'Consulta con signos vitales, valores anteriores y expediente al lado' },
-    receta: { src: '/landing/receta.png', alt: 'Receta impresa con logo, J.V.P.M., firma y código QR' },
-    evolucion: { src: '/landing/evolucion.png', alt: 'Gráficas de presión arterial y peso del paciente' },
-  } as const
-  const img = imagenes[visual]
+function Marca({ claro }: { claro?: boolean }) {
   return (
-    <div className={cn('gl-dia-hoja', visual === 'receta' && 'gl-dia-receta')}>
-      <img src={img.src} alt={`${img.alt} (datos de demostración)`} loading="lazy" decoding="async" />
-      {visual === 'receta' && (
-        <div className="gl-dia-verificacion">
-          <Telefono>
-            <img src="/landing/verificacion.png" alt="La farmacia verifica la receta desde su teléfono" loading="lazy" />
-          </Telefono>
-        </div>
-      )}
-    </div>
+    <span className={cn('gl-marca', claro && 'gl-marca-clara')}>
+      <MarcaGoRam className="size-9" />
+      <span>
+        GoRam <b>Clinic</b>
+      </span>
+    </span>
   )
 }
 
 export function LandingPage() {
   const { sesion } = useAuth()
-  const asistente = useAsistente()
   const [planes, setPlanes] = useState<PlanResponse[]>([])
-  const [flotanteVisible, setFlotanteVisible] = useState(false)
-  const [flotanteAbierto, setFlotanteAbierto] = useState(false)
-  const [pregunta, setPregunta] = useState('')
-  const portada = useRef<HTMLDivElement>(null)
+  const [cargandoPlanes, setCargandoPlanes] = useState(true)
 
   useEffect(() => {
     document.title = 'GoRam Clinic · Sistema para consultorios y clínicas de El Salvador'
     apiFetch<PlanResponse[]>('/api/v1/planes', { auth: false })
       .then(setPlanes)
       .catch(() => setPlanes([]))
-  }, [])
-
-  // el asistente flotante aparece cuando el de la portada sale de vista
-  useEffect(() => {
-    const el = portada.current
-    if (!el) return
-    const io = new IntersectionObserver(([e]) => setFlotanteVisible(!e.isIntersecting), { threshold: 0.05 })
-    io.observe(el)
-    return () => io.disconnect()
+      .finally(() => setCargandoPlanes(false))
   }, [])
 
   if (sesion) {
@@ -164,249 +105,359 @@ export function LandingPage() {
 
   const desde = planes.length ? `$${precio(planes[0])}` : null
 
-  function abrirConPregunta(texto: string) {
-    setFlotanteAbierto(true)
-    if (texto.trim()) asistente.preguntar(texto)
-  }
-
-  function enviarCierre(e: FormEvent) {
-    e.preventDefault()
-    abrirConPregunta(pregunta)
-    setPregunta('')
-  }
-
   return (
     <div className="gl">
       <a href="#contenido" className="gl-saltar">
         Saltar al contenido
       </a>
 
-      {/* ---------- portada: la gaveta ---------- */}
-      <div className="gl-gaveta">
-        <header className="gl-nav gl-ancho">
-          <Link to="/" className="gl-marca" aria-label="GoRam Clinic, inicio">
-            <MarcaArchivo />
-            <span>GoRam Clinic</span>
+      <header className="gl-nav">
+        <div className="gl-ancho gl-nav-fila">
+          <Link to="/" aria-label="GoRam Clinic, inicio">
+            <Marca />
           </Link>
           <nav aria-label="Secciones" className="gl-nav-enlaces">
-            <a href="#dia">Cómo funciona</a>
+            <a href="#funciones">Funciones</a>
             <a href="#planes">Planes</a>
             <a href="#seguridad">Seguridad</a>
+            <a href="#preguntas">Preguntas</a>
           </nav>
           <div className="gl-nav-acciones">
-            <Link to="/login" className="gl-enlace-claro">
+            <Link to="/login" className="gl-enlace">
               Ingresar
             </Link>
-            <Link to="/registro" className="gl-boton-claro">
+            <Link to="/registro" className="gl-boton gl-boton-chico">
               Crear cuenta
             </Link>
           </div>
-        </header>
+        </div>
+      </header>
 
-        <main id="contenido" className="gl-portada gl-ancho">
-          <div className="gl-portada-cabeza">
-            <h1>Su consultorio en orden, de la agenda a la receta.</h1>
-            <div className="gl-portada-aside">
+      <main id="contenido">
+        {/* ---------- portada ---------- */}
+        <section className="gl-hero">
+          <div className="gl-ancho gl-hero-grid">
+            <div className="gl-hero-texto">
+              <h1>Su consultorio en orden, de la agenda a la receta.</h1>
               <p className="gl-bajada">
-                GoRam Clinic es el sistema para médicos y clínicas de El Salvador. Pregúntele al asistente lo que quiera: le responde a cualquier hora y le muestra el sistema funcionando.
+                GoRam Clinic reúne citas, expedientes, recetas y facturación en un solo sistema, hecho para médicos y clínicas de El Salvador. Funciona en su computadora, su tablet y su teléfono.
               </p>
-              <dl className="gl-hechos">
-                <div>
-                  <dt>Precio</dt>
-                  <dd>{desde ? <>Desde {desde} al mes</> : 'Planes mensuales'}</dd>
-                </div>
-                <div>
-                  <dt>Recetas</dt>
-                  <dd>Con QR verificable</dd>
-                </div>
-                <div>
-                  <dt>Funciona en</dt>
-                  <dd>Computadora, tablet y teléfono</dd>
-                </div>
-              </dl>
-            </div>
-          </div>
-
-          <div ref={portada} className="gl-escritorio">
-            <div className="gl-escritorio-hoja">
-              <HojaPantalla pantalla={asistente.pantalla} planes={planes} prioridad />
-            </div>
-            <div className="gl-escritorio-chat">
-              <AsistenteChat asistente={asistente} />
-            </div>
-          </div>
-        </main>
-        <p className="gl-ancho gl-nota-demo">Pantallas reales del sistema con datos de demostración.</p>
-      </div>
-
-      {/* ---------- un dia de consultorio ---------- */}
-      <section id="dia" className="gl-seccion gl-ancho" aria-labelledby="dia-titulo">
-        <div className="gl-seccion-cabecera">
-          <h2 id="dia-titulo">Un día con GoRam Clinic</h2>
-          <p>Así se ve una jornada de consultorio, de la primera alarma a la última consulta. Pantallas reales del sistema con datos de demostración.</p>
-        </div>
-        <ol className="gl-dia">
-          {DIA.map((d, i) => (
-            <li key={d.hora + d.periodo} className={cn('gl-dia-fila', i % 2 === 1 && 'gl-dia-fila-par')}>
-              <div className="gl-dia-hora">
-                <time>
-                  {d.hora}
-                  <span>{d.periodo}</span>
-                </time>
-              </div>
-              <div className="gl-dia-texto">
-                <h3>{d.titulo}</h3>
-                <p>{d.texto}</p>
-              </div>
-              <div className="gl-dia-visual">
-                <VisualDia visual={d.visual} />
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* ---------- hecho para El Salvador ---------- */}
-      <section className="gl-carton" aria-labelledby="sv-titulo">
-        <div className="gl-seccion gl-ancho gl-libro">
-          <div className="gl-seccion-cabecera">
-            <h2 id="sv-titulo">Hecho para la consulta en El Salvador</h2>
-            <p>Los detalles de aquí, resueltos desde el primer día.</p>
-          </div>
-          <dl className="gl-renglones">
-            {EL_SALVADOR.map(([t, d]) => (
-              <div key={t}>
-                <dt>{t}</dt>
-                <dd>{d}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      {/* ---------- planes: el tarifario ---------- */}
-      <section id="planes" className="gl-seccion gl-ancho" aria-labelledby="planes-titulo">
-        <div className="gl-seccion-cabecera">
-          <h2 id="planes-titulo">Planes</h2>
-          <p>Un precio mensual por consultorio o clínica. Pacientes sin límite en todos los planes.</p>
-        </div>
-        {planes.length === 0 ? (
-          <p className="gl-cargando">Cargando planes…</p>
-        ) : (
-          <div className="gl-tarifario" role="list">
-            {planes.map((p) => (
-              <article key={p.id} role="listitem" className={cn('gl-plan', p.codigo === 'CONSULTORIO_PRO' && 'gl-plan-destacado')}>
-                <header>
-                  <h3>{p.nombre}</h3>
-                  {p.codigo === 'CONSULTORIO_PRO' && <span className="gl-plan-marca">Recomendado para consultorio</span>}
-                </header>
-                <p className="gl-plan-precio">
-                  <span className="gl-plan-moneda">$</span>
-                  {precio(p)}
-                  <span className="gl-plan-periodo">al mes</span>
-                </p>
-                <ul>
-                  <li>
-                    <Check aria-hidden="true" />
-                    {p.limiteDoctores === null ? 'Médicos sin límite' : p.limiteDoctores === 1 ? '1 médico' : `Hasta ${p.limiteDoctores} médicos`}
-                  </li>
-                  <li>
-                    <Check aria-hidden="true" />
-                    {p.limiteUsuarios === null ? 'Usuarios sin límite' : `${p.limiteUsuarios} usuarios en total`}
-                  </li>
-                  <li className={cn(!p.incluyeFacturacionElectronica && 'gl-plan-no')}>
-                    {p.incluyeFacturacionElectronica ? <Check aria-hidden="true" /> : <Minus aria-hidden="true" />}
-                    {p.incluyeFacturacionElectronica ? 'Facturación electrónica DTE' : 'Factura interna, sin DTE'}
-                  </li>
-                  <li>
-                    <Check aria-hidden="true" />
-                    Agenda, expedientes, recetas y avisos
-                  </li>
-                </ul>
-                <Link to="/registro" className={p.codigo === 'CONSULTORIO_PRO' ? 'gl-boton' : 'gl-boton-linea'}>
+              <div className="gl-hero-acciones">
+                <Link to="/registro" className="gl-boton">
                   Crear cuenta
+                  <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
-              </article>
-            ))}
-          </div>
-        )}
-        <button type="button" className="gl-preguntar-plan" onClick={() => abrirConPregunta('¿Cuál plan me conviene?')}>
-          <MessageCircle className="size-4" />
-          ¿No sabe cuál le conviene? Pregúntele al asistente
-          <ArrowRight className="size-4" />
-        </button>
-      </section>
-
-      {/* ---------- seguridad ---------- */}
-      <section id="seguridad" className="gl-carton" aria-labelledby="seg-titulo">
-        <div className="gl-seccion gl-ancho gl-libro">
-          <div className="gl-seccion-cabecera">
-            <h2 id="seg-titulo">Su información y la de sus pacientes, protegida</h2>
-            <p>Datos de salud tratados como lo que son.</p>
-          </div>
-          <dl className="gl-renglones">
-            {SEGURIDAD.map(([t, d]) => (
-              <div key={t}>
-                <dt>{t}</dt>
-                <dd>{d}</dd>
+                <a href="#planes" className="gl-boton-linea">
+                  Ver planes{desde && <span className="gl-desde">desde {desde} al mes</span>}
+                </a>
               </div>
-            ))}
-          </dl>
-        </div>
-      </section>
+              <ul className="gl-hero-puntos">
+                <li>
+                  <Check aria-hidden="true" />
+                  Recetas con su J.V.P.M. y código QR
+                </li>
+                <li>
+                  <Check aria-hidden="true" />
+                  Avisos de citas en su teléfono
+                </li>
+                <li>
+                  <Check aria-hidden="true" />
+                  Información de cada clínica aislada
+                </li>
+              </ul>
+            </div>
 
-      {/* ---------- cierre ---------- */}
-      <section className="gl-cierre" aria-labelledby="cierre-titulo">
-        <div className="gl-ancho gl-cierre-interior">
-          <h2 id="cierre-titulo">¿Le quedó alguna duda?</h2>
-          <p>El asistente le responde ahora mismo, a cualquier hora del día.</p>
-          <form onSubmit={enviarCierre} className="gl-cierre-campo">
-            <input value={pregunta} onChange={(e) => setPregunta(e.target.value)} maxLength={500} placeholder="Escriba su pregunta…" aria-label="Su pregunta para el asistente" />
-            <button type="submit" aria-label="Preguntar al asistente">
-              <ArrowUp className="size-4" />
-            </button>
-          </form>
-          <div className="gl-cierre-acciones">
-            <Link to="/registro" className="gl-boton-claro">
-              Crear cuenta
-            </Link>
-            <Link to="/login" className="gl-enlace-claro">
-              Ya tengo cuenta · Ingresar
-            </Link>
+            <div className="gl-hero-visual">
+              <div className="gl-hero-foto">
+                <img src="/landing/medico.webp" alt="Médico sonriente con estetoscopio y libreta" width={1800} height={1200} fetchPriority="high" />
+              </div>
+              <img
+                className="gl-hero-telefono"
+                src="/landing/dispositivo-telefono.webp"
+                alt="La hoja del día de GoRam Clinic en un teléfono, con los pacientes de hoy en orden de hora"
+                width={760}
+                height={1505}
+                fetchPriority="high"
+              />
+              <div className="gl-aviso" aria-hidden="true">
+                <span className="gl-aviso-icono">
+                  <Bell />
+                </span>
+                <span>
+                  <b>Ana Martínez llegó</b>
+                  <small>Sala de espera · 7:56 a. m.</small>
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- franja de confianza ---------- */}
+        <section className="gl-franja" aria-label="Hecho para El Salvador">
+          <ul className="gl-ancho">
+            <li>
+              <b>J.V.P.M.</b> en recetas, constancias e incapacidades
+            </li>
+            <li>
+              <b>IVA del 13 %</b> calculado en cada factura
+            </li>
+            <li>
+              <b>DUI y NIT</b> en la ficha del paciente
+            </li>
+            <li>
+              <b>Computadora, tablet y teléfono</b>
+            </li>
+          </ul>
+        </section>
+
+        {/* ---------- agenda en la tablet ---------- */}
+        <section id="funciones" className="gl-seccion gl-agenda" aria-labelledby="agenda-titulo">
+          <div className="gl-ancho gl-agenda-grid">
+            <div className="gl-agenda-texto">
+              <h2 id="agenda-titulo">Toda su semana, a un vistazo.</h2>
+              <p className="gl-parrafo">Agendar toma segundos: toque una hora libre, escriba el nombre del paciente y listo. Si es nuevo, lo registra ahí mismo.</p>
+              <ul className="gl-lista-iconos">
+                {AGENDA.map(({ icon: Icono, titulo, texto }) => (
+                  <li key={titulo}>
+                    <span className="gl-icono">
+                      <Icono aria-hidden="true" />
+                    </span>
+                    <span>
+                      <b>{titulo}</b>
+                      {texto}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="gl-agenda-visual">
+              <img src="/landing/dispositivo-tablet.webp" alt="La agenda semanal de GoRam Clinic en una tablet, con las citas de cada día" width={1400} height={1050} loading="lazy" decoding="async" />
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- la consulta ---------- */}
+        <section className="gl-seccion gl-consulta" aria-labelledby="consulta-titulo">
+          <div className="gl-ancho">
+            <div className="gl-cabecera">
+              <h2 id="consulta-titulo">La consulta, con el expediente al lado.</h2>
+              <p className="gl-parrafo">Alergias en rojo, antecedentes, medicamentos actuales y consultas anteriores, sin cambiar de pantalla.</p>
+            </div>
+            <figure className="gl-ventana">
+              <img src="/landing/consulta.png" alt="Pantalla de consulta: expediente de la paciente a la izquierda y signos vitales con valores anteriores a la derecha" width={2160} height={1350} loading="lazy" decoding="async" />
+            </figure>
+            <ul className="gl-tres">
+              {CONSULTA.map(({ icon: Icono, texto }) => (
+                <li key={texto}>
+                  <Icono aria-hidden="true" />
+                  <p>{texto}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* ---------- receta ---------- */}
+        <section className="gl-seccion gl-receta" aria-labelledby="receta-titulo">
+          <div className="gl-ancho gl-receta-grid">
+            <div className="gl-receta-papel">
+              <img src="/landing/receta.png" alt="Receta impresa con el logo del consultorio, la J.V.P.M., la firma del médico y un código QR" width={1224} height={1584} loading="lazy" decoding="async" />
+            </div>
+            <div className="gl-receta-texto">
+              <h2 id="receta-titulo">Una receta que habla bien de usted.</h2>
+              <p className="gl-parrafo">
+                Con un clic sale en carta o media carta, con su logo, su especialidad, su J.V.P.M. y su firma. El código QR permite a cualquier farmacia confirmar que es auténtica.
+              </p>
+              <ul className="gl-checks">
+                <li>
+                  <Check aria-hidden="true" />
+                  Medicamentos que usted ya recetó, sugeridos al escribir
+                </li>
+                <li>
+                  <Check aria-hidden="true" />
+                  Constancias e incapacidades con las fechas calculadas
+                </li>
+                <li>
+                  <Check aria-hidden="true" />
+                  Del paciente, la farmacia solo ve las iniciales
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- los pacientes ---------- */}
+        <section className="gl-seccion gl-pacientes" aria-labelledby="pacientes-titulo">
+          <div className="gl-ancho gl-pacientes-grid">
+            <div className="gl-pacientes-foto">
+              <img src="/landing/consulta-familia.webp" alt="Médico conversando con una madre y su hija en el consultorio" width={1600} height={1067} loading="lazy" decoding="async" />
+            </div>
+            <div>
+              <h2 id="pacientes-titulo">Sus pacientes también lo notan.</h2>
+              <p className="gl-parrafo">Una atención ordenada se siente desde antes de llegar al consultorio hasta después de salir.</p>
+              <ol className="gl-pasos">
+                {PACIENTES.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- planes ---------- */}
+        <section id="planes" className="gl-seccion gl-planes" aria-labelledby="planes-titulo">
+          <div className="gl-ancho">
+            <div className="gl-cabecera gl-cabecera-centro">
+              <h2 id="planes-titulo">Un plan para cada práctica.</h2>
+              <p className="gl-parrafo">Precio mensual por consultorio o clínica. Pacientes sin límite en todos los planes.</p>
+            </div>
+            {cargandoPlanes ? (
+              <p className="gl-cargando">Cargando planes…</p>
+            ) : planes.length === 0 ? (
+              <p className="gl-cargando">
+                No pudimos cargar los planes en este momento. Escríbanos a <a href={`mailto:${CORREO}`}>{CORREO}</a> y le enviamos los precios.
+              </p>
+            ) : (
+              <div className="gl-tarifario" role="list">
+                {planes.map((p) => {
+                  const destacado = p.codigo === 'CONSULTORIO_PRO'
+                  return (
+                    <article key={p.id} role="listitem" className={cn('gl-plan', destacado && 'gl-plan-destacado')}>
+                      <header>
+                        <h3>{p.nombre}</h3>
+                        {destacado && <span className="gl-plan-marca">Recomendado</span>}
+                      </header>
+                      <p className="gl-plan-precio">
+                        <span className="gl-plan-moneda">$</span>
+                        {precio(p)}
+                        <span className="gl-plan-periodo">al mes</span>
+                      </p>
+                      <ul>
+                        <li>
+                          <Check aria-hidden="true" />
+                          {p.limiteDoctores === null ? 'Médicos sin límite' : p.limiteDoctores === 1 ? '1 médico' : `Hasta ${p.limiteDoctores} médicos`}
+                        </li>
+                        <li>
+                          <Check aria-hidden="true" />
+                          {p.limiteUsuarios === null ? 'Usuarios sin límite' : `${p.limiteUsuarios} usuarios en total`}
+                        </li>
+                        <li>
+                          <Check aria-hidden="true" />
+                          Agenda, expedientes, recetas y avisos
+                        </li>
+                        <li className={cn(!p.incluyeFacturacionElectronica && 'gl-plan-no')}>
+                          {p.incluyeFacturacionElectronica ? <Check aria-hidden="true" /> : <Minus aria-hidden="true" />}
+                          {p.incluyeFacturacionElectronica ? (
+                            <span>
+                              Facturación electrónica DTE <em>próximamente</em>
+                            </span>
+                          ) : (
+                            'Factura interna, sin DTE'
+                          )}
+                        </li>
+                      </ul>
+                      <Link to="/registro" className={destacado ? 'gl-boton' : 'gl-boton-linea'}>
+                        Elegir {p.nombre}
+                      </Link>
+                    </article>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* ---------- seguridad ---------- */}
+        <section id="seguridad" className="gl-seguridad" aria-labelledby="seg-titulo">
+          <div className="gl-ancho gl-seguridad-grid">
+            <div>
+              <ShieldCheck className="gl-seguridad-sello" aria-hidden="true" />
+              <h2 id="seg-titulo">Datos de salud, tratados como lo que son.</h2>
+              <p className="gl-parrafo">La información de sus pacientes es confidencial. El sistema está construido para que siga siéndolo.</p>
+            </div>
+            <dl className="gl-seguridad-lista">
+              {SEGURIDAD.map(({ icon: Icono, titulo, texto }) => (
+                <div key={titulo}>
+                  <dt>
+                    <Icono aria-hidden="true" />
+                    {titulo}
+                  </dt>
+                  <dd>{texto}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        {/* ---------- preguntas ---------- */}
+        <section id="preguntas" className="gl-seccion" aria-labelledby="preguntas-titulo">
+          <div className="gl-ancho gl-preguntas-grid">
+            <div>
+              <h2 id="preguntas-titulo">Preguntas frecuentes</h2>
+              <p className="gl-parrafo">
+                ¿Tiene otra duda? Escríbanos a <a href={`mailto:${CORREO}`}>{CORREO}</a> y le respondemos.
+              </p>
+            </div>
+            <div className="gl-preguntas">
+              {PREGUNTAS.map(([p, r]) => (
+                <details key={p}>
+                  <summary>
+                    {p}
+                    <Plus aria-hidden="true" />
+                  </summary>
+                  <p>{r}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- cierre ---------- */}
+        <section className="gl-cierre" aria-labelledby="cierre-titulo">
+          <div className="gl-ancho gl-cierre-interior">
+            <FileHeart className="gl-cierre-icono" aria-hidden="true" />
+            <h2 id="cierre-titulo">Dedique su tiempo a sus pacientes, no al papeleo.</h2>
+            <p>Cree la cuenta de su consultorio en unos minutos y empiece a agendar hoy.</p>
+            <div className="gl-cierre-acciones">
+              <Link to="/registro" className="gl-boton-blanco">
+                Crear cuenta
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+              <a href={`mailto:${CORREO}?subject=${encodeURIComponent('Quiero conocer GoRam Clinic')}`} className="gl-enlace-blanco">
+                <Mail className="size-4" aria-hidden="true" />
+                Escríbanos
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="gl-pie">
+        <div className="gl-ancho gl-pie-grid">
+          <div className="gl-pie-marca">
+            <Marca />
+            <p>Sistema para consultorios y clínicas de El Salvador. Un producto de GoRam.</p>
+          </div>
+          <nav aria-label="Producto">
+            <h3>Producto</h3>
+            <a href="#funciones">Funciones</a>
+            <a href="#planes">Planes</a>
+            <a href="#seguridad">Seguridad</a>
+            <Link to="/verificar">Verificar una receta</Link>
+          </nav>
+          <nav aria-label="Cuenta">
+            <h3>Cuenta</h3>
+            <Link to="/login">Ingresar</Link>
+            <Link to="/registro">Crear cuenta</Link>
+            <Link to="/olvide-password">Recuperar contraseña</Link>
+          </nav>
+          <div>
+            <h3>Contacto</h3>
+            <a href={`mailto:${CORREO}`}>{CORREO}</a>
           </div>
         </div>
-      </section>
-
-      <footer className="gl-pie gl-ancho">
-        <span className="gl-marca gl-marca-pie">
-          <MarcaArchivo />
-          <span>GoRam Clinic</span>
-        </span>
-        <span>Un producto de GoRam · El Salvador · {new Date().getFullYear()}</span>
-        <nav aria-label="Enlaces del pie" className="gl-pie-enlaces">
-          <Link to="/verificar">Verificar una receta</Link>
-          <Link to="/login">Ingresar</Link>
-        </nav>
+        <div className="gl-ancho gl-pie-legal">© {new Date().getFullYear()} GoRam. Todos los derechos reservados.</div>
       </footer>
-
-      {/* ---------- el mismo asistente, siempre a mano ---------- */}
-      {(flotanteVisible || flotanteAbierto) && (
-        <div className={cn('gl-flotante', flotanteAbierto && 'gl-flotante-abierto')}>
-          {flotanteAbierto ? (
-            <div className="gl-flotante-panel" role="dialog" aria-label="Asistente de GoRam Clinic">
-              <button type="button" className="gl-flotante-cerrar" onClick={() => setFlotanteAbierto(false)} aria-label="Cerrar asistente">
-                <X className="size-4" />
-              </button>
-              <AsistenteChat asistente={asistente} variante="flotante" autoFoco />
-            </div>
-          ) : (
-            <button type="button" className="gl-flotante-boton" onClick={() => setFlotanteAbierto(true)}>
-              <img src="/iconos/icono-192.png" alt="" width={28} height={28} />
-              Pregúntele al asistente
-            </button>
-          )}
-        </div>
-      )}
     </div>
   )
 }

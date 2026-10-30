@@ -5,7 +5,7 @@ import { ApiRequestError } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { MarcaArchivo } from '@/components/app-sidebar'
+import { MarcaGoRam } from '@/components/marca'
 
 // Folders del archivo, dibujados con la gramatica del sistema: cada modulo
 // es un expediente con su pestana y sus bandas de color.
@@ -75,7 +75,7 @@ export function LoginPage() {
     <div className="grid min-h-svh bg-background lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-sidebar p-12 text-sidebar-foreground lg:flex">
         <Link to="/" className="flex items-center gap-3">
-          <MarcaArchivo />
+          <MarcaGoRam />
           <span className="text-[15px] font-semibold text-sidebar-accent-foreground">GoRam Clinic</span>
         </Link>
 
@@ -98,7 +98,7 @@ export function LoginPage() {
         <div className="w-full max-w-sm">
           <Link to="/" className="mb-10 flex items-center gap-3 lg:hidden">
             <span className="rounded-md bg-sidebar p-1">
-              <MarcaArchivo />
+              <MarcaGoRam />
             </span>
             <span className="text-[15px] font-semibold text-tinta">GoRam Clinic</span>
           </Link>
