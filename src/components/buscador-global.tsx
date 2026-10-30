@@ -7,7 +7,7 @@ import { normalizar } from '@/lib/cie10'
 import { edadLegible } from '@/lib/clinica'
 import { cn } from '@/lib/utils'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
-import { CodigoPaciente } from '@/components/codigo-paciente'
+import { AvatarPaciente } from '@/components/avatar-paciente'
 import { CitaFormDialog } from '@/components/agenda/cita-form-dialog'
 import { PacienteFormDialog } from '@/components/pacientes/paciente-form-dialog'
 import { AlertTriangle, CalendarDays, CalendarPlus, CornerDownLeft, LayoutDashboard, Receipt, Search, Stethoscope, UserPlus, Users } from 'lucide-react'
@@ -62,7 +62,7 @@ export function BuscadorGlobal({ abierto, onAbiertoChange }: { abierto: boolean;
         grupo: 'Pacientes',
         titulo: p.nombre,
         detalle: [edadLegible(p.fechaNacimiento), p.documentoIdentidad, p.telefono].filter(Boolean).join(' · '),
-        icono: <CodigoPaciente id={p.id} />,
+        icono: <AvatarPaciente id={p.id} nombre={p.nombre} />,
         alerta: !!p.alergias && !/^\s*(ninguna|ninguno|no|niega|n\/a|sin alergias)\b/i.test(p.alergias),
         accion: ir(`/pacientes/${p.id}`),
       }))

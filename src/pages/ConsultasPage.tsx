@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageHeader } from '@/components/page-header'
-import { CodigoPaciente } from '@/components/codigo-paciente'
+import { AvatarPaciente } from '@/components/avatar-paciente'
 import { EstadoChip } from '@/components/estado-chip'
 import { PaginationControls } from '@/components/pagination-controls'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -116,7 +116,7 @@ export function ConsultasPage() {
                         <p className="text-sm font-semibold text-tinta">{hora(c.fechaHora)}</p>
                         <p className={cn('text-xs', esHoy ? 'text-muted-foreground' : 'font-medium text-aviso')}>{esHoy ? 'Hoy' : fechaCorta(c.fechaHora)}</p>
                       </div>
-                      <CodigoPaciente id={c.pacienteId} />
+                      <AvatarPaciente id={c.pacienteId} nombre={c.pacienteNombre} />
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-medium text-tinta">{c.pacienteNombre}</p>
                         <p className="truncate text-xs text-muted-foreground">
@@ -182,7 +182,7 @@ export function ConsultasPage() {
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-3">
-                          <CodigoPaciente id={c.pacienteId} />
+                          <AvatarPaciente id={c.pacienteId} nombre={c.pacienteNombre} />
                           <div className="min-w-0">
                             <p className="font-medium text-tinta">{c.pacienteNombre}</p>
                             <p className="text-xs text-muted-foreground">{c.doctorNombre}</p>

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { CodigoPaciente } from '@/components/codigo-paciente'
+import { AvatarPaciente } from '@/components/avatar-paciente'
 import { ChevronsUpDown, Search, UserPlus } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
@@ -150,7 +150,7 @@ export function PacienteSelector({ id, value, onChange }: PacienteSelectorProps)
         >
           {seleccionado ? (
             <>
-              <CodigoPaciente id={seleccionado.id} />
+              <AvatarPaciente id={seleccionado.id} nombre={seleccionado.nombre} tamano="xs" />
               <span className="truncate font-medium text-tinta">{seleccionado.nombre}</span>
             </>
           ) : (
@@ -193,7 +193,7 @@ export function PacienteSelector({ id, value, onChange }: PacienteSelectorProps)
                   p.id === value && 'bg-accent',
                 )}
               >
-                <CodigoPaciente id={p.id} />
+                <AvatarPaciente id={p.id} nombre={p.nombre} />
                 <span className="min-w-0 flex-1 truncate font-medium text-tinta">{p.nombre}</span>
                 <span className="shrink-0 text-xs text-muted-foreground">{p.documentoIdentidad ?? p.telefono ?? ''}</span>
               </button>

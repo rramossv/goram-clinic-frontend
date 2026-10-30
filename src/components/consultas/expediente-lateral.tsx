@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { ConsultaResponse, PacienteResponse } from '@/types'
 import { edadLegible, fechaCorta, presion, tieneAlergias } from '@/lib/clinica'
-import { CodigoPaciente } from '@/components/codigo-paciente'
+import { AvatarPaciente } from '@/components/avatar-paciente'
 import { AlertTriangle, ChevronRight, Droplet, Pill } from 'lucide-react'
 
 function Dato({ etiqueta, children }: { etiqueta: string; children: React.ReactNode }) {
@@ -39,7 +39,7 @@ export function ExpedienteLateral({ paciente, anteriores }: Props) {
   return (
     <aside className="flex flex-col gap-4 rounded-lg border bg-card p-4">
       <div className="flex items-center gap-3">
-        <CodigoPaciente id={paciente.id} tamano="lg" />
+        <AvatarPaciente id={paciente.id} nombre={paciente.nombre} tamano="lg" />
         <div className="min-w-0">
           <p className="truncate font-semibold text-tinta">{paciente.nombre}</p>
           <p className="text-sm text-muted-foreground">{[edad, sexo].filter(Boolean).join(' · ') || 'Sin edad registrada'}</p>

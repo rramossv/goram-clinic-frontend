@@ -13,7 +13,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { CodigoPaciente } from '@/components/codigo-paciente'
+import { AvatarPaciente } from '@/components/avatar-paciente'
 import { etiquetaEstado } from '@/components/estado-chip'
 import { CitaFormDialog } from '@/components/agenda/cita-form-dialog'
 import { FacturaFormDialog } from '@/components/facturas/factura-form-dialog'
@@ -96,7 +96,7 @@ export function CitaDetailDialog({ cita, onOpenChange, onActualizada }: CitaDeta
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2.5">
-              {cita && <CodigoPaciente id={cita.pacienteId} />}
+              {cita && <AvatarPaciente id={cita.pacienteId} nombre={cita.pacienteNombre} />}
               {cita?.pacienteNombre}
             </DialogTitle>
             <DialogDescription className="first-letter:uppercase">

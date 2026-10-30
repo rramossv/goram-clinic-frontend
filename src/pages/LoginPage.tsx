@@ -1,56 +1,62 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useNavigate, Navigate, Link } from 'react-router-dom'
 import { useAuth } from '@/lib/auth-context'
 import { ApiRequestError } from '@/lib/api'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { MarcaGoRam } from '@/components/marca'
+import { ArrowLeft, ArrowRight, BellRing, CalendarCheck, Eye, EyeOff, Loader2, Lock, Mail, QrCode } from 'lucide-react'
+import '@fontsource-variable/instrument-sans'
+import './LoginPage.css'
 
-// Folders del archivo, dibujados con la gramatica del sistema: cada modulo
-// es un expediente con su pestana y sus bandas de color.
-const FOLDERS = [
-  { titulo: 'Agenda', detalle: 'Citas por hora y por doctor', bandas: ['#2457A6', '#3B8C3E'], desfase: 'ml-0' },
-  { titulo: 'Expedientes', detalle: 'Historial, alergias y recetas', bandas: ['#B42318', '#5B3FA0'], desfase: 'ml-10' },
-  { titulo: 'Facturación', detalle: 'Factura interna o electrónica DTE', bandas: ['#1F7A8C', '#D9661F'], desfase: 'ml-20' },
-]
+const CLAVE_CORREO = 'goram_correo_recordado'
 
-function ArchivoIlustrado() {
-  return (
-    <div className="flex flex-col" aria-hidden="true">
-      {FOLDERS.map((folder, i) => (
-        <div key={folder.titulo} className={`${folder.desfase} relative`} style={{ zIndex: i, marginTop: i === 0 ? 0 : -18 }}>
-          <div className="ml-4 inline-flex h-7 items-center rounded-t-md bg-[oklch(0.94_0.012_245)] px-4 text-xs font-semibold text-[oklch(0.3_0.05_256)]">
-            {folder.titulo}
-          </div>
-          <div className="flex h-24 w-[22rem] items-start justify-between rounded-md rounded-tl-none bg-[oklch(0.97_0.006_245)] p-4 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.45)]">
-            <div className="flex flex-col gap-2 pt-1">
-              <span className="text-sm text-[oklch(0.45_0.035_255)]">{folder.detalle}</span>
-              <span className="h-1.5 w-32 rounded-full bg-[oklch(0.88_0.012_245)]" />
-              <span className="h-1.5 w-20 rounded-full bg-[oklch(0.9_0.01_245)]" />
-            </div>
-            <div className="flex overflow-hidden rounded-[3px]">
-              {folder.bandas.map((color) => (
-                <span key={color} className="h-12 w-4" style={{ backgroundColor: color }} />
-              ))}
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-  )
+function saludo(fecha = new Date()) {
+  const h = fecha.getHours()
+  if (h < 12) return 'Buenos días'
+  if (h < 19) return 'Buenas tardes'
+  return 'Buenas noches'
+}
+
+function leerCorreo() {
+  try {
+    return localStorage.getItem(CLAVE_CORREO) ?? ''
+  } catch {
+    return ''
+  }
 }
 
 export function LoginPage() {
   const { sesion, login } = useAuth()
   const navigate = useNavigate()
-  const [email, setEmail] = useState('')
+  const correoGuardado = leerCorreo()
+  const [email, setEmail] = useState(correoGuardado)
   const [password, setPassword] = useState('')
+  const [recordar, setRecordar] = useState(!!correoGuardado)
+  const [verClave, setVerClave] = useState(false)
+  const [mayusculas, setMayusculas] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [intento, setIntento] = useState(0)
   const [enviando, setEnviando] = useState(false)
+  const [bienvenida, setBienvenida] = useState<string | null>(null)
+  const campoClave = useRef<HTMLInputElement>(null)
 
-  if (sesion) {
+  useEffect(() => {
+    document.title = 'Ingresar · GoRam Clinic'
+    if (correoGuardado) campoClave.current?.focus()
+  }, [correoGuardado])
+
+  useEffect(() => {
+    if (!bienvenida) return
+    const rapido = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const t = setTimeout(() => navigate('/panel', { replace: true }), rapido ? 250 : 1300)
+    return () => clearTimeout(t)
+  }, [bienvenida, navigate])
+
+  if (sesion && !bienvenida) {
     return <Navigate to="/panel" replace />
+  }
+
+  function detectarMayusculas(e: KeyboardEvent<HTMLInputElement>) {
+    setMayusculas(e.getModifierState('CapsLock'))
   }
 
   async function handleSubmit(event: FormEvent) {
@@ -58,102 +64,162 @@ export function LoginPage() {
     setError(null)
     setEnviando(true)
     try {
-      await login(email, password)
-      navigate('/panel', { replace: true })
-    } catch (err) {
-      if (err instanceof ApiRequestError) {
-        setError(err.body?.message ?? 'No se pudo iniciar sesión')
-      } else {
-        setError('No se pudo conectar con el servidor')
+      const nueva = await login(email.trim(), password)
+      try {
+        if (recordar) localStorage.setItem(CLAVE_CORREO, email.trim())
+        else localStorage.removeItem(CLAVE_CORREO)
+      } catch {
+        // sin almacenamiento: solo no se recuerda el correo
       }
-    } finally {
+      setBienvenida(nueva.nombre)
+    } catch (err) {
+      setIntento((n) => n + 1)
+      if (err instanceof ApiRequestError) {
+        setError(err.status === 401 ? 'El correo o la contraseña no coinciden. Revíselos e intente de nuevo.' : (err.body?.message ?? 'No se pudo iniciar sesión.'))
+      } else {
+        setError('No hay conexión con el servidor. Revise su internet e intente de nuevo.')
+      }
       setEnviando(false)
     }
   }
 
   return (
-    <div className="grid min-h-svh bg-background lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-sidebar p-12 text-sidebar-foreground lg:flex">
-        <Link to="/" className="flex items-center gap-3">
-          <MarcaGoRam />
-          <span className="text-[15px] font-semibold text-sidebar-accent-foreground">GoRam Clinic</span>
+    <div className="gx">
+      {/* ---------- la escena ---------- */}
+      <aside className="gx-escena">
+        <img src="/landing/consulta-familia.webp" alt="" className="gx-foto" fetchPriority="high" />
+        <div className="gx-velo" aria-hidden="true" />
+        <Link to="/" className="gx-marca" aria-label="GoRam Clinic, ir al inicio">
+          <MarcaGoRam className="size-9" />
+          <span>
+            GoRam <b>Clinic</b>
+          </span>
         </Link>
-
-        <div className="flex flex-col gap-12">
-          <div className="max-w-md">
-            <h2 className="text-[2rem] leading-[1.15] font-semibold tracking-[-0.02em] text-sidebar-accent-foreground">
-              Tu consulta, en orden.
-            </h2>
-            <p className="mt-3 text-[15px] leading-relaxed text-sidebar-foreground/75">
-              Agenda, expedientes y facturación en un solo archivo, para consultorios y clínicas de El Salvador.
-            </p>
-          </div>
-          <ArchivoIlustrado />
+        <div className="gx-escena-texto">
+          <h2>Dedique su tiempo a sus pacientes.</h2>
+          <ul>
+            <li>
+              <CalendarCheck aria-hidden="true" />
+              Su agenda del día, lista al entrar
+            </li>
+            <li>
+              <QrCode aria-hidden="true" />
+              Recetas con su firma y código QR
+            </li>
+            <li>
+              <BellRing aria-hidden="true" />
+              Avisos de citas en su teléfono
+            </li>
+          </ul>
         </div>
-
-        <p className="text-xs text-sidebar-foreground/55">GoRam Clinic · un producto de la marca GoRam</p>
       </aside>
 
-      <main className="flex items-center justify-center px-5 py-12 sm:px-10">
-        <div className="w-full max-w-sm">
-          <Link to="/" className="mb-10 flex items-center gap-3 lg:hidden">
-            <span className="rounded-md bg-sidebar p-1">
-              <MarcaGoRam />
-            </span>
-            <span className="text-[15px] font-semibold text-tinta">GoRam Clinic</span>
+      {/* ---------- el formulario ---------- */}
+      <main className="gx-lado">
+        <div className="gx-tarjeta">
+          <Link to="/" className="gx-volver">
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            Inicio
           </Link>
 
-          <h1 className="text-2xl font-semibold tracking-[-0.015em] text-tinta">Ingresar</h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">Accede al archivo de tu consultorio o clínica.</p>
+          <h1>{saludo()}</h1>
+          <p className="gx-sub">Ingrese a su consultorio.</p>
 
-          <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="email">Correo</Label>
-              <Input
-                id="email"
-                type="email"
-                autoComplete="email"
-                required
-                className="h-10"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="password">Contraseña</Label>
-                <Link to="/olvide-password" className="text-xs font-medium text-primary hover:underline">
-                  ¿Olvidaste tu contraseña?
+          <form onSubmit={handleSubmit} className="gx-form" noValidate={false}>
+            <label className="gx-campo">
+              <span>Correo</span>
+              <span className="gx-entrada">
+                <Mail aria-hidden="true" />
+                <input
+                  type="email"
+                  autoComplete="email"
+                  inputMode="email"
+                  required
+                  autoFocus={!correoGuardado}
+                  placeholder="usted@consultorio.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </span>
+            </label>
+
+            <label className="gx-campo">
+              <span className="gx-campo-fila">
+                Contraseña
+                <Link to="/olvide-password" className="gx-enlace-chico">
+                  ¿La olvidó?
                 </Link>
-              </div>
-              <Input
-                id="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                className="h-10"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
+              </span>
+              <span className="gx-entrada">
+                <Lock aria-hidden="true" />
+                <input
+                  ref={campoClave}
+                  type={verClave ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  required
+                  placeholder="Su contraseña"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  onKeyUp={detectarMayusculas}
+                  onKeyDown={detectarMayusculas}
+                />
+                <button
+                  type="button"
+                  className="gx-ojo"
+                  onClick={() => setVerClave((v) => !v)}
+                  aria-label={verClave ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  aria-pressed={verClave}
+                >
+                  {verClave ? <EyeOff /> : <Eye />}
+                </button>
+              </span>
+              {mayusculas && <span className="gx-aviso">Tiene activadas las mayúsculas.</span>}
+            </label>
+
+            <label className="gx-recordar">
+              <input type="checkbox" checked={recordar} onChange={(e) => setRecordar(e.target.checked)} />
+              Recordar mi correo en este equipo
+            </label>
+
             {error && (
-              <p role="alert" className="rounded-md bg-peligro-suave px-3 py-2 text-sm text-destructive">
+              <p key={intento} role="alert" className="gx-error">
                 {error}
               </p>
             )}
-            <Button type="submit" disabled={enviando} className="mt-1 h-10 text-sm">
-              {enviando ? 'Ingresando...' : 'Ingresar'}
-            </Button>
+
+            <button type="submit" disabled={enviando} className="gx-boton">
+              {enviando ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                  Verificando…
+                </>
+              ) : (
+                <>
+                  Ingresar
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </>
+              )}
+            </button>
           </form>
 
-          <p className="mt-8 border-t pt-6 text-sm text-muted-foreground">
-            ¿No tenés cuenta?{' '}
-            <Link to="/registro" className="font-medium text-primary hover:underline">
-              Registra tu consultorio o clínica
-            </Link>
+          <p className="gx-registro">
+            ¿Su consultorio aún no tiene cuenta? <Link to="/registro">Crear cuenta</Link>
           </p>
         </div>
+        <p className="gx-pie">© {new Date().getFullYear()} GoRam · Sistema para consultorios y clínicas de El Salvador</p>
       </main>
+
+      {/* ---------- bienvenida ---------- */}
+      {bienvenida && (
+        <div className="gx-bienvenida" role="status" aria-live="polite">
+          <MarcaGoRam className="gx-bienvenida-marca" />
+          <p className="gx-bienvenida-saludo">
+            {saludo()}, {bienvenida.split(' ').slice(0, 3).join(' ')}
+          </p>
+          <p className="gx-bienvenida-sub">Preparando su hoja del día…</p>
+          <span className="gx-bienvenida-barra" aria-hidden="true" />
+        </div>
+      )}
     </div>
   )
 }

@@ -58,7 +58,7 @@ interface LoginResponse extends SesionUsuario {
 interface AuthContextValue {
   sesion: SesionUsuario | null
   cargando: boolean
-  login: (email: string, password: string) => Promise<void>
+  login: (email: string, password: string) => Promise<SesionUsuario>
   logout: () => void
   actualizarNombre: (nombre: string) => void
 }
@@ -117,6 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     localStorage.setItem(SESION_STORAGE_KEY, JSON.stringify(nuevaSesion))
     setSesion(nuevaSesion)
+    return nuevaSesion
   }
 
   function actualizarNombre(nombre: string) {

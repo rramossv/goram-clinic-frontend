@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react'
 import type { BloqueoAgenda, CitaResponse, HorarioFranja } from '@/types'
 import { useScrollShadows } from '@/hooks/use-scroll-shadows'
 import { bloqueosDelDia, esMismoDia, franjasDelDia, horaLegible } from '@/lib/agenda'
-import { CodigoPaciente } from '@/components/codigo-paciente'
 import { etiquetaEstado } from '@/components/estado-chip'
 import { cn } from '@/lib/utils'
 import { Ban } from 'lucide-react'
@@ -187,10 +186,7 @@ export function AgendaGrid({ columnas, citas, horarios, bloqueos, onCeldaVacia, 
                     className={`z-10 m-0.5 overflow-hidden rounded-[5px] px-2 py-1 text-left text-xs shadow-[0_1px_2px_rgb(16_38_59/0.08)] ring-1 transition-shadow ring-inset hover:shadow-[0_4px_12px_-4px_rgb(16_38_59/0.3)] ${COLOR_ESTADO[cita.estado] ?? ''}`}
                     style={{ gridColumn: i + 2, gridRow: `${filaInicio} / span ${filaSpan}` }}
                   >
-                    <span className="flex items-center gap-1.5">
-                      <CodigoPaciente id={cita.pacienteId} />
-                      <span className="truncate font-semibold text-tinta">{cita.pacienteNombre}</span>
-                    </span>
+                    <span className="block truncate font-semibold text-tinta">{cita.pacienteNombre}</span>
                     <span className="mt-0.5 block truncate">
                       {inicio.toLocaleTimeString('es-SV', { hour: 'numeric', minute: '2-digit' })}
                       {' · '}

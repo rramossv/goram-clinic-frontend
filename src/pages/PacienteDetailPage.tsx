@@ -7,7 +7,7 @@ import { edadDe, edadLegible, fechaCorta, fechaHora, fechaLarga, presion, tieneA
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageHeader, Seccion } from '@/components/page-header'
-import { CodigoPaciente } from '@/components/codigo-paciente'
+import { AvatarPaciente } from '@/components/avatar-paciente'
 import { EstadoChip } from '@/components/estado-chip'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { PacienteFormDialog } from '@/components/pacientes/paciente-form-dialog'
@@ -192,7 +192,7 @@ export function PacienteDetailPage() {
                 <ArrowLeft />
               </Link>
             </Button>
-            <CodigoPaciente id={paciente.id} tamano="lg" />
+            <AvatarPaciente id={paciente.id} nombre={paciente.nombre} tamano="lg" />
           </div>
         }
         titulo={paciente.nombre}

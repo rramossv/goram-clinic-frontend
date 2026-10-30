@@ -4,7 +4,7 @@ import { apiFetch, ApiRequestError } from '@/lib/api'
 import type { FacturaResponse } from '@/types'
 import { Button } from '@/components/ui/button'
 import { PageHeader } from '@/components/page-header'
-import { CodigoPaciente } from '@/components/codigo-paciente'
+import { AvatarPaciente } from '@/components/avatar-paciente'
 import { EstadoChip } from '@/components/estado-chip'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -121,7 +121,7 @@ export function FacturasPage() {
                 <TableCell>{fechaCorta(factura.creadoEn)}</TableCell>
                 <TableCell>
                   <div className="flex items-center gap-3">
-                    <CodigoPaciente id={factura.pacienteId} />
+                    <AvatarPaciente id={factura.pacienteId} nombre={factura.pacienteNombre} />
                     <span className="font-medium text-tinta">{factura.pacienteNombre}</span>
                   </div>
                 </TableCell>

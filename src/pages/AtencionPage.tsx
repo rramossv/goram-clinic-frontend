@@ -11,7 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { TextareaDictable } from '@/components/consultas/dictado'
 import { PageHeader } from '@/components/page-header'
-import { CodigoPaciente } from '@/components/codigo-paciente'
+import { AvatarPaciente } from '@/components/avatar-paciente'
 import { EstadoChip } from '@/components/estado-chip'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import {
@@ -435,7 +435,7 @@ export function AtencionPage() {
             <Button variant="ghost" size="icon" aria-label="Volver" className="-ml-2" onClick={() => navigate(-1)}>
               <ArrowLeft />
             </Button>
-            <CodigoPaciente id={paciente.id} tamano="lg" />
+            <AvatarPaciente id={paciente.id} nombre={paciente.nombre} tamano="lg" />
           </div>
         }
         titulo={paciente.nombre}

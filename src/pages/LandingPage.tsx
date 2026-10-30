@@ -37,7 +37,7 @@ import './LandingPage.css'
 const CORREO = 'goramclinic.app@gmail.com'
 
 const AGENDA = [
-  { icon: CalendarClock, titulo: 'Día o semana completa', texto: 'Cada paciente con su código de color para reconocerlo de un vistazo.' },
+  { icon: CalendarClock, titulo: 'Día o semana completa', texto: 'Cada cita con el nombre del paciente, la hora y el motivo de consulta.' },
   { icon: CalendarOff, titulo: 'Su horario, respetado', texto: 'Marque sus horas de atención y bloquee vacaciones o congresos.' },
   { icon: Bell, titulo: 'Sala de espera en vivo', texto: 'Recepción marca la llegada y su teléfono le avisa al instante.' },
   { icon: MessageCircle, titulo: 'Recordatorios por WhatsApp', texto: 'Un toque y el paciente recibe la fecha y hora de su cita.' },

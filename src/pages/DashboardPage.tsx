@@ -8,7 +8,7 @@ import { ESTADOS_POR_ATENDER, type CitaResponse, type FacturaResponse, type Paci
 import { PrimerosPasos } from '@/components/primeros-pasos'
 import { toast } from 'sonner'
 import { PageHeader, Seccion } from '@/components/page-header'
-import { CodigoPaciente } from '@/components/codigo-paciente'
+import { AvatarPaciente } from '@/components/avatar-paciente'
 import { EstadoChip } from '@/components/estado-chip'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -191,8 +191,7 @@ export function DashboardPage() {
                 <div className="flex flex-col items-start gap-3 px-5 py-8">
                   <p className="font-medium text-tinta">Tu agenda de hoy está libre.</p>
                   <p className="max-w-md text-sm text-muted-foreground">
-                    Las citas que agendes para hoy aparecerán aquí en orden de hora, con el código de color de cada
-                    paciente para reconocerlo de un vistazo.
+                    Las citas que agendes para hoy aparecerán aquí en orden de hora, con el motivo de cada consulta.
                   </p>
                   <Button asChild variant="outline" size="sm" className="mt-1">
                     <Link to="/agenda">Abrir la agenda</Link>
@@ -221,7 +220,7 @@ export function DashboardPage() {
                           <time className="text-[15px] font-semibold whitespace-nowrap text-tinta">{hora(cita.fechaHora)}</time>
                           <span className="text-xs text-muted-foreground">{cita.duracionMinutos} min</span>
                         </div>
-                        <CodigoPaciente id={cita.pacienteId} className="hidden sm:inline-flex" />
+                        <AvatarPaciente id={cita.pacienteId} nombre={cita.pacienteNombre} className="hidden sm:inline-flex" />
                         <div className="min-w-0">
                           <Link
                             to={`/pacientes/${cita.pacienteId}`}
@@ -291,7 +290,7 @@ export function DashboardPage() {
                     {sinCerrar.slice(0, 4).map((c) => (
                       <li key={c.id} className="flex flex-col gap-2 px-4 py-3">
                         <div className="flex items-center gap-2.5">
-                          <CodigoPaciente id={c.pacienteId} />
+                          <AvatarPaciente id={c.pacienteId} nombre={c.pacienteNombre} />
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-medium text-tinta">{c.pacienteNombre}</p>
                             <p className="text-xs text-muted-foreground">
