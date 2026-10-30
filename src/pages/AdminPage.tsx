@@ -1,0 +1,424 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { apiFetch, ApiRequestError } from '@/lib/api'
+import { useAuth } from '@/lib/auth-context'
+import { MarcaGoRam } from '@/components/marca'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { cn } from '@/lib/utils'
+import { toast } from 'sonner'
+import { Ban, Banknote, CheckCircle2, Clock, Copy, History, LogOut, MoreHorizontal, RotateCcw, Search, Users } from 'lucide-react'
+
+interface Clinica {
+  id: string
+  nombre: string
+  nit: string
+  tipoPractica: string
+  estadoClinica: 'ACTIVO' | 'SUSPENDIDO'
+  registradaEn: string
+  adminNombre: string | null
+  adminEmail: string | null
+  telefono: string | null
+  plan: string | null
+  precioMensual: number | null
+  estadoSuscripcion: string | null
+  requierePago: boolean
+  proximaFechaCobro: string | null
+  ultimoPagoEn: string | null
+  usuarios: number
+  pacientes: number
+  consultas30Dias: number
+}
+
+interface Resumen {
+  clinicas: number
+  activas: number
+  porCobrar: number
+  suspendidas: number
+  ingresoMensual: number
+  nuevasEsteMes: number
+  cobradoEsteMes: number
+}
+
+interface PagoAdmin {
+  id: string
+  monto: number
+  metodo: string
+  estado: string
+  referencia: string | null
+  creadoEn: string
+}
+
+type Filtro = 'todas' | 'activas' | 'cobrar' | 'suspendidas'
+
+const dinero = (n: number) => `$${Number(n).toLocaleString('es-SV', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+const fecha = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('es-SV', { day: 'numeric', month: 'short', year: 'numeric' }) : '—')
+
+function estadoDe(c: Clinica): { etiqueta: string; tono: 'exito' | 'aviso' | 'peligro' } {
+  if (c.estadoClinica === 'SUSPENDIDO') return { etiqueta: 'Suspendida por GoRam', tono: 'peligro' }
+  if (c.estadoSuscripcion === 'SUSPENDIDA') return { etiqueta: 'Suspendida por falta de pago', tono: 'peligro' }
+  if (c.requierePago) return { etiqueta: c.ultimoPagoEn ? 'Pago vencido' : 'Esperando primer pago', tono: 'aviso' }
+  if (c.estadoSuscripcion === 'PENDIENTE_PAGO') return { etiqueta: 'En gracia', tono: 'aviso' }
+  return { etiqueta: 'Al día', tono: 'exito' }
+}
+
+const TONOS = {
+  exito: 'bg-exito-suave text-exito ring-exito/20',
+  aviso: 'bg-aviso-suave text-[color-mix(in_oklch,var(--aviso),black_35%)] ring-aviso/25',
+  peligro: 'bg-peligro-suave text-destructive ring-destructive/20',
+}
+
+/** Panel del dueño de GoRam: clinicas, cobros y estado. */
+export function AdminPage() {
+  const { sesion, logout } = useAuth()
+  const [clinicas, setClinicas] = useState<Clinica[] | null>(null)
+  const [resumen, setResumen] = useState<Resumen | null>(null)
+  const [filtro, setFiltro] = useState<Filtro>('todas')
+  const [busqueda, setBusqueda] = useState('')
+  const [cobrar, setCobrar] = useState<Clinica | null>(null)
+  const [historial, setHistorial] = useState<{ clinica: Clinica; pagos: PagoAdmin[] | null } | null>(null)
+
+  async function cargar() {
+    try {
+      const [c, r] = await Promise.all([apiFetch<Clinica[]>('/api/v1/admin/clinicas'), apiFetch<Resumen>('/api/v1/admin/resumen')])
+      setClinicas(c)
+      setResumen(r)
+    } catch {
+      toast.error('No se pudo cargar el panel')
+    }
+  }
+
+  useEffect(() => {
+    document.title = 'Administración · GoRam Clinic'
+    cargar()
+  }, [])
+
+  const visibles = useMemo(() => {
+    const q = busqueda.trim().toLowerCase()
+    return (clinicas ?? []).filter((c) => {
+      const e = estadoDe(c)
+      const pasa =
+        filtro === 'todas' ||
+        (filtro === 'activas' && e.tono === 'exito') ||
+        (filtro === 'cobrar' && e.tono === 'aviso') ||
+        (filtro === 'suspendidas' && e.tono === 'peligro')
+      return pasa && (!q || [c.nombre, c.nit, c.adminEmail, c.adminNombre, c.telefono].some((v) => v?.toLowerCase().includes(q)))
+    })
+  }, [clinicas, filtro, busqueda])
+
+  async function cambiarEstado(c: Clinica, activa: boolean) {
+    try {
+      const nueva = await apiFetch<Clinica>(`/api/v1/admin/clinicas/${c.id}/estado`, { method: 'POST', body: { activa } })
+      setClinicas((l) => l?.map((x) => (x.id === c.id ? nueva : x)) ?? null)
+      toast.success(activa ? `${c.nombre} puede volver a ingresar` : `${c.nombre} quedó suspendida`)
+      apiFetch<Resumen>('/api/v1/admin/resumen').then(setResumen).catch(() => {})
+    } catch {
+      toast.error('No se pudo cambiar el estado')
+    }
+  }
+
+  async function verPagos(c: Clinica) {
+    setHistorial({ clinica: c, pagos: null })
+    try {
+      const pagos = await apiFetch<PagoAdmin[]>(`/api/v1/admin/clinicas/${c.id}/pagos`)
+      setHistorial({ clinica: c, pagos })
+    } catch {
+      setHistorial({ clinica: c, pagos: [] })
+    }
+  }
+
+  const filtros: { id: Filtro; etiqueta: string; cuenta: number | undefined }[] = [
+    { id: 'todas', etiqueta: 'Todas', cuenta: resumen?.clinicas },
+    { id: 'activas', etiqueta: 'Al día', cuenta: resumen?.activas },
+    { id: 'cobrar', etiqueta: 'Por cobrar', cuenta: resumen?.porCobrar },
+    { id: 'suspendidas', etiqueta: 'Suspendidas', cuenta: resumen?.suspendidas },
+  ]
+
+  return (
+    <div className="min-h-svh bg-background">
+      <header className="sticky top-0 z-30 border-b bg-sidebar text-sidebar-foreground">
+        <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-3 px-4 md:px-8">
+          <MarcaGoRam />
+          <div className="min-w-0 flex-1">
+            <p className="text-[15px] font-semibold text-sidebar-accent-foreground">GoRam Clinic</p>
+            <p className="text-xs text-sidebar-foreground/70">Administración</p>
+          </div>
+          <span className="hidden text-sm text-sidebar-foreground/80 sm:block">{sesion?.email}</span>
+          <Button variant="ghost" size="sm" onClick={logout} className="text-sidebar-foreground hover:bg-white/10 hover:text-white">
+            <LogOut />
+            Salir
+          </Button>
+        </div>
+      </header>
+
+      <main className="mx-auto flex max-w-[1320px] flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-[-0.015em] text-tinta">Clínicas</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Quién está activo, quién debe y cuánto entra cada mes.</p>
+        </div>
+
+        {/* resumen como libro contable: una sola franja, sin tarjetas de metricas */}
+        <dl className="grid grid-cols-2 divide-x divide-y overflow-hidden rounded-lg border bg-card sm:grid-cols-4 sm:divide-y-0">
+          {[
+            ['Ingreso mensual recurrente', resumen ? dinero(resumen.ingresoMensual) : null, 'Suma de los planes al día'],
+            ['Cobrado este mes', resumen ? dinero(resumen.cobradoEsteMes) : null, 'Pagos recibidos desde el día 1'],
+            ['Clínicas al día', resumen ? `${resumen.activas} de ${resumen.clinicas}` : null, `${resumen?.nuevasEsteMes ?? 0} nuevas este mes`],
+            ['Por cobrar', resumen ? String(resumen.porCobrar) : null, 'Sin pagar o con el pago vencido'],
+          ].map(([titulo, valor, detalle]) => (
+            <div key={titulo} className="px-4 py-3.5 sm:px-5">
+              <dt className="text-xs font-medium text-muted-foreground">{titulo}</dt>
+              <dd className="mt-1 text-xl font-semibold text-tinta tabular-nums">{valor ?? <Skeleton className="h-7 w-24" />}</dd>
+              <dd className="mt-0.5 text-xs text-muted-foreground">{detalle}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-wrap gap-1 rounded-lg bg-muted p-1" role="tablist" aria-label="Filtrar clínicas">
+            {filtros.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                role="tab"
+                aria-selected={filtro === f.id}
+                onClick={() => setFiltro(f.id)}
+                className={cn(
+                  'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+                  filtro === f.id ? 'bg-card text-tinta shadow-sm' : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {f.etiqueta}
+                {f.cuenta !== undefined && <span className="ml-1.5 text-xs text-muted-foreground tabular-nums">{f.cuenta}</span>}
+              </button>
+            ))}
+          </div>
+          <div className="relative md:w-80">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar por nombre, NIT o correo…" className="pl-9" />
+          </div>
+        </div>
+
+        {clinicas === null ? (
+          <div className="flex flex-col gap-2">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-20 w-full" />
+            ))}
+          </div>
+        ) : visibles.length === 0 ? (
+          <div className="rounded-lg border border-dashed bg-card px-5 py-12 text-center">
+            <p className="font-medium text-tinta">{clinicas.length === 0 ? 'Todavía no hay clínicas registradas' : 'Ninguna clínica coincide'}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{clinicas.length === 0 ? 'Cuando un consultorio se registre aparecerá aquí.' : 'Pruebe con otro filtro o búsqueda.'}</p>
+          </div>
+        ) : (
+          <ul className="flex flex-col divide-y overflow-hidden rounded-lg border bg-card">
+            {visibles.map((c) => {
+              const e = estadoDe(c)
+              return (
+                <li key={c.id} className="flex flex-col gap-3 px-4 py-4 sm:px-5 lg:flex-row lg:items-center">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="truncate font-semibold text-tinta">{c.nombre}</p>
+                      <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset', TONOS[e.tono])}>
+                        {e.tono === 'exito' ? <CheckCircle2 className="size-3" /> : e.tono === 'aviso' ? <Clock className="size-3" /> : <Ban className="size-3" />}
+                        {e.etiqueta}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 truncate text-sm text-muted-foreground">
+                      {[c.adminNombre, c.adminEmail, c.telefono].filter(Boolean).join(' · ')}
+                    </p>
+                  </div>
+                  <dl className="grid grid-cols-3 gap-x-6 gap-y-1 text-sm sm:grid-cols-4 lg:w-[34rem] lg:shrink-0">
+                    <div>
+                      <dt className="text-xs text-muted-foreground">Plan</dt>
+                      <dd className="font-medium text-tinta">{c.plan ?? '—'}{c.precioMensual !== null && <span className="ml-1 font-normal text-muted-foreground tabular-nums">${Number(c.precioMensual).toFixed(0)}</span>}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-muted-foreground">Próximo cobro</dt>
+                      <dd className="text-tinta tabular-nums">{fecha(c.proximaFechaCobro)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-muted-foreground">Uso (30 días)</dt>
+                      <dd className="text-tinta tabular-nums">{c.consultas30Dias} consultas</dd>
+                    </div>
+                    <div className="hidden sm:block">
+                      <dt className="text-xs text-muted-foreground">Pacientes</dt>
+                      <dd className="inline-flex items-center gap-1 text-tinta tabular-nums">
+                        <Users className="size-3.5 text-muted-foreground" />
+                        {c.pacientes}
+                      </dd>
+                    </div>
+                  </dl>
+                  <div className="flex gap-2 lg:shrink-0">
+                    {e.tono !== 'exito' && c.estadoClinica === 'ACTIVO' && (
+                      <Button size="sm" onClick={() => setCobrar(c)}>
+                        <Banknote />
+                        Registrar pago
+                      </Button>
+                    )}
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="icon-sm" aria-label={`Más acciones para ${c.nombre}`}>
+                          <MoreHorizontal />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-56">
+                        <DropdownMenuItem onSelect={() => setCobrar(c)}>
+                          <Banknote />
+                          Registrar pago
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => verPagos(c)}>
+                          <History />
+                          Ver pagos
+                        </DropdownMenuItem>
+                        {c.adminEmail && (
+                          <DropdownMenuItem onSelect={() => navigator.clipboard.writeText(c.adminEmail!).then(() => toast.success('Correo copiado'))}>
+                            <Copy />
+                            Copiar correo
+                          </DropdownMenuItem>
+                        )}
+                        <DropdownMenuSeparator />
+                        {c.estadoClinica === 'ACTIVO' ? (
+                          <DropdownMenuItem variant="destructive" onSelect={() => cambiarEstado(c, false)}>
+                            <Ban />
+                            Suspender acceso
+                          </DropdownMenuItem>
+                        ) : (
+                          <DropdownMenuItem onSelect={() => cambiarEstado(c, true)}>
+                            <RotateCcw />
+                            Reactivar acceso
+                          </DropdownMenuItem>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </main>
+
+      <PagoManualDialog
+        clinica={cobrar}
+        onCerrar={() => setCobrar(null)}
+        onGuardado={(nueva) => {
+          setClinicas((l) => l?.map((x) => (x.id === nueva.id ? nueva : x)) ?? null)
+          apiFetch<Resumen>('/api/v1/admin/resumen').then(setResumen).catch(() => {})
+        }}
+      />
+
+      <Dialog open={historial !== null} onOpenChange={(a) => !a && setHistorial(null)}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Pagos de {historial?.clinica.nombre}</DialogTitle>
+            <DialogDescription>Del más reciente al más antiguo.</DialogDescription>
+          </DialogHeader>
+          {historial?.pagos === null ? (
+            <Skeleton className="h-24" />
+          ) : historial?.pagos.length === 0 ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">Esta clínica todavía no tiene pagos.</p>
+          ) : (
+            <ul className="divide-y rounded-md border">
+              {historial?.pagos.map((p) => (
+                <li key={p.id} className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm">
+                  <div className="min-w-0">
+                    <p className="font-medium text-tinta">{fecha(p.creadoEn)}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {p.metodo === 'MANUAL' ? 'Registrado a mano' : p.metodo} {p.referencia && `· ${p.referencia}`}
+                    </p>
+                  </div>
+                  <span className={cn('font-semibold tabular-nums', p.estado === 'EXITOSO' ? 'text-tinta' : 'text-destructive line-through')}>{dinero(p.monto)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}
+
+function PagoManualDialog({ clinica, onCerrar, onGuardado }: { clinica: Clinica | null; onCerrar: () => void; onGuardado: (c: Clinica) => void }) {
+  const [meses, setMeses] = useState(1)
+  const [referencia, setReferencia] = useState('')
+  const [enviando, setEnviando] = useState(false)
+
+  useEffect(() => {
+    if (clinica) {
+      setMeses(1)
+      setReferencia('')
+    }
+  }, [clinica])
+
+  async function guardar(e: FormEvent) {
+    e.preventDefault()
+    if (!clinica) return
+    setEnviando(true)
+    try {
+      const nueva = await apiFetch<Clinica>(`/api/v1/admin/clinicas/${clinica.id}/pago-manual`, { method: 'POST', body: { meses, referencia } })
+      toast.success(`${clinica.nombre} quedó al día hasta el ${fecha(nueva.proximaFechaCobro)}`)
+      onGuardado(nueva)
+      onCerrar()
+    } catch (err) {
+      toast.error(err instanceof ApiRequestError ? (err.body?.message ?? 'No se pudo registrar el pago') : 'No se pudo conectar con el servidor')
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  const total = clinica?.precioMensual ? Number(clinica.precioMensual) * meses : 0
+
+  return (
+    <Dialog open={clinica !== null} onOpenChange={(a) => !a && onCerrar()}>
+      <DialogContent className="sm:max-w-md">
+        <form onSubmit={guardar}>
+          <DialogHeader>
+            <DialogTitle>Registrar pago</DialogTitle>
+            <DialogDescription>
+              Para pagos recibidos por transferencia o en efectivo. {clinica?.nombre} quedará activa de inmediato.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-4 py-4">
+            <div className="flex flex-col gap-2">
+              <Label>Meses pagados</Label>
+              <div className="grid grid-cols-4 gap-2">
+                {[1, 3, 6, 12].map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setMeses(m)}
+                    aria-pressed={meses === m}
+                    className={cn('rounded-md border py-2 text-sm font-medium transition-colors', meses === m ? 'border-primary bg-primary text-primary-foreground' : 'hover:border-primary/40')}
+                  >
+                    {m === 1 ? '1 mes' : `${m} meses`}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="referencia">Referencia</Label>
+              <Input id="referencia" maxLength={200} value={referencia} onChange={(e) => setReferencia(e.target.value)} placeholder="Ej. Transferencia Banco Agrícola n.º 0042" />
+            </div>
+            <div className="flex items-baseline justify-between rounded-md bg-muted/60 px-3 py-2.5 text-sm">
+              <span className="text-muted-foreground">
+                {clinica?.plan} · {meses === 1 ? '1 mes' : `${meses} meses`}
+              </span>
+              <span className="text-base font-semibold text-tinta tabular-nums">{dinero(total)}</span>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={onCerrar}>
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={enviando}>
+              {enviando ? 'Registrando…' : 'Registrar pago'}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}

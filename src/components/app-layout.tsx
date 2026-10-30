@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { apiFetch } from '@/lib/api'
 import type { SuscripcionResponse } from '@/types'
 import { AppSidebar, NAV_ADMINISTRACION, NAV_ATENCION } from '@/components/app-sidebar'
@@ -95,6 +95,9 @@ export function AppLayout() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+
+  // el dueño de GoRam no tiene clinica: su lugar es el panel de administracion
+  if (sesion?.rol === 'SUPER_ADMIN') return <Navigate to="/admin" replace />
 
   return (
     <SidebarProvider>

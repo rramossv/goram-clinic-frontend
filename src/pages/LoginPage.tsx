@@ -37,6 +37,7 @@ export function LoginPage() {
   const [intento, setIntento] = useState(0)
   const [enviando, setEnviando] = useState(false)
   const [bienvenida, setBienvenida] = useState<string | null>(null)
+  const destino = sesion?.rol === 'SUPER_ADMIN' ? '/admin' : '/panel'
   const campoClave = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -47,12 +48,12 @@ export function LoginPage() {
   useEffect(() => {
     if (!bienvenida) return
     const rapido = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const t = setTimeout(() => navigate('/panel', { replace: true }), rapido ? 250 : 1300)
+    const t = setTimeout(() => navigate(destino, { replace: true }), rapido ? 250 : 1300)
     return () => clearTimeout(t)
-  }, [bienvenida, navigate])
+  }, [bienvenida, navigate, destino])
 
   if (sesion && !bienvenida) {
-    return <Navigate to="/panel" replace />
+    return <Navigate to={destino} replace />
   }
 
   function detectarMayusculas(e: KeyboardEvent<HTMLInputElement>) {
