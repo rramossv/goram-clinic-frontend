@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { TextareaDictable } from '@/components/consultas/dictado'
+import { EscribaConsulta, type NotaClinicaIa, type Seccion as SeccionNota } from '@/components/consultas/escriba'
 import { PageHeader } from '@/components/page-header'
 import { AvatarPaciente } from '@/components/avatar-paciente'
 import { EstadoChip } from '@/components/estado-chip'
@@ -276,6 +277,48 @@ export function AtencionPage() {
     toast.success(`Plantilla «${p.nombre}» aplicada`)
   }
 
+  // lo que propone el dictado con IA: completa lo vacio y agrega a lo que ya se escribio
+  function aplicarNota(n: NotaClinicaIa, s: Set<SeccionNota>) {
+    const sumar = (actual: string, nuevo: string) => (!nuevo.trim() ? actual : actual.trim() ? `${actual.trim()}\n${nuevo.trim()}` : nuevo.trim())
+    sucio.current = true
+    setForm((f) => {
+      const signos = { ...f.signos }
+      if (s.has('signos')) {
+        ;(Object.keys(signos) as (keyof typeof signos)[]).forEach((k) => {
+          const v = n.signos[k]?.trim()
+          if (v && !signos[k].trim()) signos[k] = v
+        })
+      }
+      const dias = Number(n.proximoControlDias)
+      return {
+        ...f,
+        // el motivo que se escribio al agendar es provisional: lo reemplaza el de la consulta
+        motivoConsulta: !s.has('motivo') ? f.motivoConsulta : f.motivoConsulta.trim() === (cita?.motivo ?? '').trim() ? n.motivoConsulta.trim() : sumar(f.motivoConsulta, n.motivoConsulta),
+        notas: s.has('historia') ? sumar(f.notas, n.historiaEnfermedad) : f.notas,
+        examenFisico: s.has('examen') ? sumar(f.examenFisico, n.examenFisico) : f.examenFisico,
+        signos,
+        diagnosticos: s.has('diagnosticos')
+          ? [
+              ...f.diagnosticos,
+              ...n.diagnosticos
+                .filter((d) => d.descripcion.trim() && !f.diagnosticos.some((x) => x.descripcion.toLowerCase() === d.descripcion.trim().toLowerCase()))
+                .map((d) => ({ codigo: d.codigo.trim() || null, descripcion: d.descripcion.trim() })),
+            ]
+          : f.diagnosticos,
+        recetaItems: s.has('medicamentos')
+          ? [
+              ...f.recetaItems.filter((r) => r.medicamento.trim()),
+              ...n.medicamentos
+                .filter((m) => m.medicamento.trim())
+                .map((m) => ({ medicamento: m.medicamento.trim(), dosis: m.dosis, frecuencia: m.frecuencia, duracion: m.duracion, indicaciones: m.indicaciones })),
+            ]
+          : f.recetaItems,
+        indicaciones: s.has('indicaciones') ? sumar(f.indicaciones, n.indicaciones) : f.indicaciones,
+        proximoControl: s.has('control') && dias > 0 && dias < 3660 ? sumarDias(dias) : f.proximoControl,
+      }
+    })
+  }
+
   async function guardarPlantilla(e: FormEvent) {
     e.preventDefault()
     try {
@@ -540,8 +583,9 @@ export function AtencionPage() {
             <ResumenConsulta consulta={consulta} edad={edad} />
           </article>
         ) : (
-          <form ref={formRef} onSubmit={(e) => guardar(e)} className="relative rounded-lg border bg-card">
-            <Hoja titulo="Motivo de consulta">
+          <form ref={formRef} onSubmit={(e) => guardar(e)} className="relative overflow-clip rounded-lg border bg-card">
+            <EscribaConsulta citaId={cita.id} onAplicar={aplicarNota} />
+            <Hoja titulo="Motivo de consulta" className="border-t-0">
               <TextareaDictable
                 rows={2}
                 value={form.motivoConsulta}

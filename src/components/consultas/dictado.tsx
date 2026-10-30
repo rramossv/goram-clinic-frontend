@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import { Mic, Square } from 'lucide-react'
 
 // Web Speech API (Chrome, Edge, Safari). No tiene tipos en lib.dom.
-interface Reconocimiento {
+export interface Reconocimiento {
   lang: string
   continuous: boolean
   interimResults: boolean
@@ -16,7 +16,7 @@ interface Reconocimiento {
   onend: (() => void) | null
 }
 
-function crearReconocimiento(): Reconocimiento | null {
+export function crearReconocimiento(): Reconocimiento | null {
   const w = window as unknown as { SpeechRecognition?: new () => Reconocimiento; webkitSpeechRecognition?: new () => Reconocimiento }
   const Clase = w.SpeechRecognition ?? w.webkitSpeechRecognition
   return Clase ? new Clase() : null
@@ -25,7 +25,7 @@ function crearReconocimiento(): Reconocimiento | null {
 export const dictadoDisponible = () => typeof window !== 'undefined' && crearReconocimiento() !== null
 
 // "punto" / "coma" / "nueva linea" dichos en voz alta se vuelven signos.
-function puntuar(texto: string) {
+export function puntuar(texto: string) {
   return texto
     .replace(/\s*\b(punto y aparte|nueva l[ií]nea|nuevo p[aá]rrafo)\b\s*/gi, '.\n')
     .replace(/\s*\bpunto y seguido\b\s*/gi, '. ')
