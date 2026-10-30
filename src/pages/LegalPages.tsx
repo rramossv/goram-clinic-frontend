@@ -88,11 +88,6 @@ export function TerminosPage() {
           GoRam Clinic es una herramienta de registro y organización. No da diagnósticos ni sustituye el criterio médico. Las decisiones clínicas,
           las recetas, los documentos emitidos y su contenido son responsabilidad exclusiva del profesional que los firma.
         </p>
-        <p>
-          <strong>Dictado con inteligencia artificial.</strong> Cuando el médico usa el dictado de la consulta, el sistema propone una nota ordenada a
-          partir de lo dicho. La propuesta puede contener errores: el médico debe revisarla antes de aplicarla y guardarla. Nada se guarda en el
-          expediente sin que el médico lo confirme.
-        </p>
       </section>
       <section>
         <h2>5. Información de los pacientes</h2>
@@ -182,9 +177,8 @@ export function PrivacidadPage() {
           <li><strong>Alojamiento:</strong> los servidores y la base de datos están en centros de datos de proveedores en la nube ubicados en Estados Unidos.</li>
           <li><strong>Correo:</strong> recordatorios de citas y recuperación de contraseñas se envían por correo electrónico.</li>
           <li>
-            <strong>Dictado:</strong> el reconocimiento de voz lo hace el navegador del médico (por ejemplo, Google Chrome) y, si el médico pide ordenar
-            la consulta, el texto se procesa con Anthropic (Claude). A Anthropic solo se envía lo dictado y la edad y el sexo del paciente, nunca su
-            nombre ni su documento.
+            <strong>Dictado por voz:</strong> cuando el médico dicta en un campo, el reconocimiento de voz lo hace su propio navegador (por ejemplo,
+            Google Chrome), que puede procesar el audio en los servidores de su fabricante.
           </li>
           <li><strong>Pagos:</strong> los datos de la tarjeta los procesa directamente la pasarela de pago; GoRam no los guarda.</li>
         </ul>
