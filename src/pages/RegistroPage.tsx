@@ -125,7 +125,7 @@ export function RegistroPage() {
         },
       })
       await login(emailAdmin, password)
-      navigate('/panel', { replace: true })
+      navigate('/activar', { replace: true })
     } catch (err) {
       if (err instanceof ApiRequestError) {
         setError(err.body?.message ?? 'No se pudo completar el registro')

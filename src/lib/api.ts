@@ -67,6 +67,9 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     if (response.status === 401) {
       window.dispatchEvent(new CustomEvent('goram:unauthorized'))
     }
+    if (response.status === 402) {
+      window.dispatchEvent(new CustomEvent('goram:pago-requerido'))
+    }
 
     throw new ApiRequestError(response.status, apiError)
   }

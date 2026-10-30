@@ -3,6 +3,7 @@ import { LandingPage } from '@/pages/LandingPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { RegistroPage } from '@/pages/RegistroPage'
 import { OlvidePasswordPage } from '@/pages/OlvidePasswordPage'
+import { ActivarPage } from '@/pages/ActivarPage'
 import { RestablecerPasswordPage } from '@/pages/RestablecerPasswordPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { DashboardPage } from '@/pages/DashboardPage'
@@ -34,6 +35,7 @@ function App() {
       <Route path="/verificar" element={<VerificarRecetaPage />} />
       <Route path="/verificar/:codigo" element={<VerificarRecetaPage />} />
       <Route element={<ProtectedRoute />}>
+        <Route path="/activar" element={<ActivarPage />} />
         <Route path="/imprimir/receta/:citaId" element={<ImprimirRecetaPage />} />
         <Route path="/imprimir/constancia/:citaId" element={<ImprimirConstanciaPage />} />
         <Route path="/imprimir/incapacidad/:citaId" element={<ImprimirIncapacidadPage />} />

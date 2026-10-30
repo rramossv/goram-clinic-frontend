@@ -193,9 +193,14 @@ export interface SuscripcionResponse {
   id: string
   planCodigo: string
   planNombre: string
+  precioMensual: number
   estado: string
   fechaInicio: string
   proximaFechaCobro: string
+  /** el sistema esta bloqueado hasta pagar */
+  requierePago: boolean
+  /** renovacion pendiente: hasta cuando se puede seguir trabajando */
+  finGracia: string | null
 }
 
 export interface PagoResponse {
@@ -205,6 +210,7 @@ export interface PagoResponse {
   estado: string
   referenciaPasarela: string | null
   creadoEn: string
+  mensaje?: string | null
 }
 
 export interface PlanResponse {

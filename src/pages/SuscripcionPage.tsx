@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { apiFetch, ApiRequestError } from '@/lib/api'
-import type { PlanResponse, SuscripcionResponse } from '@/types'
+import type { PagoResponse, PlanResponse, SuscripcionResponse } from '@/types'
 import { PageHeader, Seccion } from '@/components/page-header'
 import { EstadoChip } from '@/components/estado-chip'
 import { Button } from '@/components/ui/button'
@@ -61,8 +61,9 @@ export function SuscripcionPage() {
   async function pagar() {
     setPagando(true)
     try {
-      await apiFetch('/api/v1/suscripciones/pagar', { method: 'POST' })
-      toast.success('Pago procesado, suscripción activa')
+      const pago = await apiFetch<PagoResponse>('/api/v1/suscripciones/pagar', { method: 'POST' })
+      if (pago.estado === 'EXITOSO') toast.success('Pago procesado, suscripción activa')
+      else toast.error(pago.mensaje ?? 'El pago no se pudo procesar. Revise su tarjeta e intente de nuevo.', { duration: 10000 })
       cargar()
     } catch (err) {
       toast.error(err instanceof ApiRequestError ? (err.body?.message ?? 'No se pudo procesar el pago') : 'No se pudo conectar con el servidor')

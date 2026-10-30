@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { apiFetch } from '@/lib/api'
+import type { SuscripcionResponse } from '@/types'
 import { AppSidebar, NAV_ADMINISTRACION, NAV_ATENCION } from '@/components/app-sidebar'
 import { SidebarInset, SidebarProvider, SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
 import { esConsultorio, puede, useAuth } from '@/lib/auth-context'
@@ -69,6 +71,18 @@ export function AppLayout() {
   const { sesion } = useAuth()
   const [buscando, setBuscando] = useState(false)
   const [ayuda, setAyuda] = useState(false)
+  const [finGracia, setFinGracia] = useState<string | null>(null)
+  const navigate = useNavigate()
+
+  // sin suscripcion al dia el servidor responde 402: se va a activar/pagar
+  useEffect(() => {
+    const irAActivar = () => navigate('/activar', { replace: true })
+    window.addEventListener('goram:pago-requerido', irAActivar)
+    apiFetch<SuscripcionResponse>('/api/v1/suscripciones/actual')
+      .then((s) => (s.requierePago ? irAActivar() : setFinGracia(s.finGracia)))
+      .catch(() => {})
+    return () => window.removeEventListener('goram:pago-requerido', irAActivar)
+  }, [navigate])
   const hoy = new Date().toLocaleDateString('es-SV', { weekday: 'long', day: 'numeric', month: 'long' })
 
   useEffect(() => {
@@ -112,6 +126,19 @@ export function AppLayout() {
             <span className="hidden md:inline">Ayuda</span>
           </button>
         </header>
+        {finGracia && (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-2 border-b border-aviso/30 bg-aviso-suave px-4 py-2.5 text-sm text-tinta md:px-8 print:hidden">
+            <span>
+              No pudimos cobrar su mensualidad. Actualice su pago antes del{' '}
+              <b>{new Date(finGracia).toLocaleDateString('es-SV', { day: 'numeric', month: 'long' })}</b> para no interrumpir su trabajo.
+            </span>
+            {puede(sesion, 'administrar') && (
+              <NavLink to="/suscripcion" className="font-semibold text-primary hover:underline">
+                Pagar ahora
+              </NavLink>
+            )}
+          </div>
+        )}
         <AvisoNotificaciones />
         {/* la clave reinicia la animacion: cada modulo entra como una hoja nueva */}
         <main key={pathname} className="hoja-entra mx-auto w-full max-w-[1320px] flex-1 px-4 pt-5 pb-28 md:px-8 md:py-8">
