@@ -157,7 +157,7 @@ export function DashboardPage() {
       {sesion?.rol !== 'SUPER_ADMIN' && (
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
           <Seccion
-            titulo={consultorio ? 'Mis pacientes de hoy' : 'Agenda de hoy'}
+            titulo={consultorio && sesion?.rol !== 'RECEPCIONISTA' ? 'Mis pacientes de hoy' : 'Pacientes de hoy'}
             accion={
               <Link to="/agenda" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
                 Ver agenda completa
