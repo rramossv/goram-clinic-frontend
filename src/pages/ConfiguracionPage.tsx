@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils'
 import { calcularTotales, etiquetaPrecio, EVENTO_MODO_IVA, MODOS_IVA, type ModoIva } from '@/lib/iva'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { prepararLogo } from '@/lib/imagen'
-import { apiFetch, ApiRequestError } from '@/lib/api'
+import { apiBlob, apiFetch, ApiRequestError } from '@/lib/api'
 import type { ClinicaResponse, ServicioResponse } from '@/types'
 import { PageHeader, Seccion } from '@/components/page-header'
 import { EstadoChip } from '@/components/estado-chip'
@@ -14,7 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { FarmaciasConfig } from '@/components/farmacias/farmacias-config'
 import { HorarioEditor } from '@/components/agenda/horario-editor'
 import { toast } from 'sonner'
-import { Check, ImageIcon, Pencil, Plus, Upload, X } from 'lucide-react'
+import { Check, Download, ImageIcon, Pencil, Plus, Upload, X } from 'lucide-react'
 
 const mensajeError = (err: unknown, porDefecto: string) =>
   err instanceof ApiRequestError ? (err.body?.message ?? porDefecto) : 'No se pudo conectar con el servidor'
@@ -322,6 +322,41 @@ function ServiciosTarifas() {
   )
 }
 
+function SusDatos() {
+  const [descargando, setDescargando] = useState(false)
+  async function descargar() {
+    setDescargando(true)
+    try {
+      const blob = await apiBlob('/api/v1/exportar/todo')
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `goram-clinic-${new Date().toISOString().slice(0, 10)}.zip`
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(url), 30_000)
+      toast.success('Descarga lista: ábrala y verá una hoja de Excel por cada tipo de dato')
+    } catch {
+      toast.error('No se pudo preparar la descarga. Intente de nuevo.')
+    } finally {
+      setDescargando(false)
+    }
+  }
+  return (
+    <div className="flex flex-col gap-4 rounded-lg border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="max-w-xl">
+        <p className="font-medium text-tinta">Su información es suya</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Descargue en un solo archivo todos sus pacientes, citas, consultas y facturas, en hojas que abren directo en Excel. Sirve como respaldo propio o para llevarse sus datos cuando lo necesite.
+        </p>
+      </div>
+      <Button variant="outline" onClick={descargar} disabled={descargando} className="shrink-0">
+        <Download />
+        {descargando ? 'Preparando…' : 'Descargar todo'}
+      </Button>
+    </div>
+  )
+}
+
 export function ConfiguracionPage() {
   useEffect(() => {
     const ancla = window.location.hash.slice(1)
@@ -348,6 +383,11 @@ export function ConfiguracionPage() {
       <div id="farmacias" className="scroll-mt-20">
         <Seccion titulo="Farmacias de referencia">
           <FarmaciasConfig />
+        </Seccion>
+      </div>
+      <div id="datos" className="scroll-mt-20">
+        <Seccion titulo="Sus datos">
+          <SusDatos />
         </Seccion>
       </div>
     </div>

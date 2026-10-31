@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { apiFetch } from '@/lib/api'
 import type { SuscripcionResponse } from '@/types'
@@ -145,7 +145,9 @@ export function AppLayout() {
         <AvisoNotificaciones />
         {/* la clave reinicia la animacion: cada modulo entra como una hoja nueva */}
         <main key={pathname} className="hoja-entra mx-auto w-full max-w-[1320px] flex-1 px-4 pt-5 pb-28 md:px-8 md:py-8">
-          <Outlet />
+          <Suspense fallback={<div className="min-h-[50svh]" aria-busy="true" />}>
+            <Outlet />
+          </Suspense>
         </main>
       </SidebarInset>
       <BarraInferior />

@@ -39,6 +39,7 @@ import {
   Pill,
   Bell,
   Download,
+  ShieldCheck,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { alCambiarInstalable, instalarApp, puedeInstalar } from '@/lib/push'
@@ -57,6 +58,7 @@ export const NAV_ADMINISTRACION = [
   { to: '/reportes', label: 'Reportes', icon: BarChart3, end: false, permiso: 'administrar' as Permiso },
   { to: '/personal', label: 'Personal', icon: UserCog, end: false, permiso: 'administrar' as Permiso },
   { to: '/suscripcion', label: 'Suscripción', icon: CreditCard, end: false, permiso: 'administrar' as Permiso },
+  { to: '/actividad', label: 'Actividad', icon: ShieldCheck, end: false, permiso: 'administrar' as Permiso },
   { to: '/configuracion', label: 'Configuración', icon: Settings, end: false, permiso: 'administrar' as Permiso },
 ]
 

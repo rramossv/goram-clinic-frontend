@@ -80,3 +80,15 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
 
   return (await response.json()) as T
 }
+
+/** Descarga un archivo protegido (con el token) como Blob. */
+export async function apiBlob(path: string): Promise<Blob> {
+  const token = getToken()
+  const response = await fetch(`${API_URL}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+  if (!response.ok) {
+    if (response.status === 401) window.dispatchEvent(new CustomEvent('goram:unauthorized'))
+    if (response.status === 402) window.dispatchEvent(new CustomEvent('goram:pago-requerido'))
+    throw new ApiRequestError(response.status)
+  }
+  return response.blob()
+}

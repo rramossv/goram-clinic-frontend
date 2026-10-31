@@ -27,7 +27,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { toast } from 'sonner'
-import { ArrowLeft, CalendarPlus, ChevronRight, Droplet, MoreHorizontal, Pencil, Receipt, Stethoscope, UserCheck, UserX } from 'lucide-react'
+import { ArrowLeft, CalendarPlus, ChevronRight, Droplet, MoreHorizontal, Pencil, Receipt, ShieldCheck, Stethoscope, UserCheck, UserX } from 'lucide-react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 
 function Dato({ etiqueta, valor }: { etiqueta: string; valor: React.ReactNode }) {
@@ -232,6 +232,12 @@ export function PacienteDetailPage() {
                   {paciente.activo ? <UserX /> : <UserCheck />}
                   {paciente.activo ? 'Desactivar paciente' : 'Activar paciente'}
                 </DropdownMenuItem>
+                {puede(sesion, 'administrar') && (
+                  <DropdownMenuItem onSelect={() => navigate(`/actividad?paciente=${paciente.id}`)}>
+                    <ShieldCheck />
+                    Quién ha accedido al expediente
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           </>

@@ -1,72 +1,98 @@
+import { lazy, Suspense, type ComponentType } from 'react'
 import { Routes, Route } from 'react-router-dom'
-import { LandingPage } from '@/pages/LandingPage'
-import { LoginPage } from '@/pages/LoginPage'
-import { RegistroPage } from '@/pages/RegistroPage'
-import { OlvidePasswordPage } from '@/pages/OlvidePasswordPage'
-import { ActivarPage } from '@/pages/ActivarPage'
-import { AdminPage } from '@/pages/AdminPage'
-import { PrivacidadPage, TerminosPage } from '@/pages/LegalPages'
-import { RestablecerPasswordPage } from '@/pages/RestablecerPasswordPage'
-import { NotFoundPage } from '@/pages/NotFoundPage'
-import { DashboardPage } from '@/pages/DashboardPage'
-import { PacientesPage } from '@/pages/PacientesPage'
-import { PacienteDetailPage } from '@/pages/PacienteDetailPage'
-import { AgendaPage } from '@/pages/AgendaPage'
-import { ConsultasPage } from '@/pages/ConsultasPage'
-import { FacturasPage } from '@/pages/FacturasPage'
-import { ReportesPage } from '@/pages/ReportesPage'
-import { PersonalPage } from '@/pages/PersonalPage'
-import { SuscripcionPage } from '@/pages/SuscripcionPage'
-import { PerfilPage } from '@/pages/PerfilPage'
-import { ConfiguracionPage } from '@/pages/ConfiguracionPage'
-import { FarmaciasPage } from '@/pages/FarmaciasPage'
-import { ImprimirConstanciaPage, ImprimirFacturaPage, ImprimirIncapacidadPage, ImprimirRecetaPage } from '@/pages/ImpresionPages'
-import { AtencionPage } from '@/pages/AtencionPage'
-import { VerificarRecetaPage } from '@/pages/VerificarRecetaPage'
 import { ProtectedRoute, RequierePermiso } from '@/lib/protected-route'
 import { AppLayout } from '@/components/app-layout'
+import { MarcaGoRam } from '@/components/marca'
+
+// Cada pantalla se descarga solo cuando se abre: la primera visita (portada o
+// ingreso) baja una fraccion del sistema, importante en datos moviles.
+function perezosa<K extends string>(cargar: () => Promise<Record<K, ComponentType>>, nombre: K) {
+  return lazy(() => cargar().then((m) => ({ default: m[nombre] })))
+}
+
+const LandingPage = perezosa(() => import('@/pages/LandingPage'), 'LandingPage')
+const LoginPage = perezosa(() => import('@/pages/LoginPage'), 'LoginPage')
+const RegistroPage = perezosa(() => import('@/pages/RegistroPage'), 'RegistroPage')
+const OlvidePasswordPage = perezosa(() => import('@/pages/OlvidePasswordPage'), 'OlvidePasswordPage')
+const RestablecerPasswordPage = perezosa(() => import('@/pages/RestablecerPasswordPage'), 'RestablecerPasswordPage')
+const ActivarPage = perezosa(() => import('@/pages/ActivarPage'), 'ActivarPage')
+const AdminPage = perezosa(() => import('@/pages/AdminPage'), 'AdminPage')
+const TerminosPage = perezosa(() => import('@/pages/LegalPages'), 'TerminosPage')
+const PrivacidadPage = perezosa(() => import('@/pages/LegalPages'), 'PrivacidadPage')
+const NotFoundPage = perezosa(() => import('@/pages/NotFoundPage'), 'NotFoundPage')
+const DashboardPage = perezosa(() => import('@/pages/DashboardPage'), 'DashboardPage')
+const PacientesPage = perezosa(() => import('@/pages/PacientesPage'), 'PacientesPage')
+const PacienteDetailPage = perezosa(() => import('@/pages/PacienteDetailPage'), 'PacienteDetailPage')
+const AgendaPage = perezosa(() => import('@/pages/AgendaPage'), 'AgendaPage')
+const ConsultasPage = perezosa(() => import('@/pages/ConsultasPage'), 'ConsultasPage')
+const FacturasPage = perezosa(() => import('@/pages/FacturasPage'), 'FacturasPage')
+const ReportesPage = perezosa(() => import('@/pages/ReportesPage'), 'ReportesPage')
+const PersonalPage = perezosa(() => import('@/pages/PersonalPage'), 'PersonalPage')
+const SuscripcionPage = perezosa(() => import('@/pages/SuscripcionPage'), 'SuscripcionPage')
+const PerfilPage = perezosa(() => import('@/pages/PerfilPage'), 'PerfilPage')
+const ConfiguracionPage = perezosa(() => import('@/pages/ConfiguracionPage'), 'ConfiguracionPage')
+const ActividadPage = perezosa(() => import('@/pages/ActividadPage'), 'ActividadPage')
+const FarmaciasPage = perezosa(() => import('@/pages/FarmaciasPage'), 'FarmaciasPage')
+const AtencionPage = perezosa(() => import('@/pages/AtencionPage'), 'AtencionPage')
+const VerificarRecetaPage = perezosa(() => import('@/pages/VerificarRecetaPage'), 'VerificarRecetaPage')
+const ImprimirRecetaPage = perezosa(() => import('@/pages/ImpresionPages'), 'ImprimirRecetaPage')
+const ImprimirConstanciaPage = perezosa(() => import('@/pages/ImpresionPages'), 'ImprimirConstanciaPage')
+const ImprimirIncapacidadPage = perezosa(() => import('@/pages/ImpresionPages'), 'ImprimirIncapacidadPage')
+const ImprimirFacturaPage = perezosa(() => import('@/pages/ImpresionPages'), 'ImprimirFacturaPage')
+
+/** Mientras baja una pantalla: la marca respirando, sin saltos de diseño. */
+function Cargando() {
+  return (
+    <div className="flex min-h-[60svh] items-center justify-center" role="status" aria-label="Cargando">
+      <MarcaGoRam className="size-10 animate-pulse opacity-80" />
+    </div>
+  )
+}
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/registro" element={<RegistroPage />} />
-      <Route path="/olvide-password" element={<OlvidePasswordPage />} />
-      <Route path="/restablecer-password" element={<RestablecerPasswordPage />} />
-      <Route path="/verificar" element={<VerificarRecetaPage />} />
-      <Route path="/terminos" element={<TerminosPage />} />
-      <Route path="/privacidad" element={<PrivacidadPage />} />
-      <Route path="/verificar/:codigo" element={<VerificarRecetaPage />} />
-      <Route element={<ProtectedRoute />}>
-        <Route path="/activar" element={<ActivarPage />} />
-        <Route path="/admin" element={<AdminPage />} />
-        <Route path="/imprimir/receta/:citaId" element={<ImprimirRecetaPage />} />
-        <Route path="/imprimir/constancia/:citaId" element={<ImprimirConstanciaPage />} />
-        <Route path="/imprimir/incapacidad/:citaId" element={<ImprimirIncapacidadPage />} />
-        <Route path="/imprimir/factura/:facturaId" element={<ImprimirFacturaPage />} />
-        <Route element={<AppLayout />}>
-          <Route path="/panel" element={<DashboardPage />} />
-          <Route path="/pacientes" element={<PacientesPage />} />
-          <Route path="/pacientes/:id" element={<PacienteDetailPage />} />
-          <Route path="/agenda" element={<AgendaPage />} />
-          <Route path="/farmacias" element={<FarmaciasPage />} />
-          <Route element={<RequierePermiso permiso="clinico" />}>
-            <Route path="/consultas" element={<ConsultasPage />} />
-            <Route path="/atencion/:citaId" element={<AtencionPage />} />
+    <Suspense fallback={<Cargando />}>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/registro" element={<RegistroPage />} />
+        <Route path="/olvide-password" element={<OlvidePasswordPage />} />
+        <Route path="/restablecer-password" element={<RestablecerPasswordPage />} />
+        <Route path="/verificar" element={<VerificarRecetaPage />} />
+        <Route path="/terminos" element={<TerminosPage />} />
+        <Route path="/privacidad" element={<PrivacidadPage />} />
+        <Route path="/verificar/:codigo" element={<VerificarRecetaPage />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/activar" element={<ActivarPage />} />
+          <Route path="/admin" element={<AdminPage />} />
+          <Route path="/imprimir/receta/:citaId" element={<ImprimirRecetaPage />} />
+          <Route path="/imprimir/constancia/:citaId" element={<ImprimirConstanciaPage />} />
+          <Route path="/imprimir/incapacidad/:citaId" element={<ImprimirIncapacidadPage />} />
+          <Route path="/imprimir/factura/:facturaId" element={<ImprimirFacturaPage />} />
+          <Route element={<AppLayout />}>
+            <Route path="/panel" element={<DashboardPage />} />
+            <Route path="/pacientes" element={<PacientesPage />} />
+            <Route path="/pacientes/:id" element={<PacienteDetailPage />} />
+            <Route path="/agenda" element={<AgendaPage />} />
+            <Route path="/farmacias" element={<FarmaciasPage />} />
+            <Route element={<RequierePermiso permiso="clinico" />}>
+              <Route path="/consultas" element={<ConsultasPage />} />
+              <Route path="/atencion/:citaId" element={<AtencionPage />} />
+            </Route>
+            <Route path="/facturas" element={<FacturasPage />} />
+            <Route element={<RequierePermiso permiso="administrar" />}>
+              <Route path="/reportes" element={<ReportesPage />} />
+              <Route path="/personal" element={<PersonalPage />} />
+              <Route path="/suscripcion" element={<SuscripcionPage />} />
+              <Route path="/configuracion" element={<ConfiguracionPage />} />
+              <Route path="/actividad" element={<ActividadPage />} />
+            </Route>
+            <Route path="/perfil" element={<PerfilPage />} />
           </Route>
-          <Route path="/facturas" element={<FacturasPage />} />
-          <Route element={<RequierePermiso permiso="administrar" />}>
-            <Route path="/reportes" element={<ReportesPage />} />
-            <Route path="/personal" element={<PersonalPage />} />
-            <Route path="/suscripcion" element={<SuscripcionPage />} />
-            <Route path="/configuracion" element={<ConfiguracionPage />} />
-          </Route>
-          <Route path="/perfil" element={<PerfilPage />} />
         </Route>
-      </Route>
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Suspense>
   )
 }
 
