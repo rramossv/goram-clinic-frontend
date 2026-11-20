@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { apiFetch, ApiRequestError } from '@/lib/api'
-import type { PagoResponse, PlanResponse, SuscripcionResponse } from '@/types'
+import type { BilleteraResponse, PagoResponse, PlanResponse, SuscripcionResponse } from '@/types'
+import { enlaceDeInvitacion } from '@/lib/referido'
 import { PageHeader, Seccion } from '@/components/page-header'
 import { EstadoChip } from '@/components/estado-chip'
 import { Button } from '@/components/ui/button'
@@ -16,10 +17,132 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { toast } from 'sonner'
-import { Check } from 'lucide-react'
+import { Check, Copy, MessageCircle, Wallet } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const fechaLarga = (iso: string) => new Date(iso).toLocaleDateString('es-SV', { day: 'numeric', month: 'long', year: 'numeric' })
+const fechaCorta = (iso: string) => new Date(iso).toLocaleDateString('es-SV', { day: 'numeric', month: 'short', year: 'numeric' })
+const dinero = (n: number) => `$${Number(n).toFixed(2)}`
+
+function mensajePagoExitoso(pago: PagoResponse) {
+  if (pago.cubiertoBilletera > 0 && pago.monto > 0) {
+    return `Pago listo: ${dinero(pago.cubiertoBilletera)} de su billetera y ${dinero(pago.monto)} a su tarjeta`
+  }
+  if (pago.cubiertoBilletera > 0) return `Este mes lo cubrió su billetera de referidos (${dinero(pago.cubiertoBilletera)})`
+  return 'Pago procesado, suscripción activa'
+}
+
+/** Programa de referidos: su enlace, su saldo y quién se ha registrado con él. */
+function InviteYGane({ billetera }: { billetera: BilleteraResponse }) {
+  const enlace = enlaceDeInvitacion(billetera.codigo)
+  const premio = dinero(billetera.premioPorInvitada)
+  const mensaje = `Le recomiendo GoRam Clinic: agenda, expedientes, recetas y facturas de su consultorio en un solo lugar. Regístrese con mi enlace: ${enlace}`
+  const pagadas = billetera.invitadas.filter((i) => i.premiadaEn).length
+
+  function copiar() {
+    navigator.clipboard
+      .writeText(enlace)
+      .then(() => toast.success('Enlace copiado'))
+      .catch(() => toast.error('No se pudo copiar. Seleccione el enlace y cópielo a mano.'))
+  }
+
+  return (
+    <Seccion titulo="Invite y gane">
+      <div className="grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-lg border bg-card lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex flex-col gap-4 p-5">
+          <div>
+            <p className="font-semibold text-tinta">Recomiende GoRam Clinic a otros médicos</p>
+            <p className="mt-1 max-w-prose text-sm text-muted-foreground">
+              Por cada consultorio o clínica que se suscriba con su enlace, usted recibe{' '}
+              <strong className="font-semibold text-tinta">{premio}</strong> en su billetera cuando pague su primer mes. El saldo se
+              descuenta solo de su mensualidad.
+            </p>
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="flex min-w-0 flex-1 items-center rounded-md border bg-muted/50 px-3 py-2">
+              <span className="truncate font-mono text-[13px] text-tinta select-all">{enlace}</span>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={copiar} className="flex-1 sm:flex-none">
+                <Copy />
+                Copiar
+              </Button>
+              <Button asChild className="flex-1 sm:flex-none">
+                <a href={`https://wa.me/?text=${encodeURIComponent(mensaje)}`} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle />
+                  WhatsApp
+                </a>
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-center gap-1 border-t bg-muted/30 p-5 lg:border-t-0 lg:border-l">
+          <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <Wallet className="size-3.5" />
+            Saldo en su billetera
+          </p>
+          <p className="text-3xl font-semibold tracking-[-0.02em] text-tinta tabular-nums">{dinero(billetera.saldo)}</p>
+          <p className="text-sm text-muted-foreground">
+            {billetera.saldo > 0
+              ? billetera.proximoCobroTarjeta === 0
+                ? 'Cubre por completo su próxima mensualidad.'
+                : `Próxima mensualidad: ${dinero(billetera.precioPlan)} − ${dinero(billetera.saldo)} = ${dinero(billetera.proximoCobroTarjeta)} a su tarjeta.`
+              : 'Cuando alguien pague con su enlace, el saldo aparece aquí.'}
+          </p>
+        </div>
+      </div>
+
+      {billetera.invitadas.length > 0 && (
+        <div className="overflow-hidden rounded-lg border bg-card">
+          <div className="flex items-baseline justify-between border-b px-5 py-3">
+            <p className="text-sm font-semibold text-tinta">Registrados con su enlace</p>
+            <p className="text-xs text-muted-foreground tabular-nums">
+              {pagadas} de {billetera.invitadas.length} ya pagaron
+            </p>
+          </div>
+          <ul className="divide-y">
+            {billetera.invitadas.map((i) => (
+              <li key={i.nombreClinica + i.registradaEn} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-tinta">{i.nombreClinica}</p>
+                  <p className="text-xs text-muted-foreground">Se registró el {fechaCorta(i.registradaEn)}</p>
+                </div>
+                {i.premiadaEn ? (
+                  <span className="shrink-0 font-semibold text-exito tabular-nums">+{dinero(i.monto ?? 0)}</span>
+                ) : (
+                  <span className="shrink-0 text-xs text-muted-foreground">Aún no paga</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {billetera.movimientos.some((m) => m.tipo === 'PAGO_MENSUALIDAD') && (
+        <details className="group rounded-lg border bg-card">
+          <summary className="cursor-pointer list-none px-5 py-3 text-sm font-medium text-tinta marker:hidden">
+            Movimientos de su billetera
+          </summary>
+          <ul className="divide-y border-t">
+            {billetera.movimientos.map((m, n) => (
+              <li key={n} className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm">
+                <div className="min-w-0">
+                  <p className="truncate text-tinta">{m.descripcion}</p>
+                  <p className="text-xs text-muted-foreground">{fechaCorta(m.creadoEn)}</p>
+                </div>
+                <span className={cn('shrink-0 font-medium tabular-nums', m.monto > 0 ? 'text-exito' : 'text-muted-foreground')}>
+                  {m.monto > 0 ? '+' : '−'}
+                  {dinero(Math.abs(m.monto))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </Seccion>
+  )
+}
 
 function caracteristicas(plan: PlanResponse) {
   return [
@@ -37,6 +160,7 @@ export function SuscripcionPage() {
   const [pagando, setPagando] = useState(false)
   const [planElegido, setPlanElegido] = useState<PlanResponse | null>(null)
   const [cambiando, setCambiando] = useState(false)
+  const [billetera, setBilletera] = useState<BilleteraResponse | null>(null)
 
   async function cargar() {
     setCargando(true)
@@ -47,6 +171,7 @@ export function SuscripcionPage() {
       ])
       setSuscripcion(s)
       setPlanes(p)
+      apiFetch<BilleteraResponse>('/api/v1/suscripciones/billetera').then(setBilletera).catch(() => setBilletera(null))
     } catch {
       toast.error('No se pudo cargar la suscripción')
     } finally {
@@ -62,7 +187,7 @@ export function SuscripcionPage() {
     setPagando(true)
     try {
       const pago = await apiFetch<PagoResponse>('/api/v1/suscripciones/pagar', { method: 'POST' })
-      if (pago.estado === 'EXITOSO') toast.success('Pago procesado, suscripción activa')
+      if (pago.estado === 'EXITOSO') toast.success(mensajePagoExitoso(pago))
       else toast.error(pago.mensaje ?? 'El pago no se pudo procesar. Revise su tarjeta e intente de nuevo.', { duration: 10000 })
       cargar()
     } catch (err) {
@@ -113,6 +238,11 @@ export function SuscripcionPage() {
               {actual && `$${Number(actual.precioMensual).toFixed(2)} al mes · `}
               Desde el {fechaLarga(suscripcion.fechaInicio)} · Próximo cobro el {fechaLarga(suscripcion.proximaFechaCobro)}
             </p>
+            {billetera && billetera.saldo > 0 && (
+              <p className="mt-1 text-sm text-exito">
+                Con su saldo de referidos, a su tarjeta irán solo {dinero(billetera.proximoCobroTarjeta)}.
+              </p>
+            )}
           </div>
           {suscripcion.estado === 'PENDIENTE_PAGO' && (
             <Button onClick={pagar} disabled={pagando}>
@@ -126,6 +256,8 @@ export function SuscripcionPage() {
           </p>
         )}
       </Seccion>
+
+      {billetera && <InviteYGane billetera={billetera} />}
 
       <Seccion titulo="Cambiar de plan">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

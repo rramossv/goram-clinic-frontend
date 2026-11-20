@@ -7,8 +7,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Building2, Check, ChevronLeft, Stethoscope } from 'lucide-react'
+import { Building2, Check, ChevronLeft, Gift, Stethoscope } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { invitacionGuardada, olvidarInvitacion } from '@/lib/referido'
 
 interface RegistroClinicaResponse {
   tenantId: string
@@ -69,13 +70,25 @@ export function RegistroPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
+  // enlace de invitacion de otra clinica (programa de referidos)
+  const [invitacion, setInvitacion] = useState<{ codigo: string; clinica: string } | null>(null)
 
   useEffect(() => {
     apiFetch<PlanResponse[]>('/api/v1/planes', { auth: false })
       .then(setPlanes)
-      .catch(() => setError('No se pudieron cargar los planes. Intenta de nuevo más tarde.'))
+      .catch(() => setError('No se pudieron cargar los planes. Intente de nuevo más tarde.'))
       .finally(() => setCargandoPlanes(false))
   }, [])
+
+  useEffect(() => {
+    const codigo = searchParams.get('ref')?.trim().toUpperCase() || invitacionGuardada()
+    if (!codigo) return
+    apiFetch<{ clinica: string }>(`/api/v1/publico/invitacion/${encodeURIComponent(codigo)}`, { auth: false })
+      .then((r) => setInvitacion({ codigo, clinica: r.clinica }))
+      .catch((err) => {
+        if (err instanceof ApiRequestError && err.status === 404) olvidarInvitacion()
+      })
+  }, [searchParams])
 
   const planesVisibles = useMemo(() => {
     if (!tipoPractica) return []
@@ -122,8 +135,10 @@ export function RegistroPage() {
           planCodigo,
           tipoPractica,
           adminAtiendePacientes: esIndividual || adminAtiendePacientes,
+          codigoReferido: invitacion?.codigo ?? null,
         },
       })
+      olvidarInvitacion()
       await login(emailAdmin, password)
       navigate('/activar', { replace: true })
     } catch (err) {
@@ -140,6 +155,14 @@ export function RegistroPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-carton p-4 py-10">
       <Card className="w-full max-w-2xl">
+        {invitacion && (
+          <div className="-mt-(--card-spacing) flex items-center gap-2.5 border-b bg-primary/[0.06] px-(--card-spacing) py-3 text-sm text-tinta">
+            <Gift className="size-4 shrink-0 text-primary" />
+            <span>
+              Le invitó <strong className="font-semibold">{invitacion.clinica}</strong>
+            </span>
+          </div>
+        )}
         <CardHeader>
           <CardTitle className="text-2xl">
             {tipoPractica === null ? 'Cree su cuenta' : esIndividual ? 'Registre su consultorio' : 'Registre su clínica'}
@@ -172,7 +195,7 @@ export function RegistroPage() {
               <p className="text-center text-sm text-muted-foreground">
                 ¿Ya tiene cuenta?{' '}
                 <Link to="/login" className="font-medium text-foreground underline underline-offset-4">
-                  Inicia sesión
+                  Inicie sesión
                 </Link>
               </p>
             </div>
@@ -322,7 +345,7 @@ export function RegistroPage() {
               <p className="text-center text-sm text-muted-foreground">
                 ¿Ya tiene cuenta?{' '}
                 <Link to="/login" className="font-medium text-foreground underline underline-offset-4">
-                  Inicia sesión
+                  Inicie sesión
                 </Link>
               </p>
             </form>

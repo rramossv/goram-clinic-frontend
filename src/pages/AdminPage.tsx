@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
-import { Ban, Banknote, CheckCircle2, Clock, Copy, History, LogOut, MoreHorizontal, RotateCcw, Search, Users } from 'lucide-react'
+import { Ban, Banknote, CheckCircle2, Clock, Copy, Gift, History, LogOut, MoreHorizontal, RotateCcw, Search, Users } from 'lucide-react'
 
 interface Clinica {
   id: string
@@ -31,6 +31,13 @@ interface Clinica {
   usuarios: number
   pacientes: number
   consultas30Dias: number
+  codigoReferido: string
+  /** lo que gana por cada invitada que paga */
+  premioReferido: number
+  saldoBilletera: number
+  invitadas: number
+  invitadasPagadas: number
+  invitadaPor: string | null
 }
 
 interface Resumen {
@@ -80,6 +87,7 @@ export function AdminPage() {
   const [busqueda, setBusqueda] = useState('')
   const [cobrar, setCobrar] = useState<Clinica | null>(null)
   const [historial, setHistorial] = useState<{ clinica: Clinica; pagos: PagoAdmin[] | null } | null>(null)
+  const [premio, setPremio] = useState<Clinica | null>(null)
 
   async function cargar() {
     try {
@@ -229,6 +237,18 @@ export function AdminPage() {
                     <p className="mt-0.5 truncate text-sm text-muted-foreground">
                       {[c.adminNombre, c.adminEmail, c.telefono].filter(Boolean).join(' · ')}
                     </p>
+                    {(c.invitadas > 0 || c.saldoBilletera > 0 || c.invitadaPor) && (
+                      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+                        {c.invitadaPor && <span>Invitada por {c.invitadaPor}</span>}
+                        {c.invitadas > 0 && (
+                          <span className="inline-flex items-center gap-1">
+                            <Gift className="size-3" />
+                            Invitó {c.invitadas} · {c.invitadasPagadas === 1 ? '1 pagó' : `${c.invitadasPagadas} pagaron`}
+                          </span>
+                        )}
+                        {c.saldoBilletera > 0 && <span className="tabular-nums">Saldo {dinero(c.saldoBilletera)}</span>}
+                      </p>
+                    )}
                   </div>
                   <dl className="grid grid-cols-3 gap-x-6 gap-y-1 text-sm sm:grid-cols-4 lg:w-[34rem] lg:shrink-0">
                     <div>
@@ -273,6 +293,10 @@ export function AdminPage() {
                           <History />
                           Ver pagos
                         </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => setPremio(c)}>
+                          <Gift />
+                          Premio por invitar · {dinero(c.premioReferido)}
+                        </DropdownMenuItem>
                         {c.adminEmail && (
                           <DropdownMenuItem onSelect={() => navigator.clipboard.writeText(c.adminEmail!).then(() => toast.success('Correo copiado'))}>
                             <Copy />
@@ -310,6 +334,12 @@ export function AdminPage() {
         }}
       />
 
+      <PremioDialog
+        clinica={premio}
+        onCerrar={() => setPremio(null)}
+        onGuardado={(nueva) => setClinicas((l) => l?.map((x) => (x.id === nueva.id ? nueva : x)) ?? null)}
+      />
+
       <Dialog open={historial !== null} onOpenChange={(a) => !a && setHistorial(null)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
@@ -327,7 +357,8 @@ export function AdminPage() {
                   <div className="min-w-0">
                     <p className="font-medium text-tinta">{fecha(p.creadoEn)}</p>
                     <p className="truncate text-xs text-muted-foreground">
-                      {p.metodo === 'MANUAL' ? 'Registrado a mano' : p.metodo} {p.referencia && `· ${p.referencia}`}
+                      {p.metodo === 'MANUAL' ? 'Registrado a mano' : p.metodo === 'BILLETERA' ? 'Cubierto con saldo de referidos' : p.metodo}{' '}
+                      {p.referencia && `· ${p.referencia}`}
                     </p>
                   </div>
                   <span className={cn('font-semibold tabular-nums', p.estado === 'EXITOSO' ? 'text-tinta' : 'text-destructive line-through')}>{dinero(p.monto)}</span>
@@ -338,6 +369,80 @@ export function AdminPage() {
         </DialogContent>
       </Dialog>
     </div>
+  )
+}
+
+/** Cuanto recibe esta clinica en su billetera por cada invitada que paga su primer mes. */
+function PremioDialog({ clinica, onCerrar, onGuardado }: { clinica: Clinica | null; onCerrar: () => void; onGuardado: (c: Clinica) => void }) {
+  const [monto, setMonto] = useState('')
+  const [enviando, setEnviando] = useState(false)
+
+  useEffect(() => {
+    if (clinica) setMonto(Number(clinica.premioReferido).toFixed(2))
+  }, [clinica])
+
+  async function guardar(e: FormEvent) {
+    e.preventDefault()
+    if (!clinica) return
+    setEnviando(true)
+    try {
+      const nueva = await apiFetch<Clinica>(`/api/v1/admin/clinicas/${clinica.id}/premio-referido`, { method: 'POST', body: { monto: Number(monto) } })
+      toast.success(`${clinica.nombre} recibirá ${dinero(nueva.premioReferido)} por cada invitada que pague`)
+      onGuardado(nueva)
+      onCerrar()
+    } catch (err) {
+      toast.error(err instanceof ApiRequestError ? (err.body?.message ?? 'No se pudo guardar') : 'No se pudo conectar con el servidor')
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  return (
+    <Dialog open={clinica !== null} onOpenChange={(a) => !a && onCerrar()}>
+      <DialogContent className="sm:max-w-md">
+        <form onSubmit={guardar}>
+          <DialogHeader>
+            <DialogTitle>Premio por invitar</DialogTitle>
+            <DialogDescription>
+              Lo que recibe {clinica?.nombre} en su billetera cada vez que una clínica invitada paga su primer mes. Aplica a los pagos que
+              vengan desde ahora.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-2 py-4">
+            <Label htmlFor="premio">Monto por invitada</Label>
+            <div className="relative">
+              <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted-foreground">$</span>
+              <Input id="premio" type="number" inputMode="decimal" min={0} max={100} step="0.01" required value={monto} onChange={(e) => setMonto(e.target.value)} className="pl-7 tabular-nums" />
+            </div>
+            <div className="flex gap-2">
+              {[3, 5].map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setMonto(m.toFixed(2))}
+                  className={cn('rounded-md border px-3 py-1 text-xs font-medium transition-colors', Number(monto) === m ? 'border-primary bg-primary text-primary-foreground' : 'hover:border-primary/40')}
+                >
+                  {dinero(m)}
+                </button>
+              ))}
+            </div>
+            {clinica && (
+              <p className="text-xs text-muted-foreground">
+                Su enlace: <span className="font-mono">/registro?ref={clinica.codigoReferido}</span>
+              </p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={onCerrar}>
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={enviando}>
+              {enviando ? 'Guardando…' : 'Guardar'}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   )
 }
 

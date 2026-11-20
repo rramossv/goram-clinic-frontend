@@ -206,12 +206,26 @@ export interface SuscripcionResponse {
 
 export interface PagoResponse {
   id: string
+  /** lo cobrado a la tarjeta */
   monto: number
+  /** lo que salio del saldo de referidos */
+  cubiertoBilletera: number
   metodo: string
   estado: string
   referenciaPasarela: string | null
   creadoEn: string
   mensaje?: string | null
+}
+
+export interface BilleteraResponse {
+  codigo: string
+  premioPorInvitada: number
+  saldo: number
+  precioPlan: number
+  /** lo que ira a la tarjeta en la proxima mensualidad, ya descontado el saldo */
+  proximoCobroTarjeta: number
+  invitadas: { nombreClinica: string; registradaEn: string; premiadaEn: string | null; monto: number | null }[]
+  movimientos: { monto: number; tipo: 'PREMIO_REFERIDO' | 'PAGO_MENSUALIDAD'; descripcion: string; creadoEn: string }[]
 }
 
 export interface PlanResponse {
