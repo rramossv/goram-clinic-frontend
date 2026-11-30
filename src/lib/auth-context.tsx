@@ -63,6 +63,9 @@ interface AuthContextValue {
   actualizarNombre: (nombre: string) => void
 }
 
+/** cada cuanto se renueva la sesion abierta (el token dura bastante mas) */
+const MINUTOS_RENOVAR = 15
+
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
 function leerSesionGuardada(): SesionUsuario | null {
@@ -95,6 +98,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     window.addEventListener('goram:unauthorized', alRecibirNoAutorizado)
     return () => window.removeEventListener('goram:unauthorized', alRecibirNoAutorizado)
   }, [])
+
+  // Sesion deslizante: mientras el sistema este abierto (aunque el medico no
+  // toque nada durante la consulta) se pide un token nuevo antes de que venza.
+  // Al volver a la pestana o despertar el equipo se renueva de inmediato.
+  const conSesion = sesion !== null
+  useEffect(() => {
+    if (!conSesion) return
+    let ultima = Date.now()
+    async function renovar() {
+      ultima = Date.now()
+      try {
+        const r = await apiFetch<LoginResponse>('/api/v1/auth/renovar', { method: 'POST' })
+        const guardada = leerSesionGuardada()
+        if (!guardada) return
+        const nueva = { ...guardada, token: r.token, nombre: r.nombre, clinicaNombre: r.clinicaNombre }
+        localStorage.setItem(SESION_STORAGE_KEY, JSON.stringify(nueva))
+        setSesion(nueva)
+      } catch {
+        // sin internet: se reintenta en el siguiente turno; un 401 ya cierra la sesion
+      }
+    }
+    const turno = window.setInterval(renovar, MINUTOS_RENOVAR * 60_000)
+    function alVolver() {
+      if (document.visibilityState === 'visible' && Date.now() - ultima > 5 * 60_000) renovar()
+    }
+    document.addEventListener('visibilitychange', alVolver)
+    window.addEventListener('focus', alVolver)
+    return () => {
+      window.clearInterval(turno)
+      document.removeEventListener('visibilitychange', alVolver)
+      window.removeEventListener('focus', alVolver)
+    }
+  }, [conSesion])
 
   async function login(email: string, password: string) {
     const response = await apiFetch<LoginResponse>('/api/v1/auth/login', {

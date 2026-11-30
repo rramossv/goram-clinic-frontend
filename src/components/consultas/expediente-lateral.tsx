@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import type { ConsultaResponse, PacienteResponse } from '@/types'
 import { edadLegible, fechaCorta, presion, tieneAlergias } from '@/lib/clinica'
 import { AvatarPaciente } from '@/components/avatar-paciente'
-import { AlertTriangle, ChevronDown, ChevronRight, Droplet, Pill } from 'lucide-react'
+import { AlertTriangle, ChevronDown, ChevronRight, Droplet, Phone, Pill } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 function Dato({ etiqueta, children }: { etiqueta: string; children: React.ReactNode }) {
@@ -61,6 +61,18 @@ export function ExpedienteLateral({ paciente, anteriores, compacto = false }: Pr
           <span className="inline-flex h-6 items-center rounded-[4px] bg-muted px-2 text-xs text-muted-foreground">DUI {paciente.documentoIdentidad}</span>
         )}
       </div>
+
+      {/* el telefono siempre a la mano, tambien en el telefono y con la consulta abierta */}
+      <Dato etiqueta="Teléfono">
+        {paciente.telefono ? (
+          <a href={`tel:${paciente.telefono.replace(/[^\d+]/g, '')}`} className="inline-flex items-center gap-1.5 font-medium text-tinta tabular-nums hover:text-primary hover:underline">
+            <Phone className="size-3.5 shrink-0 text-muted-foreground" />
+            {paciente.telefono}
+          </a>
+        ) : (
+          <span className="text-muted-foreground">Sin teléfono registrado</span>
+        )}
+      </Dato>
 
       <AlertaAlergias alergias={paciente.alergias} />
       {!tieneAlergias(paciente.alergias) && (
