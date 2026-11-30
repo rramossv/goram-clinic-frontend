@@ -592,25 +592,26 @@ export function AtencionPage() {
             }}
             className="relative rounded-lg border bg-card"
           >
-            <Hoja titulo="Nota de evolución" className="py-3 sm:py-4">
+            <Hoja titulo="Consulta por" className="py-3 sm:py-4">
               <TextareaDictable
-                aria-label="Nota de evolución"
-                id="notas"
-                rows={3}
-                value={form.notas}
-                onValueChange={(v) => actualizar('notas', v)}
-                placeholder="Escriba o dicte mientras atiende al paciente…"
-                className="min-h-24 text-base [field-sizing:content]"
-              />
-            </Hoja>
-
-            <Hoja titulo="Motivo de consulta">
-              <TextareaDictable
+                aria-label="Consulta por"
                 rows={2}
                 value={form.motivoConsulta}
                 onValueChange={(v) => actualizar('motivoConsulta', v)}
                 placeholder="¿Por qué consulta hoy? En palabras del paciente."
                 className="text-[15px]"
+              />
+            </Hoja>
+
+            <Hoja titulo="Presente enfermedad">
+              <TextareaDictable
+                aria-label="Presente enfermedad"
+                id="notas"
+                rows={3}
+                value={form.notas}
+                onValueChange={(v) => actualizar('notas', v)}
+                placeholder="Inicio, evolución y características de los síntomas…"
+                className="min-h-24 text-base [field-sizing:content]"
               />
             </Hoja>
 

@@ -99,8 +99,13 @@ export function ResumenConsulta({ consulta, edad }: { consulta: ConsultaResponse
   return (
     <div className="flex flex-col gap-6">
       {consulta.motivoConsulta && (
-        <Bloque titulo="Motivo de consulta">
+        <Bloque titulo="Consulta por">
           <p className="text-[15px] text-tinta">{consulta.motivoConsulta}</p>
+        </Bloque>
+      )}
+      {consulta.notas && (
+        <Bloque titulo="Presente enfermedad">
+          <p className="text-sm leading-relaxed whitespace-pre-wrap text-tinta">{consulta.notas}</p>
         </Bloque>
       )}
       {tieneSignos(consulta) && (
@@ -108,19 +113,10 @@ export function ResumenConsulta({ consulta, edad }: { consulta: ConsultaResponse
           <SignosLibro consulta={consulta} edad={edad} />
         </Bloque>
       )}
-      {(consulta.notas || consulta.examenFisico) && (
-        <div className="grid gap-6 md:grid-cols-2">
-          {consulta.notas && (
-            <Bloque titulo="Evolución">
-              <p className="text-sm leading-relaxed whitespace-pre-wrap text-tinta">{consulta.notas}</p>
-            </Bloque>
-          )}
-          {consulta.examenFisico && (
-            <Bloque titulo="Examen físico">
-              <p className="text-sm leading-relaxed whitespace-pre-wrap text-tinta">{consulta.examenFisico}</p>
-            </Bloque>
-          )}
-        </div>
+      {consulta.examenFisico && (
+        <Bloque titulo="Examen físico">
+          <p className="text-sm leading-relaxed whitespace-pre-wrap text-tinta">{consulta.examenFisico}</p>
+        </Bloque>
       )}
       {(consulta.diagnosticos.length > 0 || consulta.diagnostico) && (
         <Bloque titulo="Diagnóstico">
