@@ -144,7 +144,7 @@ function Firma({ medico, compacto }: { medico: PerfilProfesional; compacto?: boo
         <img
           src={medico.selloImagen}
           alt="Sello"
-          className={cn('pointer-events-none absolute object-contain mix-blend-multiply', compacto ? '-top-6 -left-16 size-20' : '-top-8 -left-24 size-28')}
+          className={cn('pointer-events-none absolute object-contain mix-blend-multiply', compacto ? '-top-10 -left-24 size-28' : '-top-14 -left-32 size-36')}
         />
       )}
       <div className={cn('flex items-end justify-center', compacto ? 'h-12' : 'h-20')}>

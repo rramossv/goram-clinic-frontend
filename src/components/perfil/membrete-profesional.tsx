@@ -191,7 +191,7 @@ export function MembreteProfesional() {
             <div className="h-2 w-2/3 rounded bg-slate-100" />
           </div>
           <div className="relative ml-auto w-48 text-center">
-            {sello && <img src={sello} alt="" className="pointer-events-none absolute -top-5 -left-14 size-20 object-contain mix-blend-multiply" />}
+            {sello && <img src={sello} alt="" className="pointer-events-none absolute -top-9 -left-20 size-28 object-contain mix-blend-multiply" />}
             <div className="flex h-14 items-end justify-center">{firma && <img src={firma} alt="" className="max-h-full max-w-full object-contain" />}</div>
             <div className="border-t border-slate-400 pt-1">
               <p className="font-semibold">{perfil.nombre}</p>
