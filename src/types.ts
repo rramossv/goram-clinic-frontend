@@ -202,6 +202,9 @@ export interface SuscripcionResponse {
   requierePago: boolean
   /** renovacion pendiente: hasta cuando se puede seguir trabajando */
   finGracia: string | null
+  /** precioMensual es un precio pactado con GoRam, no el de lista */
+  precioEspecial: boolean
+  precioPlan: number
 }
 
 export interface PagoResponse {
@@ -215,6 +218,13 @@ export interface PagoResponse {
   referenciaPasarela: string | null
   creadoEn: string
   mensaje?: string | null
+  /** pago PENDIENTE de Wompi: enlace donde la clinica paga */
+  enlacePago?: string | null
+}
+
+export interface ConfirmacionWompi {
+  estado: 'CONFIRMADO' | 'PENDIENTE' | 'RECHAZADO'
+  mensaje: string | null
 }
 
 export interface BilleteraResponse {

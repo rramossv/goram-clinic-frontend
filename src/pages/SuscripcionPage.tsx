@@ -187,6 +187,11 @@ export function SuscripcionPage() {
     setPagando(true)
     try {
       const pago = await apiFetch<PagoResponse>('/api/v1/suscripciones/pagar', { method: 'POST' })
+      if (pago.estado === 'PENDIENTE' && pago.enlacePago) {
+        // Wompi cobra en su propia pagina y regresa a /pago-wompi
+        window.location.assign(pago.enlacePago)
+        return
+      }
       if (pago.estado === 'EXITOSO') toast.success(mensajePagoExitoso(pago))
       else toast.error(pago.mensaje ?? 'El pago no se pudo procesar. Revise su tarjeta e intente de nuevo.', { duration: 10000 })
       cargar()
@@ -235,9 +240,15 @@ export function SuscripcionPage() {
               <EstadoChip estado={suscripcion.estado} />
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
-              {actual && `$${Number(actual.precioMensual).toFixed(2)} al mes · `}
+              {actual && `$${Number(suscripcion.precioMensual).toFixed(2)} al mes · `}
               Desde el {fechaLarga(suscripcion.fechaInicio)} · Próximo cobro el {fechaLarga(suscripcion.proximaFechaCobro)}
             </p>
+            {suscripcion.precioEspecial && (
+              <p className="mt-1 text-sm text-tinta">
+                Precio especial para su clínica <span className="text-muted-foreground line-through tabular-nums">{dinero(suscripcion.precioPlan)}</span>{' '}
+                <span className="font-semibold tabular-nums">{dinero(suscripcion.precioMensual)}</span>. Se mantiene mientras siga en este plan.
+              </p>
+            )}
             {billetera && billetera.saldo > 0 && (
               <p className="mt-1 text-sm text-exito">
                 Con su saldo de referidos, a su tarjeta irán solo {dinero(billetera.proximoCobroTarjeta)}.
@@ -305,6 +316,7 @@ export function SuscripcionPage() {
             <AlertDialogDescription>
               Pagará ${Number(planElegido?.precioMensual ?? 0).toFixed(2)} al mes desde su próximo cobro (
               {fechaLarga(suscripcion.proximaFechaCobro)}). Los límites del nuevo plan aplican desde ahora.
+              {suscripcion.precioEspecial && ' Su precio especial es solo para el plan actual: al cambiar, pagará el precio normal del nuevo plan.'}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

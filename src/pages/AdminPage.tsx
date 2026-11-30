@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
-import { Ban, Banknote, CheckCircle2, Clock, Copy, Gift, History, LogOut, MoreHorizontal, RotateCcw, Search, Users } from 'lucide-react'
+import { Ban, Banknote, CheckCircle2, Clock, Copy, Gift, History, LogOut, MoreHorizontal, RotateCcw, Search, Tag, Users } from 'lucide-react'
 
 interface Clinica {
   id: string
@@ -38,6 +38,9 @@ interface Clinica {
   invitadas: number
   invitadasPagadas: number
   invitadaPor: string | null
+  /** precioMensual es pactado con GoRam; precioPlan es el de lista */
+  precioEspecial: boolean
+  precioPlan: number | null
 }
 
 interface Resumen {
@@ -88,6 +91,7 @@ export function AdminPage() {
   const [cobrar, setCobrar] = useState<Clinica | null>(null)
   const [historial, setHistorial] = useState<{ clinica: Clinica; pagos: PagoAdmin[] | null } | null>(null)
   const [premio, setPremio] = useState<Clinica | null>(null)
+  const [precio, setPrecio] = useState<Clinica | null>(null)
 
   async function cargar() {
     try {
@@ -253,7 +257,15 @@ export function AdminPage() {
                   <dl className="grid grid-cols-3 gap-x-6 gap-y-1 text-sm sm:grid-cols-4 lg:w-[34rem] lg:shrink-0">
                     <div>
                       <dt className="text-xs text-muted-foreground">Plan</dt>
-                      <dd className="font-medium text-tinta">{c.plan ?? '—'}{c.precioMensual !== null && <span className="ml-1 font-normal text-muted-foreground tabular-nums">${Number(c.precioMensual).toFixed(0)}</span>}</dd>
+                      <dd className="font-medium text-tinta">
+                        {c.plan ?? '—'}
+                        {c.precioMensual !== null && (
+                          <span className={cn('ml-1 font-normal tabular-nums', c.precioEspecial ? 'text-primary' : 'text-muted-foreground')} title={c.precioEspecial ? 'Precio especial' : undefined}>
+                            ${Number(c.precioMensual).toFixed(0)}
+                            {c.precioEspecial && ' ★'}
+                          </span>
+                        )}
+                      </dd>
                     </div>
                     <div>
                       <dt className="text-xs text-muted-foreground">Próximo cobro</dt>
@@ -296,6 +308,10 @@ export function AdminPage() {
                         <DropdownMenuItem onSelect={() => setPremio(c)}>
                           <Gift />
                           Premio por invitar · {dinero(c.premioReferido)}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => setPrecio(c)} disabled={c.precioMensual === null}>
+                          <Tag />
+                          Precio especial{c.precioEspecial && c.precioMensual !== null ? ` · ${dinero(c.precioMensual)}` : ''}
                         </DropdownMenuItem>
                         {c.adminEmail && (
                           <DropdownMenuItem onSelect={() => navigator.clipboard.writeText(c.adminEmail!).then(() => toast.success('Correo copiado'))}>
@@ -340,6 +356,15 @@ export function AdminPage() {
         onGuardado={(nueva) => setClinicas((l) => l?.map((x) => (x.id === nueva.id ? nueva : x)) ?? null)}
       />
 
+      <PrecioDialog
+        clinica={precio}
+        onCerrar={() => setPrecio(null)}
+        onGuardado={(nueva) => {
+          setClinicas((l) => l?.map((x) => (x.id === nueva.id ? nueva : x)) ?? null)
+          apiFetch<Resumen>('/api/v1/admin/resumen').then(setResumen).catch(() => {})
+        }}
+      />
+
       <Dialog open={historial !== null} onOpenChange={(a) => !a && setHistorial(null)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
@@ -357,11 +382,28 @@ export function AdminPage() {
                   <div className="min-w-0">
                     <p className="font-medium text-tinta">{fecha(p.creadoEn)}</p>
                     <p className="truncate text-xs text-muted-foreground">
-                      {p.metodo === 'MANUAL' ? 'Registrado a mano' : p.metodo === 'BILLETERA' ? 'Cubierto con saldo de referidos' : p.metodo}{' '}
+                      {p.metodo === 'MANUAL'
+                        ? 'Registrado a mano'
+                        : p.metodo === 'BILLETERA'
+                          ? 'Cubierto con saldo de referidos'
+                          : p.metodo === 'WOMPI'
+                            ? p.estado === 'PENDIENTE'
+                              ? 'Wompi · esperando pago'
+                              : p.estado === 'FALLIDO'
+                                ? 'Wompi · no se generó el enlace'
+                                : 'Tarjeta · Wompi'
+                            : p.metodo}{' '}
                       {p.referencia && `· ${p.referencia}`}
                     </p>
                   </div>
-                  <span className={cn('font-semibold tabular-nums', p.estado === 'EXITOSO' ? 'text-tinta' : 'text-destructive line-through')}>{dinero(p.monto)}</span>
+                  <span
+                    className={cn(
+                      'font-semibold tabular-nums',
+                      p.estado === 'EXITOSO' ? 'text-tinta' : p.estado === 'PENDIENTE' ? 'text-muted-foreground' : 'text-destructive line-through',
+                    )}
+                  >
+                    {dinero(p.monto)}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -437,6 +479,88 @@ function PremioDialog({ clinica, onCerrar, onGuardado }: { clinica: Clinica | nu
               Cancelar
             </Button>
             <Button type="submit" disabled={enviando}>
+              {enviando ? 'Guardando…' : 'Guardar'}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** Mensualidad pactada con una clinica (amigos, convenios). Vacio = precio del plan. */
+function PrecioDialog({ clinica, onCerrar, onGuardado }: { clinica: Clinica | null; onCerrar: () => void; onGuardado: (c: Clinica) => void }) {
+  const [monto, setMonto] = useState('')
+  const [enviando, setEnviando] = useState(false)
+
+  useEffect(() => {
+    if (clinica) setMonto(clinica.precioEspecial && clinica.precioMensual !== null ? Number(clinica.precioMensual).toFixed(2) : '')
+  }, [clinica])
+
+  async function enviar(valor: number | null) {
+    if (!clinica) return
+    setEnviando(true)
+    try {
+      const nueva = await apiFetch<Clinica>(`/api/v1/admin/clinicas/${clinica.id}/precio-especial`, { method: 'POST', body: { monto: valor } })
+      toast.success(
+        nueva.precioEspecial
+          ? `${clinica.nombre} pagará ${dinero(nueva.precioMensual ?? 0)} al mes`
+          : `${clinica.nombre} vuelve al precio normal (${dinero(nueva.precioMensual ?? 0)})`,
+      )
+      onGuardado(nueva)
+      onCerrar()
+    } catch (err) {
+      toast.error(err instanceof ApiRequestError ? (err.body?.message ?? 'No se pudo guardar') : 'No se pudo conectar con el servidor')
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  return (
+    <Dialog open={clinica !== null} onOpenChange={(a) => !a && onCerrar()}>
+      <DialogContent className="sm:max-w-md">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            enviar(monto.trim() === '' ? null : Number(monto))
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>Precio especial</DialogTitle>
+            <DialogDescription>
+              Mensualidad pactada con {clinica?.nombre}. El plan {clinica?.plan} cuesta {dinero(clinica?.precioPlan ?? 0)}; con precio especial se
+              cobra este monto desde su próximo pago. Si la clínica cambia de plan, vuelve al precio normal.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-2 py-4">
+            <Label htmlFor="precio-especial">Mensualidad</Label>
+            <div className="relative">
+              <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted-foreground">$</span>
+              <Input
+                id="precio-especial"
+                type="number"
+                inputMode="decimal"
+                min={0}
+                max={1000}
+                step="0.01"
+                placeholder={clinica?.precioPlan !== null && clinica?.precioPlan !== undefined ? Number(clinica.precioPlan).toFixed(2) : ''}
+                value={monto}
+                onChange={(e) => setMonto(e.target.value)}
+                className="pl-7 tabular-nums"
+              />
+            </div>
+          </div>
+          <DialogFooter className="gap-2 sm:justify-between">
+            {clinica?.precioEspecial ? (
+              <Button type="button" variant="ghost" disabled={enviando} onClick={() => enviar(null)}>
+                Quitar precio especial
+              </Button>
+            ) : (
+              <Button type="button" variant="ghost" onClick={onCerrar}>
+                Cancelar
+              </Button>
+            )}
+            <Button type="submit" disabled={enviando || monto.trim() === ''}>
               {enviando ? 'Guardando…' : 'Guardar'}
             </Button>
           </DialogFooter>

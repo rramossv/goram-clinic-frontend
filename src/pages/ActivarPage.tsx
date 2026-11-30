@@ -57,6 +57,8 @@ export function ActivarPage() {
   }, [listo, navigate])
 
   const plan = planes.find((p) => p.codigo === elegido) ?? null
+  // el plan actual puede tener un precio pactado con GoRam
+  const precioDe = (p: PlanResponse) => Number(suscripcion && p.codigo === suscripcion.planCodigo ? suscripcion.precioMensual : p.precioMensual)
   const reactivar = suscripcion?.estado === 'SUSPENDIDA'
 
   async function pagar() {
@@ -70,6 +72,10 @@ export function ActivarPage() {
       const pago = await apiFetch<PagoResponse>('/api/v1/suscripciones/pagar', { method: 'POST' })
       if (pago.estado === 'EXITOSO') {
         setListo(true)
+      } else if (pago.estado === 'PENDIENTE' && pago.enlacePago) {
+        // Wompi cobra en su propia pagina y regresa a /pago-wompi
+        window.location.assign(pago.enlacePago)
+        return
       } else {
         setError(pago.mensaje ?? 'El pago no se pudo procesar. Revise los datos de su tarjeta e intente de nuevo.')
       }
@@ -96,7 +102,7 @@ export function ActivarPage() {
           <ul>
             <li>
               <CreditCard aria-hidden="true" />
-              Cobro mensual automático a su tarjeta
+              Pago con tarjeta seguro con Wompi
             </li>
             <li>
               <Check aria-hidden="true" />
@@ -155,7 +161,7 @@ export function ActivarPage() {
                         <span className="font-semibold text-[var(--gx-tinta)]">{p.nombre}</span>
                       </span>
                       <span className="font-semibold text-[var(--gx-tinta)] tabular-nums">
-                        ${Number(p.precioMensual).toFixed(0)}
+                        ${precioDe(p).toFixed(0)}
                         <span className="ml-1 text-sm font-normal text-[var(--gx-texto2)]">/mes</span>
                       </span>
                     </button>
@@ -184,17 +190,17 @@ export function ActivarPage() {
                 {pagando ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
-                    Procesando el pago…
+                    Abriendo el pago seguro…
                   </>
                 ) : (
                   <>
-                    Pagar ${plan ? Number(plan.precioMensual).toFixed(2) : ''} y activar
+                    Pagar ${plan ? precioDe(plan).toFixed(2) : ''} y activar
                     <ArrowRight className="size-4" />
                   </>
                 )}
               </button>
               <p className="text-center text-xs leading-relaxed text-[var(--gx-texto2)]">
-                Se cobra hoy y luego cada mes automáticamente a la misma tarjeta. Sin días de prueba.
+                Paga con su tarjeta en la página segura de Wompi (Banco Agrícola). Cada mes le avisamos por correo para renovar.
               </p>
             </div>
           )}
