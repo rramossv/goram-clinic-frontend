@@ -118,7 +118,12 @@ export function ActivarPage() {
 
       <main className="gx-lado">
         <div className="gx-tarjeta">
-          <button type="button" onClick={logout} className="gx-volver border-0 bg-transparent p-0">
+          {/* sin gx-volver: ese estilo se oculta en el telefono y aqui es la unica salida */}
+          <button
+            type="button"
+            onClick={logout}
+            className="mb-8 inline-flex min-h-11 items-center gap-1.5 border-0 bg-transparent p-0 text-sm font-medium text-[var(--gx-texto2)] hover:text-[var(--gx-azul)]"
+          >
             <LogOut className="size-4" aria-hidden="true" />
             Cerrar sesión
           </button>
