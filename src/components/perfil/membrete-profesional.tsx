@@ -1,23 +1,41 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { apiFetch, ApiRequestError } from '@/lib/api'
 import type { PerfilProfesional } from '@/types'
-import { prepararFirmaDesdeArchivo } from '@/lib/imagen'
+import { prepararFirmaDesdeArchivo, prepararSelloDesdeArchivo } from '@/lib/imagen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { FirmaPad } from '@/components/perfil/firma-pad'
 import { toast } from 'sonner'
-import { PenLine, Trash2, Upload } from 'lucide-react'
+import { PenLine, Stamp, Trash2, Upload } from 'lucide-react'
 
 export function MembreteProfesional() {
   const [perfil, setPerfil] = useState<PerfilProfesional | null>(null)
   const [especialidad, setEspecialidad] = useState('')
   const [jvpm, setJvpm] = useState('')
   const [firma, setFirma] = useState<string | null>(null)
+  const [sello, setSello] = useState<string | null>(null)
   const [dibujando, setDibujando] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const archivoRef = useRef<HTMLInputElement>(null)
+  const selloRef = useRef<HTMLInputElement>(null)
+
+  async function subirSello(archivo: File | undefined) {
+    if (!archivo) return
+    try {
+      const url = await prepararSelloDesdeArchivo(archivo)
+      if (!url) {
+        toast.error('No encontramos el sello en esa imagen: use una foto del sello estampado en papel blanco')
+        return
+      }
+      setSello(url)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'No se pudo leer la imagen')
+    } finally {
+      if (selloRef.current) selloRef.current.value = ''
+    }
+  }
 
   useEffect(() => {
     apiFetch<PerfilProfesional>('/api/v1/usuarios/me/perfil-profesional')
@@ -26,6 +44,7 @@ export function MembreteProfesional() {
         setEspecialidad(p.especialidad ?? '')
         setJvpm(p.jvpm ?? '')
         setFirma(p.firmaImagen)
+        setSello(p.selloImagen)
       })
       .catch(() => toast.error('No se pudo cargar su membrete'))
   }, [])
@@ -52,7 +71,7 @@ export function MembreteProfesional() {
     try {
       const p = await apiFetch<PerfilProfesional>('/api/v1/usuarios/me/perfil-profesional', {
         method: 'PUT',
-        body: { especialidad: especialidad.trim() || null, jvpm: jvpm.trim() || null, firmaImagen: firma },
+        body: { especialidad: especialidad.trim() || null, jvpm: jvpm.trim() || null, firmaImagen: firma, selloImagen: sello },
       })
       setPerfil(p)
       toast.success('Membrete guardado; ya sale en sus recetas y constancias')
@@ -65,7 +84,8 @@ export function MembreteProfesional() {
 
   if (!perfil) return <Skeleton className="h-72 w-full" />
 
-  const cambios = especialidad.trim() !== (perfil.especialidad ?? '') || jvpm.trim() !== (perfil.jvpm ?? '') || firma !== perfil.firmaImagen
+  const cambios =
+    especialidad.trim() !== (perfil.especialidad ?? '') || jvpm.trim() !== (perfil.jvpm ?? '') || firma !== perfil.firmaImagen || sello !== perfil.selloImagen
 
   return (
     <form onSubmit={guardar} className="grid gap-6 rounded-lg border bg-card p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -115,6 +135,31 @@ export function MembreteProfesional() {
             </>
           )}
         </div>
+
+        <div className="flex flex-col gap-2">
+          <Label>Sello</Label>
+          <div className="flex items-center gap-4">
+            <div className="grid size-28 shrink-0 place-items-center rounded-lg border border-dashed bg-white p-2">
+              {sello ? <img src={sello} alt="Su sello" className="max-h-full max-w-full object-contain" /> : <p className="text-center text-xs text-slate-400">Sin sello</p>}
+            </div>
+            <div className="flex flex-col items-start gap-2">
+              <Button type="button" variant="outline" onClick={() => selloRef.current?.click()}>
+                <Stamp />
+                {sello ? 'Cambiar sello' : 'Subir foto del sello'}
+              </Button>
+              {sello && (
+                <Button type="button" variant="ghost" onClick={() => setSello(null)}>
+                  <Trash2 />
+                  Quitar
+                </Button>
+              )}
+              <input ref={selloRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => subirSello(e.target.files?.[0])} />
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Estampe su sello en una hoja blanca y tómele una foto de cerca, o suba un PNG sin fondo. El papel blanco se quita solo y el sello sale junto a su firma en recetas, constancias e incapacidades.
+          </p>
+        </div>
       </div>
 
       <div className="flex flex-col gap-3">
@@ -133,7 +178,8 @@ export function MembreteProfesional() {
             <div className="h-2 w-1/2 rounded bg-slate-100" />
             <div className="h-2 w-2/3 rounded bg-slate-100" />
           </div>
-          <div className="ml-auto w-48 text-center">
+          <div className="relative ml-auto w-48 text-center">
+            {sello && <img src={sello} alt="" className="pointer-events-none absolute -top-5 -left-14 size-20 object-contain mix-blend-multiply" />}
             <div className="flex h-14 items-end justify-center">{firma && <img src={firma} alt="" className="max-h-full max-w-full object-contain" />}</div>
             <div className="border-t border-slate-400 pt-1">
               <p className="font-semibold">{perfil.nombre}</p>

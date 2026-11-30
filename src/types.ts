@@ -137,6 +137,8 @@ export interface PerfilProfesional {
   especialidad: string | null
   jvpm: string | null
   firmaImagen: string | null
+  /** foto del sello del medico (PNG sin fondo) */
+  selloImagen: string | null
 }
 
 export interface VerificacionReceta {

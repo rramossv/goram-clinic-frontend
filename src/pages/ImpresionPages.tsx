@@ -133,7 +133,15 @@ function Membrete({ clinica, medico, derecha, compacto }: { clinica: ClinicaResp
 
 function Firma({ medico, compacto }: { medico: PerfilProfesional; compacto?: boolean }) {
   return (
-    <div className={cn('text-center', compacto ? 'w-44' : 'w-64')}>
+    <div className={cn('relative text-center', compacto ? 'w-44' : 'w-64')}>
+      {/* el sello se estampa a un lado de la firma, encima de la linea, como en papel */}
+      {medico.selloImagen && (
+        <img
+          src={medico.selloImagen}
+          alt="Sello"
+          className={cn('pointer-events-none absolute object-contain mix-blend-multiply', compacto ? '-top-6 -left-16 size-20' : '-top-8 -left-24 size-28')}
+        />
+      )}
       <div className={cn('flex items-end justify-center', compacto ? 'h-12' : 'h-20')}>
         {medico.firmaImagen && <img src={medico.firmaImagen} alt="Firma" className="max-h-full max-w-full object-contain" />}
       </div>

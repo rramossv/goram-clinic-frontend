@@ -82,6 +82,29 @@ export async function prepararFirmaDesdeArchivo(archivo: File) {
   return firmaFinal(canvas)
 }
 
+/**
+ * Sello de tinta fotografiado o escaneado (o un PNG ya transparente): el
+ * papel blanco se vuelve transparente y se conserva el color de la tinta,
+ * para estamparlo sobre la hoja como un sello real.
+ */
+export async function prepararSelloDesdeArchivo(archivo: File) {
+  if (!archivo.type.startsWith('image/')) throw new Error('El archivo debe ser una imagen PNG o JPG')
+  const img = await cargar(archivo)
+  const canvas = escalar(img, img.naturalWidth, img.naturalHeight, 700, 700)
+  const ctx = canvas.getContext('2d')!
+  const imagen = ctx.getImageData(0, 0, canvas.width, canvas.height)
+  const d = imagen.data
+  for (let i = 0; i < d.length; i += 4) {
+    const luz = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]
+    if (luz > 225) d[i + 3] = 0
+    else if (luz > 190) d[i + 3] = Math.round(d[i + 3] * ((225 - luz) / 35))
+  }
+  ctx.putImageData(imagen, 0, 0)
+  const recortado = recortar(canvas)
+  if (!recortado) return null
+  return escalar(recortado, recortado.width, recortado.height, 360, 360).toDataURL('image/png')
+}
+
 export function firmaFinal(canvas: HTMLCanvasElement) {
   const recortada = recortar(canvas)
   if (!recortada) return null
