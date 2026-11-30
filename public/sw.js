@@ -2,11 +2,11 @@
 // cerrada y abre la pantalla correcta al tocarlos. No guarda datos clinicos
 // en cache: solo la pagina de "sin conexion".
 
-const CACHE = 'goram-shell-v1'
+const CACHE = 'goram-shell-v2'
 const SIN_CONEXION = '/sin-conexion.html'
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll([SIN_CONEXION, '/iconos/icono-192.png'])))
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll([SIN_CONEXION, '/iconos/icono-192.png?v=2'])))
   self.skipWaiting()
 })
 
@@ -32,8 +32,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(datos.title || 'GoRam Clinic', {
       body: datos.body || '',
-      icon: '/iconos/icono-192.png',
-      badge: '/iconos/insignia-96.png',
+      icon: '/iconos/icono-192.png?v=2',
+      badge: '/iconos/insignia-96.png?v=2',
       tag: datos.tag || undefined,
       renotify: Boolean(datos.tag),
       vibrate: [120, 60, 120],
