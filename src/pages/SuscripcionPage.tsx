@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { apiFetch, ApiRequestError } from '@/lib/api'
-import type { BilleteraResponse, PagoResponse, PlanResponse, SuscripcionResponse } from '@/types'
+import type { BilleteraResponse, CobroAutomaticoEstado, PagoResponse, PlanResponse, SuscripcionResponse } from '@/types'
+import { useAuth } from '@/lib/auth-context'
 import { enlaceDeInvitacion } from '@/lib/referido'
 import { PageHeader, Seccion } from '@/components/page-header'
 import { EstadoChip } from '@/components/estado-chip'
@@ -17,7 +18,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { toast } from 'sonner'
-import { Check, Copy, MessageCircle, Wallet } from 'lucide-react'
+import { Check, Copy, CreditCard, MessageCircle, RefreshCw, ShieldCheck, Wallet } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const fechaLarga = (iso: string) => new Date(iso).toLocaleDateString('es-SV', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -144,6 +145,148 @@ function InviteYGane({ billetera }: { billetera: BilleteraResponse }) {
   )
 }
 
+/** Tarjeta afiliada a Wompi: la mensualidad se cobra sola cada mes. */
+function CobroAutomatico({ estado, esAdmin, alDia, saldoReferidos, onCambio }: {
+  estado: CobroAutomaticoEstado
+  esAdmin: boolean
+  alDia: boolean
+  saldoReferidos: number
+  onCambio: (e: CobroAutomaticoEstado) => void
+}) {
+  const [trabajando, setTrabajando] = useState(false)
+  const [confirmarQuitar, setConfirmarQuitar] = useState(false)
+
+  async function llamar(method: 'POST' | 'DELETE' | 'GET') {
+    setTrabajando(true)
+    try {
+      const e = await apiFetch<CobroAutomaticoEstado>('/api/v1/suscripciones/cobro-automatico', { method })
+      onCambio(e)
+      return e
+    } catch (err) {
+      toast.error(err instanceof ApiRequestError ? (err.body?.message ?? 'No se pudo completar') : 'No se pudo conectar con el servidor')
+      return null
+    } finally {
+      setTrabajando(false)
+    }
+  }
+
+  async function activar() {
+    const e = await llamar('POST')
+    // la tarjeta se afilia en la pagina de Wompi
+    if (e?.url) window.location.assign(e.url)
+  }
+
+  async function revisar() {
+    const e = await llamar('GET')
+    if (e && !e.afiliado) toast('Wompi todavía no muestra su tarjeta afiliada. Si acaba de hacerlo, espere un minuto y revise de nuevo.')
+    else if (e?.afiliado) toast.success('Cobro automático activo')
+  }
+
+  async function quitar() {
+    setConfirmarQuitar(false)
+    const e = await llamar('DELETE')
+    if (e) toast.success('Cobro automático desactivado. Wompi ya no le cobrará cada mes.')
+  }
+
+  const monto = dinero(estado.monto ?? estado.mensualidad)
+  const dia = `el día ${estado.dia} de cada mes`
+
+  let titulo: string
+  let texto: ReactNode
+  if (estado.afiliado) {
+    titulo = 'Cobro automático activo'
+    texto = (
+      <>
+        Wompi cobra <strong className="font-semibold text-tinta tabular-nums">{monto}</strong> a su tarjeta {dia}. No tiene que hacer nada más.
+      </>
+    )
+  } else if (estado.activo) {
+    titulo = 'Falta afiliar su tarjeta'
+    texto = `Su cobro automático de ${monto} (${dia}) está listo, pero falta que afilie su tarjeta en Wompi.`
+  } else {
+    titulo = 'Pague su mensualidad sin acordarse'
+    texto = `Afilie su tarjeta una vez en Wompi y se le cobrarán ${monto} ${dia}. Puede desactivarlo cuando quiera.`
+  }
+
+  return (
+    <Seccion titulo="Cobro automático">
+      <div className="flex flex-col gap-4 rounded-lg border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 gap-3">
+          <span
+            className={cn(
+              'mt-0.5 grid size-9 shrink-0 place-items-center rounded-full',
+              estado.afiliado ? 'bg-exito/10 text-exito' : 'bg-muted text-muted-foreground',
+            )}
+          >
+            {estado.afiliado ? <ShieldCheck className="size-5" /> : <CreditCard className="size-5" />}
+          </span>
+          <div className="min-w-0">
+            <p className="font-semibold text-tinta">{titulo}</p>
+            <p className="mt-1 max-w-prose text-sm text-muted-foreground">{texto}</p>
+            {estado.afiliado && saldoReferidos > 0 && (
+              <p className="mt-1 max-w-prose text-xs text-muted-foreground">
+                Con cobro automático Wompi cobra el monto completo; su saldo de referidos se conserva.
+              </p>
+            )}
+            {!esAdmin && !estado.afiliado && (
+              <p className="mt-1 text-xs text-muted-foreground">Solo el administrador de la clínica puede activarlo.</p>
+            )}
+          </div>
+        </div>
+
+        {esAdmin && (
+          <div className="flex shrink-0 flex-wrap gap-2">
+            {estado.afiliado ? (
+              <Button variant="outline" onClick={() => setConfirmarQuitar(true)} disabled={trabajando}>
+                Desactivar
+              </Button>
+            ) : estado.activo ? (
+              <>
+                <Button asChild>
+                  <a href={estado.url ?? '#'}>
+                    <CreditCard />
+                    Afiliar mi tarjeta
+                  </a>
+                </Button>
+                <Button variant="outline" onClick={revisar} disabled={trabajando}>
+                  <RefreshCw className={cn(trabajando && 'animate-spin')} />
+                  Ya la afilié
+                </Button>
+                <Button variant="ghost" onClick={() => setConfirmarQuitar(true)} disabled={trabajando}>
+                  Cancelar
+                </Button>
+              </>
+            ) : (
+              <Button onClick={activar} disabled={trabajando || !alDia} title={alDia ? undefined : 'Primero pague la mensualidad pendiente'}>
+                <CreditCard />
+                {trabajando ? 'Abriendo Wompi…' : 'Activar cobro automático'}
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+      {esAdmin && !estado.activo && !alDia && (
+        <p className="text-sm text-muted-foreground">Primero pague la mensualidad pendiente; después podrá activar el cobro automático.</p>
+      )}
+
+      <AlertDialog open={confirmarQuitar} onOpenChange={setConfirmarQuitar}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Desactivar el cobro automático?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Wompi dejará de cobrarle cada mes. Tendrá que pagar su mensualidad desde esta página antes de cada fecha de cobro.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Mantenerlo</AlertDialogCancel>
+            <AlertDialogAction onClick={quitar}>Desactivar</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </Seccion>
+  )
+}
+
 function caracteristicas(plan: PlanResponse) {
   return [
     plan.limiteDoctores === null ? 'Médicos ilimitados' : plan.limiteDoctores === 1 ? '1 médico' : `Hasta ${plan.limiteDoctores} médicos`,
@@ -161,6 +304,9 @@ export function SuscripcionPage() {
   const [planElegido, setPlanElegido] = useState<PlanResponse | null>(null)
   const [cambiando, setCambiando] = useState(false)
   const [billetera, setBilletera] = useState<BilleteraResponse | null>(null)
+  const [automatico, setAutomatico] = useState<CobroAutomaticoEstado | null>(null)
+  const { sesion } = useAuth()
+  const esAdmin = sesion?.rol === 'ADMIN_CLINICA'
 
   async function cargar() {
     setCargando(true)
@@ -172,6 +318,7 @@ export function SuscripcionPage() {
       setSuscripcion(s)
       setPlanes(p)
       apiFetch<BilleteraResponse>('/api/v1/suscripciones/billetera').then(setBilletera).catch(() => setBilletera(null))
+      apiFetch<CobroAutomaticoEstado>('/api/v1/suscripciones/cobro-automatico').then(setAutomatico).catch(() => setAutomatico(null))
     } catch {
       toast.error('No se pudo cargar la suscripción')
     } finally {
@@ -268,6 +415,16 @@ export function SuscripcionPage() {
         )}
       </Seccion>
 
+      {automatico?.disponible && (
+        <CobroAutomatico
+          estado={automatico}
+          esAdmin={esAdmin}
+          alDia={suscripcion.estado === 'ACTIVA'}
+          saldoReferidos={billetera?.saldo ?? 0}
+          onCambio={setAutomatico}
+        />
+      )}
+
       {billetera && <InviteYGane billetera={billetera} />}
 
       <Seccion titulo="Cambiar de plan">
@@ -317,6 +474,7 @@ export function SuscripcionPage() {
               Pagará ${Number(planElegido?.precioMensual ?? 0).toFixed(2)} al mes desde su próximo cobro (
               {fechaLarga(suscripcion.proximaFechaCobro)}). Los límites del nuevo plan aplican desde ahora.
               {suscripcion.precioEspecial && ' Su precio especial es solo para el plan actual: al cambiar, pagará el precio normal del nuevo plan.'}
+              {automatico?.activo && ' Su cobro automático se desactiva porque cambia el monto; vuelva a activarlo con el nuevo precio.'}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

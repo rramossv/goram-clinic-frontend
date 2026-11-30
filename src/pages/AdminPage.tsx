@@ -41,6 +41,8 @@ interface Clinica {
   /** precioMensual es pactado con GoRam; precioPlan es el de lista */
   precioEspecial: boolean
   precioPlan: number | null
+  /** tarjeta afiliada al cobro automatico de Wompi */
+  cobroAutomatico: boolean
 }
 
 interface Resumen {
@@ -263,6 +265,11 @@ export function AdminPage() {
                           <span className={cn('ml-1 font-normal tabular-nums', c.precioEspecial ? 'text-primary' : 'text-muted-foreground')} title={c.precioEspecial ? 'Precio especial' : undefined}>
                             ${Number(c.precioMensual).toFixed(0)}
                             {c.precioEspecial && ' ★'}
+                          </span>
+                        )}
+                        {c.cobroAutomatico && (
+                          <span className="ml-1.5 rounded bg-exito/10 px-1 py-px text-[10px] font-semibold tracking-wide text-exito uppercase" title="Cobro automático con Wompi activo">
+                            Auto
                           </span>
                         )}
                       </dd>

@@ -209,6 +209,21 @@ export interface SuscripcionResponse {
   precioPlan: number
 }
 
+/** Cobro automatico mensual con el enlace recurrente de Wompi */
+export interface CobroAutomaticoEstado {
+  /** Wompi esta conectado en el servidor */
+  disponible: boolean
+  /** hay enlace creado para esta clinica */
+  activo: boolean
+  /** ya hay una tarjeta afiliada en Wompi */
+  afiliado: boolean
+  url: string | null
+  monto: number | null
+  /** dia del mes en que Wompi cobra (o en que cobraria al activarlo) */
+  dia: number
+  mensualidad: number
+}
+
 export interface PagoResponse {
   id: string
   /** lo cobrado a la tarjeta */
