@@ -37,7 +37,6 @@ const FarmaciasPage = perezosa(() => import('@/pages/FarmaciasPage'), 'Farmacias
 const AtencionPage = perezosa(() => import('@/pages/AtencionPage'), 'AtencionPage')
 const VerificarRecetaPage = perezosa(() => import('@/pages/VerificarRecetaPage'), 'VerificarRecetaPage')
 const ImprimirRecetaPage = perezosa(() => import('@/pages/ImpresionPages'), 'ImprimirRecetaPage')
-const ImprimirReferenciaMedicaPage = perezosa(() => import('@/pages/ImpresionPages'), 'ImprimirReferenciaMedicaPage')
 const ImprimirConstanciaPage = perezosa(() => import('@/pages/ImpresionPages'), 'ImprimirConstanciaPage')
 const ImprimirIncapacidadPage = perezosa(() => import('@/pages/ImpresionPages'), 'ImprimirIncapacidadPage')
 const ImprimirFacturaPage = perezosa(() => import('@/pages/ImpresionPages'), 'ImprimirFacturaPage')
@@ -69,8 +68,6 @@ function App() {
           <Route path="/pago-wompi" element={<PagoWompiPage />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/imprimir/receta/:citaId" element={<ImprimirRecetaPage />} />
-          <Route path="/imprimir/referencia/:citaId" element={<ImprimirReferenciaMedicaPage />} />
-          <Route path="/imprimir/referencia-odontologica/:citaId" element={<ImprimirReferenciaMedicaPage />} />
           <Route path="/imprimir/constancia/:citaId" element={<ImprimirConstanciaPage />} />
           <Route path="/imprimir/incapacidad/:citaId" element={<ImprimirIncapacidadPage />} />
           <Route path="/imprimir/factura/:facturaId" element={<ImprimirFacturaPage />} />
