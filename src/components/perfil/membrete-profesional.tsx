@@ -96,7 +96,19 @@ export function MembreteProfesional() {
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="jvpm">N.º de J.V.P.M.</Label>
-          <Input id="jvpm" maxLength={20} inputMode="numeric" value={jvpm} onChange={(e) => setJvpm(e.target.value)} placeholder="Junta de Vigilancia de la Profesión Médica" className="max-w-56" />
+          {/* los especialistas llevan letras y guiones (PEDIAT-671-1): teclado completo */}
+          <Input
+            id="jvpm"
+            maxLength={20}
+            autoCapitalize="characters"
+            autoCorrect="off"
+            spellCheck={false}
+            value={jvpm}
+            onChange={(e) => setJvpm(e.target.value.toUpperCase())}
+            placeholder="Ej. 12345 o PEDIAT-671-1"
+            className="max-w-64 uppercase"
+          />
+          <p className="text-xs text-muted-foreground">Tal como aparece en su carné: solo números o con letras de especialidad.</p>
         </div>
 
         <div className="flex flex-col gap-2">
