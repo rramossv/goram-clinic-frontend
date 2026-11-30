@@ -238,7 +238,7 @@ function CobroAutomatico({ estado, esAdmin, alDia, saldoReferidos, onCambio }: {
           <div className="flex shrink-0 flex-wrap gap-2">
             {estado.afiliado ? (
               <Button variant="outline" onClick={() => setConfirmarQuitar(true)} disabled={trabajando}>
-                Desactivar
+                Cancelar cobro automático
               </Button>
             ) : estado.activo ? (
               <>
@@ -257,7 +257,7 @@ function CobroAutomatico({ estado, esAdmin, alDia, saldoReferidos, onCambio }: {
                 </Button>
               </>
             ) : (
-              <Button onClick={activar} disabled={trabajando || !alDia} title={alDia ? undefined : 'Primero pague la mensualidad pendiente'}>
+              <Button onClick={activar} disabled={trabajando || !alDia}>
                 <CreditCard />
                 {trabajando ? 'Abriendo Wompi…' : 'Activar cobro automático'}
               </Button>
@@ -265,21 +265,18 @@ function CobroAutomatico({ estado, esAdmin, alDia, saldoReferidos, onCambio }: {
           </div>
         )}
       </div>
-      {esAdmin && !estado.activo && !alDia && (
-        <p className="text-sm text-muted-foreground">Primero pague la mensualidad pendiente; después podrá activar el cobro automático.</p>
-      )}
 
       <AlertDialog open={confirmarQuitar} onOpenChange={setConfirmarQuitar}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>¿Desactivar el cobro automático?</AlertDialogTitle>
+            <AlertDialogTitle>¿Cancelar el cobro automático?</AlertDialogTitle>
             <AlertDialogDescription>
               Wompi dejará de cobrarle cada mes. Tendrá que pagar su mensualidad desde esta página antes de cada fecha de cobro.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Mantenerlo</AlertDialogCancel>
-            <AlertDialogAction onClick={quitar}>Desactivar</AlertDialogAction>
+            <AlertDialogAction onClick={quitar}>Cancelar cobro automático</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -419,7 +416,7 @@ export function SuscripcionPage() {
         <CobroAutomatico
           estado={automatico}
           esAdmin={esAdmin}
-          alDia={suscripcion.estado === 'ACTIVA'}
+          alDia={suscripcion.estado !== 'CANCELADA'}
           saldoReferidos={billetera?.saldo ?? 0}
           onCambio={setAutomatico}
         />
