@@ -1,6 +1,7 @@
-import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import QRCode from 'qrcode'
+import { toBlob } from 'html-to-image'
 import { apiFetch } from '@/lib/api'
 import type {
   CitaResponse,
@@ -18,11 +19,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Link2, Printer, Share2, X } from 'lucide-react'
+import { Download, Printer, Share2, X } from 'lucide-react'
 import { toast } from 'sonner'
-import { WhatsAppBoton } from '@/components/whatsapp-boton'
-import { mensajeIndicaciones } from '@/lib/whatsapp'
 
 // Hojas para imprimir. Se abren en una pestana aparte, sin el menu ni los
 // colores de pantalla. La factura y las recetas abiertas desde una acción de impresión se imprimen al cargar; la
@@ -55,6 +53,7 @@ function Hoja({
   autoImprimir = true,
   barra,
   panel,
+  papelRef,
   children,
 }: {
   listo: boolean
@@ -64,6 +63,7 @@ function Hoja({
   autoImprimir?: boolean
   barra?: ReactNode
   panel?: ReactNode
+  papelRef?: Ref<HTMLElement>
   children: ReactNode
 }) {
   useEffect(() => {
@@ -97,6 +97,7 @@ function Hoja({
       </div>
       {panel && <div className={cn('mx-auto mb-4 px-4 print:hidden', 'max-w-[8.5in]')}>{panel}</div>}
       <article
+        ref={papelRef}
         style={{ color: TINTA }}
         className={cn(
           'mx-auto bg-white shadow-[0_8px_30px_-12px_rgb(16_38_59/0.35)] print:min-h-0 print:max-w-none print:p-0 print:shadow-none',
@@ -195,60 +196,89 @@ function leerFormato(): Formato {
   }
 }
 
-function CompartirReceta({ datos, url }: { datos: DatosClinicos; url: string }) {
-  const { cita, consulta, paciente } = datos
-  const indicaciones = [consulta.recetaItems.length === 0 ? consulta.receta : null, consulta.indicaciones]
-    .filter(Boolean)
-    .join('\n')
-  const mensaje = mensajeIndicaciones({
-    paciente: paciente.nombre,
-    doctor: cita.doctorNombre,
-    medicamentos: consulta.recetaItems.map((item) => ({ medicamento: item.medicamento, detalle: detalleItem(item) })),
-    indicaciones,
-    proximoControl: consulta.proximoControl,
-  })
-  const compartir = { title: 'Receta médica', text: mensaje, url }
-  const compatible = typeof navigator.share === 'function' &&
-    (typeof navigator.canShare !== 'function' || navigator.canShare(compartir))
-  const [opcionesAbiertas, setOpcionesAbiertas] = useState(false)
+function CompartirReceta({ papel, formato }: { papel: React.RefObject<HTMLElement | null>; formato: Formato }) {
+  const [resultado, setResultado] = useState<{ formato: Formato; archivo: File | null } | null>(null)
+  const [intento, setIntento] = useState(0)
+  const imagen = resultado?.formato === formato ? resultado.archivo : null
+  const preparando = resultado?.formato !== formato
 
-  async function abrirSelector(event: MouseEvent<HTMLButtonElement>) {
-    if (!compatible || opcionesAbiertas) return
-    event.preventDefault()
-    try {
-      await navigator.share(compartir)
-    } catch (error) {
-      if (!(error instanceof DOMException && error.name === 'AbortError')) setOpcionesAbiertas(true)
+  useEffect(() => {
+    let activo = true
+    setResultado(null)
+    async function preparar() {
+      try {
+        const hoja = papel.current
+        if (!hoja) throw new Error('La receta aún no está lista')
+        const marco = document.createElement('div')
+        marco.setAttribute('aria-hidden', 'true')
+        Object.assign(marco.style, {
+          position: 'fixed',
+          top: '0',
+          left: '-10000px',
+          width: formato === 'media' ? '5.5in' : '8.5in',
+          pointerEvents: 'none',
+        })
+        const copia = hoja.cloneNode(true) as HTMLElement
+        copia.style.boxShadow = 'none'
+        copia.style.fontFamily = 'Arial, sans-serif'
+        marco.append(copia)
+        document.body.append(marco)
+        let blob: Blob | null
+        try {
+          await document.fonts.ready
+          await Promise.all(Array.from(copia.querySelectorAll('img'), (imagen) => imagen.decode()))
+          blob = await toBlob(copia, { pixelRatio: 2, backgroundColor: '#fff', skipFonts: true })
+        } finally {
+          marco.remove()
+        }
+        if (!blob?.size) throw new Error('No se generó la imagen')
+        if (activo) setResultado({ formato, archivo: new File([blob], 'receta.png', { type: 'image/png' }) })
+      } catch {
+        if (activo) setResultado({ formato, archivo: null })
+      }
     }
+    void preparar()
+    return () => { activo = false }
+  }, [papel, formato, intento])
+
+  const puedeCompartir = imagen && typeof navigator.share === 'function' &&
+    typeof navigator.canShare === 'function' && navigator.canShare({ files: [imagen] })
+
+  function descargar(archivo: File) {
+    const url = URL.createObjectURL(archivo)
+    const enlace = document.createElement('a')
+    enlace.href = url
+    enlace.download = archivo.name
+    document.body.append(enlace)
+    enlace.click()
+    enlace.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 30000)
   }
 
-  async function copiarEnlace() {
+  async function compartir() {
+    if (!imagen) {
+      setIntento((anterior) => anterior + 1)
+      return
+    }
+    if (!puedeCompartir) {
+      descargar(imagen)
+      return
+    }
     try {
-      await navigator.clipboard.writeText(url)
-      setOpcionesAbiertas(false)
-      toast.success('Enlace de verificación copiado')
-    } catch {
-      toast.error('No se pudo copiar el enlace')
+      await navigator.share({ files: [imagen] })
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) {
+        descargar(imagen)
+        toast.info('Imagen descargada. Puede adjuntarla desde la aplicación que prefiera.')
+      }
     }
   }
 
   return (
-    <Popover open={opcionesAbiertas} onOpenChange={setOpcionesAbiertas}>
-      <PopoverTrigger asChild>
-        <Button type="button" variant="outline" onClick={abrirSelector}>
-          <Share2 />
-          Compartir
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="start" aria-label="Compartir receta" className="w-48 gap-1 p-2">
-        <WhatsAppBoton pacienteId={paciente.id} etiqueta="WhatsApp" size="sm" variant="ghost"
-          mensaje={() => `${mensaje}\n\nVerificar receta: ${url}`} />
-        <Button type="button" variant="ghost" size="sm" onClick={copiarEnlace}>
-          <Link2 />
-          Copiar enlace
-        </Button>
-      </PopoverContent>
-    </Popover>
+    <Button type="button" variant="outline" onClick={compartir} disabled={preparando}>
+      {imagen && !puedeCompartir ? <Download /> : <Share2 />}
+      {preparando ? 'Preparando imagen…' : imagen ? (puedeCompartir ? 'Compartir' : 'Descargar imagen') : 'Reintentar imagen'}
+    </Button>
   )
 }
 
@@ -256,6 +286,7 @@ export function ImprimirRecetaPage() {
   const { citaId } = useParams<{ citaId: string }>()
   const { datos, error } = useDatosClinicos(citaId)
   const [params] = useSearchParams()
+  const papelRef = useRef<HTMLElement>(null)
   const [formato, setFormato] = useState<Formato>(leerFormato)
   const urlVerificacion = datos ? `${window.location.origin}/verificar/${datos.consulta.codigoVerificacion}` : null
   const qr = useQr(urlVerificacion)
@@ -280,6 +311,7 @@ export function ImprimirRecetaPage() {
       error={error}
       formato={formato}
       autoImprimir={params.get('imprimir') === '1'}
+      papelRef={papelRef}
       titulo={datos ? `Receta - ${datos.paciente.nombre}` : 'Receta'}
       barra={
         <>
@@ -295,7 +327,7 @@ export function ImprimirRecetaPage() {
               </button>
             ))}
           </div>
-          {datos && urlVerificacion && qr && <CompartirReceta datos={datos} url={urlVerificacion} />}
+          {datos && urlVerificacion && qr && <CompartirReceta key={urlVerificacion} papel={papelRef} formato={formato} />}
         </>
       }
     >
