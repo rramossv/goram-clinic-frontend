@@ -261,6 +261,22 @@ export function ActivarPage() {
                 </div>
               )}
 
+              {plan && precioDe(plan) === 0 ? (
+                <button type="button" className="gx-boton" disabled={pagando || listo} onClick={pagar}>
+                  {pagando ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" />
+                      Activando…
+                    </>
+                  ) : (
+                    <>
+                      Activar mi consultorio · sin costo
+                      <ArrowRight className="size-4" />
+                    </>
+                  )}
+                </button>
+              ) : (
+              <>
               <button type="button" className="gx-boton" disabled={pagando || !plan || listo} onClick={ponerTarjeta}>
                 {pagando ? (
                   <>
@@ -286,6 +302,8 @@ export function ActivarPage() {
               >
                 Prefiero pagar solo este mes
               </button>
+              </>
+              )}
             </div>
           )}
 
