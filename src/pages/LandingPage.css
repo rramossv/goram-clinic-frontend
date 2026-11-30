@@ -202,7 +202,7 @@
   --dispositivo-perspectiva: matrix3d(0.672715721369, -0.088877463747, 0, -0.00016322559, -0.151914789981, 0.76944962272, 0, -0.000058484314, 0, 0, 1, 0, 255, 184, 0, 1);
 }
 @media (max-width: 1023px) {
-  .gl-agenda-visual { margin-inline: auto; }
+  .gl-agenda-visual { width: 100%; margin-inline: auto; }
 }
 
 /* consulta */
