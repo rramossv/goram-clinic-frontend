@@ -99,7 +99,7 @@ function sumarDias(dias: number) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-export function abrirDocumento(tipo: 'receta' | 'constancia' | 'incapacidad', citaId: string) {
+export function abrirDocumento(tipo: 'receta' | 'constancia' | 'incapacidad' | 'referencia', citaId: string) {
   window.open(`/imprimir/${tipo}/${citaId}`, '_blank', 'noopener')
 }
 
@@ -118,6 +118,35 @@ function Hoja({ titulo, descripcion, accion, children, className }: { titulo: st
   )
 }
 
+function HojaOpcional({ titulo, conDatos, descripcion, accion, children }: {
+  titulo: string
+  conDatos: boolean
+  descripcion?: string
+  accion?: React.ReactNode
+  children: React.ReactNode
+}) {
+  return (
+    <details className="group border-t">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 hover:bg-accent/50 sm:px-6 [&::-webkit-details-marker]:hidden">
+        <span className="flex min-w-0 flex-wrap items-center gap-x-2 text-sm font-semibold text-tinta">
+          {titulo}
+          <span className="text-xs font-normal text-muted-foreground">{conDatos ? 'Con datos' : 'Opcional'}</span>
+        </span>
+        <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground group-open:rotate-180" />
+      </summary>
+      <div className="flex flex-col gap-3 px-4 pb-5 sm:px-6">
+        {(descripcion || accion) && (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {descripcion && <p className="text-xs text-muted-foreground">{descripcion}</p>}
+            {accion}
+          </div>
+        )}
+        {children}
+      </div>
+    </details>
+  )
+}
+
 export function AtencionPage() {
   const { citaId } = useParams<{ citaId: string }>()
   const navigate = useNavigate()
@@ -132,6 +161,7 @@ export function AtencionPage() {
   const [recienGuardada, setRecienGuardada] = useState(false)
   const [form, setForm] = useState<Formulario>(VACIO)
   const [enviando, setEnviando] = useState(false)
+  const [mostrarErrorPresion, setMostrarErrorPresion] = useState(false)
   const [borradorGuardadoEn, setBorradorGuardadoEn] = useState<Date | null>(null)
   const [plantillaDialogo, setPlantillaDialogo] = useState(false)
   const [nombrePlantilla, setNombrePlantilla] = useState('')
@@ -304,9 +334,17 @@ export function AtencionPage() {
     if (!cita) return
     const s = signosANumeros(form.signos)
     if ((s.presionSistolica === null) !== (s.presionDiastolica === null)) {
-      toast.error('Complete la presión arterial con los dos valores (ej. 120/80)')
+      const panelSignos = formRef.current?.querySelector('#signos-vitales')?.closest('details')
+      if (panelSignos) {
+        panelSignos.open = true
+        panelSignos.querySelector<HTMLInputElement>(s.presionSistolica === null
+          ? '[aria-label="Presión sistólica"]'
+          : '[aria-label="Presión diastólica"]')?.focus()
+      }
+      setMostrarErrorPresion(true)
       return
     }
+    setMostrarErrorPresion(false)
     // la pestana de impresion se abre dentro del clic: si se abre despues de
     // esperar al servidor, el navegador la bloquea como ventana emergente
     const ventana = imprimirDespues ? window.open('', '_blank') : null
@@ -337,7 +375,7 @@ export function AtencionPage() {
       setEditando(false)
       if (!consulta) setCita({ ...cita, estado: 'COMPLETADA' })
       toast.success(consulta ? 'Cambios guardados' : 'Consulta registrada; la cita quedó como atendida')
-      if (ventana) ventana.location.href = `/imprimir/receta/${cita.id}`
+      if (ventana) ventana.location.href = `/imprimir/receta/${cita.id}?imprimir=1`
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (err) {
       ventana?.close()
@@ -378,7 +416,11 @@ export function AtencionPage() {
         </DropdownMenuItem>
         <DropdownMenuItem disabled={!consulta} onSelect={() => abrirDocumento('constancia', cita.id)}>
           <FileBadge />
-          Constancia médica
+          Hacer constancia médica
+        </DropdownMenuItem>
+        <DropdownMenuItem disabled={!consulta} onSelect={() => abrirDocumento('referencia', cita.id)}>
+          <FileText />
+          Hacer referencia médica
         </DropdownMenuItem>
         <DropdownMenuItem disabled={!consulta} onSelect={() => abrirDocumento('incapacidad', cita.id)}>
           <FilePlus2 />
@@ -428,8 +470,9 @@ export function AtencionPage() {
   )
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 lg:gap-6">
       <PageHeader
+        className={editando ? "gap-2 pb-3 sm:pb-4" : undefined}
         inicio={
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="icon" aria-label="Volver" className="-ml-2" onClick={() => navigate(-1)}>
@@ -450,7 +493,7 @@ export function AtencionPage() {
         acciones={
           <>
             {editando && menuPlantillas}
-            {menuDocumentos}
+            {(!editando || consulta) && menuDocumentos}
             {!editando && consulta && !recienGuardada && (consulta.recetaItems.length > 0 || consulta.indicaciones) && (
               <WhatsAppBoton
                 pacienteId={paciente.id}
@@ -491,8 +534,8 @@ export function AtencionPage() {
           <div className="flex flex-wrap gap-2">
             {tieneReceta && (
               <Button size="sm" onClick={() => abrirDocumento('receta', cita.id)}>
-                <Printer />
-                Imprimir receta
+                <FileText />
+                Ver y compartir receta
               </Button>
             )}
             {consulta && (consulta.recetaItems.length > 0 || consulta.indicaciones) && (
@@ -524,7 +567,7 @@ export function AtencionPage() {
 
       <div className="grid items-start gap-6 xl:grid-cols-[300px_minmax(0,1fr)]">
         <div className="xl:sticky xl:top-20">
-          <ExpedienteLateral paciente={paciente} anteriores={historial} />
+          <ExpedienteLateral paciente={paciente} anteriores={historial} compacto={editando} />
         </div>
 
         {!editando && consulta ? (
@@ -540,7 +583,27 @@ export function AtencionPage() {
             <ResumenConsulta consulta={consulta} edad={edad} />
           </article>
         ) : (
-          <form ref={formRef} onSubmit={(e) => guardar(e)} className="relative rounded-lg border bg-card">
+          <form
+            ref={formRef}
+            onSubmit={(e) => guardar(e)}
+            onInvalidCapture={(e) => {
+              const panel = (e.target as HTMLElement).closest('details')
+              if (panel) panel.open = true
+            }}
+            className="relative rounded-lg border bg-card"
+          >
+            <Hoja titulo="Nota de evolución" className="py-3 sm:py-4">
+              <TextareaDictable
+                aria-label="Nota de evolución"
+                id="notas"
+                rows={3}
+                value={form.notas}
+                onValueChange={(v) => actualizar('notas', v)}
+                placeholder="Escriba o dicte mientras atiende al paciente…"
+                className="min-h-24 text-base [field-sizing:content]"
+              />
+            </Hoja>
+
             <Hoja titulo="Motivo de consulta">
               <TextareaDictable
                 rows={2}
@@ -551,30 +614,29 @@ export function AtencionPage() {
               />
             </Hoja>
 
-            <Hoja titulo="Signos vitales" descripcion={anterior ? `Debajo de cada campo verá el valor de la consulta anterior (${new Date(anterior.citaFechaHora).toLocaleDateString('es-SV', { day: 'numeric', month: 'short' })}).` : 'Los valores fuera de rango se marcan solos.'}>
-              <SignosVitalesEditor valor={form.signos} onChange={(v) => actualizar('signos', v)} edad={edad} anteriores={anterior} />
-            </Hoja>
-
-            <Hoja titulo="Evolución y examen físico">
-              <div className="grid gap-4 lg:grid-cols-2">
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="notas" className="text-xs text-muted-foreground">Historia de la enfermedad actual</Label>
-                  <TextareaDictable id="notas" rows={5} value={form.notas} onValueChange={(v) => actualizar('notas', v)} placeholder="Inicio, evolución, síntomas asociados, tratamientos previos…" />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="examen" className="text-xs text-muted-foreground">Examen físico</Label>
-                  <TextareaDictable id="examen" rows={5} value={form.examenFisico} onValueChange={(v) => actualizar('examenFisico', v)} placeholder="Hallazgos por sistemas…" />
-                </div>
-              </div>
-            </Hoja>
-
             <Hoja titulo="Diagnóstico">
               <DiagnosticoEditor valor={form.diagnosticos} onChange={(v) => actualizar('diagnosticos', v)} />
-              <Textarea rows={2} value={form.diagnostico} onChange={(e) => actualizar('diagnostico', e.target.value)} placeholder="Impresión clínica o comentario (opcional)" />
+              <Textarea aria-label="Impresión clínica" rows={2} value={form.diagnostico} onChange={(e) => actualizar('diagnostico', e.target.value)} placeholder="Impresión clínica o comentario (opcional)" />
             </Hoja>
 
-            <Hoja
+            <HojaOpcional titulo="Signos vitales" conDatos={Object.values(form.signos).some(Boolean)} descripcion={anterior ? `Los valores de la consulta anterior (${new Date(anterior.citaFechaHora).toLocaleDateString('es-SV', { day: 'numeric', month: 'short' })}) se muestran debajo de cada campo.` : 'Los valores fuera de rango se marcan solos.'}>
+              <div id="signos-vitales">
+                {mostrarErrorPresion && Boolean(form.signos.presionSistolica) !== Boolean(form.signos.presionDiastolica) && (
+                  <p role="alert" className="mb-3 rounded-lg bg-peligro-suave px-3 py-2 text-sm text-destructive">
+                    Complete la presión arterial con los dos valores.
+                  </p>
+                )}
+                <SignosVitalesEditor valor={form.signos} onChange={(v) => actualizar('signos', v)} edad={edad} anteriores={anterior} />
+              </div>
+            </HojaOpcional>
+
+            <HojaOpcional titulo="Examen físico" conDatos={Boolean(form.examenFisico.trim())}>
+              <TextareaDictable aria-label="Examen físico" id="examen" rows={3} value={form.examenFisico} onValueChange={(v) => actualizar('examenFisico', v)} placeholder="Hallazgos por sistemas…" />
+            </HojaOpcional>
+
+            <HojaOpcional
               titulo="Receta"
+              conDatos={Boolean(form.receta.trim() || form.recetaItems.some((item) => item.medicamento.trim()))}
               descripcion="Sale impresa con su membrete, firma y un código QR de verificación."
               accion={<ConsultarFarmaciasBoton terminoInicial={() => form.recetaItems[recetaFoco.current]?.medicamento ?? form.recetaItems[0]?.medicamento ?? ''} />}
             >
@@ -585,13 +647,13 @@ export function AtencionPage() {
                   <Textarea id="receta-texto" rows={3} value={form.receta} onChange={(e) => actualizar('receta', e.target.value)} />
                 </div>
               )}
-            </Hoja>
+            </HojaOpcional>
 
-            <Hoja titulo="Indicaciones y próximo control">
+            <HojaOpcional titulo="Indicaciones y próximo control" conDatos={Boolean(form.indicaciones.trim() || form.proximoControl)}>
               <TextareaDictable rows={3} value={form.indicaciones} onValueChange={(v) => actualizar('indicaciones', v)} placeholder="Dieta, reposo, signos de alarma, exámenes a realizar…" />
               <div className="flex flex-wrap items-center gap-2">
                 <Label htmlFor="control" className="mr-1 text-sm">Próximo control</Label>
-                <Input id="control" type="date" value={form.proximoControl} min={sumarDias(0)} onChange={(e) => actualizar('proximoControl', e.target.value)} className="w-44" />
+                <Input id="control" type="date" value={form.proximoControl} min={form.proximoControl === consulta?.proximoControl ? undefined : sumarDias(0)} onChange={(e) => actualizar('proximoControl', e.target.value)} className="w-44" />
                 {[
                   ['1 semana', 7],
                   ['2 semanas', 14],
@@ -608,12 +670,12 @@ export function AtencionPage() {
                   </Button>
                 )}
               </div>
-            </Hoja>
+            </HojaOpcional>
 
             <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-10 flex flex-col gap-3 rounded-b-lg border-t md:bottom-0 bg-card/95 px-4 py-3 backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:px-6">
               <p className="text-xs text-muted-foreground">
                 {borradorGuardadoEn ? `Borrador guardado en este equipo a las ${borradorGuardadoEn.toLocaleTimeString('es-SV', { hour: 'numeric', minute: '2-digit' })}` : 'Se guarda un borrador mientras escribe'}
-                <span className="hidden md:inline"> · Ctrl+S para guardar</span>
+                <span className="hidden md:inline"> · Ctrl+S / ⌘S para guardar</span>
               </p>
               <div className="flex flex-wrap gap-2">
                 {consulta && (

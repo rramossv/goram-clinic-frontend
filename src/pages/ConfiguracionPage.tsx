@@ -52,8 +52,8 @@ function LogoClinica({ logo, onCambio }: { logo: string | null; onCambio: (c: Cl
       </div>
       <div className="flex flex-col gap-2">
         <div>
-          <p className="text-sm font-medium text-tinta">Logo</p>
-          <p className="text-xs text-muted-foreground">Sale en el membrete de recetas, constancias, incapacidades y facturas. PNG o JPG; mejor con fondo transparente o blanco.</p>
+          <p className="text-sm font-medium text-tinta">Logo para recetas y documentos</p>
+          <p className="text-xs text-muted-foreground">Sale en el membrete de recetas, constancias, referencias, incapacidades y facturas. PNG o JPG; mejor con fondo transparente o blanco.</p>
         </div>
         <div className="flex gap-2">
           <Button type="button" variant="outline" size="sm" disabled={subiendo} onClick={() => archivoRef.current?.click()}>

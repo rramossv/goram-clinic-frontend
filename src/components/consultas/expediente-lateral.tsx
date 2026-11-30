@@ -32,15 +32,16 @@ interface Props {
   paciente: PacienteResponse
   /** consultas anteriores a la actual, de la mas reciente a la mas antigua */
   anteriores: ConsultaResponse[]
+  compacto?: boolean
 }
 
-export function ExpedienteLateral({ paciente, anteriores }: Props) {
+export function ExpedienteLateral({ paciente, anteriores, compacto = false }: Props) {
   const sexo = paciente.sexo === 'F' ? 'Femenino' : paciente.sexo === 'M' ? 'Masculino' : null
   const edad = edadLegible(paciente.fechaNacimiento)
   const [abierto, setAbierto] = useState(false)
 
   return (
-    <aside className="flex flex-col gap-4 rounded-lg border bg-card p-4">
+    <aside className={cn("flex flex-col gap-4 rounded-lg border bg-card p-4", compacto && "gap-2 p-3 xl:gap-4 xl:p-4")}>
       <div className="hidden items-center gap-3 xl:flex">
         <AvatarPaciente id={paciente.id} nombre={paciente.nombre} tamano="lg" />
         <div className="min-w-0">
@@ -49,7 +50,7 @@ export function ExpedienteLateral({ paciente, anteriores }: Props) {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className={cn("flex flex-wrap gap-2", compacto && "hidden xl:flex")}>
         {paciente.tipoSangre && (
           <span className="inline-flex h-6 items-center gap-1 rounded-[4px] bg-peligro-suave px-2 text-xs font-semibold text-destructive ring-1 ring-destructive/20 ring-inset">
             <Droplet className="size-3.5" />
@@ -63,9 +64,11 @@ export function ExpedienteLateral({ paciente, anteriores }: Props) {
 
       <AlertaAlergias alergias={paciente.alergias} />
       {!tieneAlergias(paciente.alergias) && (
-        <Dato etiqueta="Alergias">
-          <span className="text-muted-foreground">{paciente.alergias || 'Sin alergias registradas'}</span>
-        </Dato>
+        <div className={cn(compacto && "hidden xl:block")}>
+          <Dato etiqueta="Alergias">
+            <span className="text-muted-foreground">{paciente.alergias || 'Sin alergias registradas'}</span>
+          </Dato>
+        </div>
       )}
 
       {/* en el telefono y la tablet el resto del expediente se pliega para llegar rapido a la consulta */}

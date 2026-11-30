@@ -28,6 +28,11 @@ export const CIE10: ReadonlyArray<readonly [string, string]> = [
   ['B85.0', 'Pediculosis debida a Pediculus humanus capitis'],
   ['B86', 'Escabiosis'],
   ['U07.1', 'COVID-19, virus identificado'],
+  ['B08.5', 'Faringitis vesicular enteroviral (herpangina)'],
+  ['H65.0', 'Otitis media serosa aguda'],
+  ['J21.0', 'Bronquiolitis aguda debida a virus sincitial respiratorio'],
+  ['K00.7', 'Síndrome de la erupción dentaria (dentición)'],
+  ['R62.0', 'Retardo del desarrollo fisiológico esperado'],
   // Sangre, endocrinas y metabolicas
   ['D50.9', 'Anemia por deficiencia de hierro, sin otra especificación'],
   ['D64.9', 'Anemia de tipo no especificado'],
@@ -195,10 +200,15 @@ export function normalizar(texto: string) {
   return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 }
 
+const PEDIATRIA = new Set([
+  'Z00.1', 'P59.9', 'L22', 'J05.0', 'J21.0', 'J21.9', 'B08.4', 'B08.5',
+  'H65.0', 'K00.7', 'R62.0', 'A08.4',
+])
+
 const INDICE = CIE10.map(([codigo, descripcion]) => ({
   codigo,
   descripcion,
-  clave: normalizar(`${codigo} ${descripcion}`),
+  clave: normalizar(`${codigo} ${descripcion}${PEDIATRIA.has(codigo) ? ' pediatría' : ''}`),
 }))
 
 /** Busca por codigo ("j02") o por palabras en cualquier orden ("faring agud"). */

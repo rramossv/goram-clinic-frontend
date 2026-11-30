@@ -8,17 +8,17 @@
   --gl-tinta: #0d1f33;
   --gl-texto: #33465c;
   --gl-texto2: #5a6b7f;
-  --gl-azul: #0b5e99;
-  --gl-azul-hover: #094f82;
-  --gl-celeste: #7dd3f5;
-  --gl-marino: #0c2440;
-  --gl-marino-2: #12304f;
+  --gl-azul: #076961;
+  --gl-azul-hover: #05554f;
+  --gl-celeste: #93eadc;
+  --gl-marino: #081f2a;
+  --gl-marino-2: #123842;
   --gl-niebla: #f2f6fa;
   --gl-filete: #dde5ee;
   --gl-blanco: #ffffff;
   --gl-ancho: 1200px;
   --gl-titulo: 'Instrument Sans Variable', 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --gl-sombra: 0 1px 2px rgb(12 36 64 / 0.06), 0 12px 32px -12px rgb(12 36 64 / 0.18);
+  --gl-sombra: 0 1px 2px rgb(8 31 42 / 0.06), 0 12px 32px -12px rgb(8 31 42 / 0.18);
 
   background: var(--gl-blanco);
   color: var(--gl-texto);
@@ -29,7 +29,7 @@
   overflow-x: clip;
   line-height: 1.6;
 }
-.gl ::selection { background: rgb(11 94 153 / 0.18); color: var(--gl-tinta); }
+.gl ::selection { background: rgb(7 105 97 / 0.18); color: var(--gl-tinta); }
 .gl :focus-visible { outline: 2px solid var(--gl-azul); outline-offset: 3px; border-radius: 6px; }
 :where(.gl) a { color: inherit; text-decoration: none; }
 .gl h1, .gl h2, .gl h3 {
@@ -61,7 +61,7 @@
   font-weight: 600; font-size: 0.975rem; line-height: 1.2; white-space: nowrap;
   transition: background-color 180ms, box-shadow 180ms, transform 180ms, color 180ms;
 }
-.gl-boton { background: var(--gl-azul); color: #fff; box-shadow: 0 1px 2px rgb(12 36 64 / 0.2), 0 8px 20px -8px rgb(11 94 153 / 0.6); }
+.gl-boton { background: var(--gl-azul); color: #fff; box-shadow: 0 1px 2px rgb(8 31 42 / 0.2), 0 8px 20px -8px rgb(7 105 97 / 0.6); }
 .gl-boton:hover { background: var(--gl-azul-hover); }
 .gl-boton-chico { min-height: 2.6rem; padding: 0 1.1rem; font-size: 0.925rem; }
 .gl-boton-linea { background: var(--gl-blanco); color: var(--gl-tinta); box-shadow: inset 0 0 0 1px var(--gl-filete); }
@@ -104,7 +104,7 @@
   position: relative;
   padding-block: clamp(2.5rem, 6vw, 5rem) clamp(4rem, 8vw, 7rem);
   background:
-    radial-gradient(60rem 30rem at 85% -10%, #e6f2fb 0%, transparent 60%),
+    radial-gradient(60rem 30rem at 85% -10%, #def4ef 0%, transparent 60%),
     var(--gl-blanco);
 }
 .gl-hero-grid { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
@@ -115,7 +115,7 @@
 .gl-hero-puntos li { display: flex; align-items: center; gap: 0.65rem; font-size: 0.975rem; color: var(--gl-texto); }
 .gl-hero-puntos svg, .gl-checks svg {
   flex: none; width: 1.35rem; height: 1.35rem; padding: 0.22rem; border-radius: 999px;
-  background: #e3f0fa; color: var(--gl-azul); stroke-width: 3;
+  background: #e0f1ed; color: var(--gl-azul); stroke-width: 3;
 }
 
 .gl-hero-visual { position: relative; aspect-ratio: 1 / 1.04; }
@@ -123,34 +123,53 @@
   position: absolute; inset: 0 0 4% 16%;
   border-radius: 12rem 1.75rem 1.75rem 1.75rem;
   overflow: hidden;
-  background: #0192be;
-  box-shadow: 0 40px 80px -40px rgb(12 36 64 / 0.45);
+  background: #0e5860;
+  box-shadow: 0 40px 80px -40px rgb(8 31 42 / 0.45);
 }
 .gl-hero-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 80% 30%; display: block; }
+.gl-dispositivo {
+  position: relative;
+  container-type: inline-size;
+}
+.gl-dispositivo > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.gl-dispositivo-pantalla {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--dispositivo-ancho);
+  height: var(--dispositivo-alto);
+  zoom: calc(100cqw / var(--dispositivo-ancho));
+  clip-path: var(--dispositivo-recorte);
+}
+.gl-dispositivo-pantalla > img {
+  display: block;
+  max-width: none;
+  transform-origin: 0 0;
+  transform: var(--dispositivo-perspectiva);
+}
 .gl-hero-telefono {
-  position: absolute; left: 0; bottom: -8%; width: 41%; height: auto;
+  position: absolute;
+  left: 0;
+  bottom: -8%;
+  width: 41%;
+  margin: 0;
   filter: drop-shadow(0 30px 34px rgb(8 28 52 / 0.38));
+  --dispositivo-ancho: 760px;
+  --dispositivo-alto: 1505px;
+  --dispositivo-recorte: path(evenodd, "M 140 100 Q 137 63 167 39 Q 188 21 215 27 L 594 104 Q 654 119 660 196 L 722 1388 Q 727 1452 680 1462 Q 665 1468 640 1466 L 251 1450 Q 171 1445 167 1352 Z M 325 92 Q 328 67 356 71 L 454 92 Q 479 98 481 123 Q 481 148 453 146 L 348 123 Q 324 117 325 92 Z");
+  --dispositivo-perspectiva: matrix3d(1.294313781613, 0.255710178866, 0, 0.00014065474, 0.01989517079, 1.414090854493, 0, -0.00008544138, 0, 0, 1, 0, 137, 12, 0, 1);
 }
-.gl-aviso {
-  position: absolute; top: 9%; left: 4%;
-  display: flex; align-items: center; gap: 0.7rem;
-  padding: 0.7rem 1rem 0.7rem 0.7rem; border-radius: 14px;
-  background: rgb(255 255 255 / 0.96); box-shadow: 0 18px 40px -16px rgb(8 28 52 / 0.45);
-  line-height: 1.25;
-}
-.gl-aviso b { display: block; font-size: 0.9rem; color: var(--gl-tinta); font-weight: 600; }
-.gl-aviso small { font-size: 0.78rem; color: var(--gl-texto2); }
-.gl-aviso-icono { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 10px; background: var(--gl-azul); color: #fff; }
-.gl-aviso-icono svg { width: 1.1rem; height: 1.1rem; }
 
 /* entrada de la portada: el unico momento animado */
 @media (prefers-reduced-motion: no-preference) {
   .gl-hero-foto { animation: gl-revela 1100ms cubic-bezier(0.16, 1, 0.3, 1) both; }
   .gl-hero-telefono { animation: gl-sube 1000ms 220ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-  .gl-aviso { animation: gl-aviso 700ms 900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
   @keyframes gl-revela { from { clip-path: inset(0 0 0 100% round 12rem 1.75rem 1.75rem 1.75rem); } to { clip-path: inset(0 0 0 0 round 12rem 1.75rem 1.75rem 1.75rem); } }
   @keyframes gl-sube { from { opacity: 0; transform: translateY(2.5rem); } to { opacity: 1; transform: none; } }
-  @keyframes gl-aviso { from { opacity: 0; transform: translateY(-0.6rem) scale(0.96); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 }
 
 /* ---------- franja ---------- */
@@ -171,17 +190,27 @@
 .gl-lista-iconos { list-style: none; padding: 0; margin: 2.25rem 0 0; display: grid; gap: 1.5rem; }
 .gl-lista-iconos li { display: flex; gap: 1rem; color: var(--gl-texto2); font-size: 0.975rem; line-height: 1.5; }
 .gl-lista-iconos b { display: block; color: var(--gl-tinta); font-weight: 600; font-size: 1.025rem; margin-bottom: 0.15rem; }
-.gl-icono { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 12px; background: #e3f0fa; color: var(--gl-azul); }
+.gl-icono { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 12px; background: #e0f1ed; color: var(--gl-azul); }
 .gl-icono svg { width: 1.3rem; height: 1.3rem; }
-.gl-agenda-visual { margin-right: calc((100vw - min(var(--gl-ancho), 100vw - 2.5rem)) / -2); }
-.gl-agenda-visual img { display: block; width: 100%; max-width: 860px; height: auto; filter: drop-shadow(0 40px 50px rgb(8 28 52 / 0.22)); }
+.gl-agenda-visual {
+  margin: 0 calc((100vw - min(var(--gl-ancho), 100vw - 2.5rem)) / -2) 0 0;
+  max-width: 860px;
+  filter: drop-shadow(0 40px 50px rgb(8 28 52 / 0.22));
+  --dispositivo-ancho: 1400px;
+  --dispositivo-alto: 1050px;
+  --dispositivo-recorte: path("M 255 214 Q 260 184 286 181 L 1274 102 Q 1295 100 1296 124 L 1223 902 Q 1220 935 1198 933 L 156 857 Q 136 854 143 829 Z");
+  --dispositivo-perspectiva: matrix3d(0.672715721369, -0.088877463747, 0, -0.00016322559, -0.151914789981, 0.76944962272, 0, -0.000058484314, 0, 0, 1, 0, 255, 184, 0, 1);
+}
+@media (max-width: 1023px) {
+  .gl-agenda-visual { margin-inline: auto; }
+}
 
 /* consulta */
 .gl-consulta { background: var(--gl-niebla); }
 .gl-ventana {
   margin: 0; border-radius: 16px; overflow: hidden;
   border: 1px solid var(--gl-filete);
-  box-shadow: 0 2px 4px rgb(12 36 64 / 0.04), 0 40px 80px -40px rgb(12 36 64 / 0.4);
+  box-shadow: 0 2px 4px rgb(8 31 42 / 0.04), 0 40px 80px -40px rgb(8 31 42 / 0.4);
   background: #fff;
 }
 .gl-ventana img { display: block; width: 100%; height: auto; }
@@ -192,10 +221,10 @@
 
 /* receta */
 .gl-receta-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 5.5rem); align-items: center; }
-.gl-receta-papel { position: relative; padding: clamp(1rem, 3vw, 2.5rem); border-radius: 24px; background: linear-gradient(160deg, #e6f2fb, #f5f9fc 70%); }
+.gl-receta-papel { position: relative; padding: clamp(1rem, 3vw, 2.5rem); border-radius: 24px; background: linear-gradient(160deg, #def4ef, #f5f9fc 70%); }
 .gl-receta-papel img {
   display: block; width: 100%; height: auto; border-radius: 6px; background: #fff;
-  box-shadow: 0 1px 2px rgb(12 36 64 / 0.08), 0 30px 60px -30px rgb(12 36 64 / 0.4);
+  box-shadow: 0 1px 2px rgb(8 31 42 / 0.08), 0 30px 60px -30px rgb(8 31 42 / 0.4);
   transform: rotate(-1.5deg);
 }
 .gl-checks { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: 0.85rem; }
@@ -227,7 +256,7 @@
 .gl-plan:hover { box-shadow: var(--gl-sombra); transform: translateY(-2px); }
 .gl-plan header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 1.75rem; }
 .gl-plan h3 { font-size: 1.15rem; font-weight: 600; }
-.gl-plan-marca { font-size: 0.75rem; font-weight: 600; color: var(--gl-azul); background: #e3f0fa; padding: 0.25rem 0.6rem; border-radius: 999px; white-space: nowrap; }
+.gl-plan-marca { font-size: 0.75rem; font-weight: 600; color: var(--gl-azul); background: #e0f1ed; padding: 0.25rem 0.6rem; border-radius: 999px; white-space: nowrap; }
 .gl-plan-precio { font-family: var(--gl-titulo); font-size: 3rem; font-weight: 600; color: var(--gl-tinta); letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
 .gl-plan-moneda { font-size: 1.5rem; vertical-align: 0.9em; margin-right: 0.1rem; font-weight: 500; }
 .gl-plan-periodo { font-family: 'Public Sans Variable', sans-serif; font-size: 0.9rem; font-weight: 500; color: var(--gl-texto2); letter-spacing: 0; margin-left: 0.4rem; }
@@ -301,8 +330,6 @@
   .gl-nav-acciones { margin-left: auto; }
   .gl-hero-grid, .gl-agenda-grid, .gl-receta-grid, .gl-pacientes-grid, .gl-seguridad-grid, .gl-preguntas-grid { grid-template-columns: minmax(0, 1fr); }
   .gl-hero-visual { max-width: 36rem; width: 100%; margin-inline: auto; }
-  .gl-agenda-visual { margin-right: 0; }
-  .gl-agenda-visual img { margin-inline: auto; }
   .gl-receta-papel { max-width: 30rem; }
   .gl-receta-texto { order: -1; }
   .gl-franja ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -324,7 +351,6 @@
   .gl-hero-foto { inset: 0 0 6% 10%; border-radius: 7rem 1.25rem 1.25rem 1.25rem; }
   @keyframes gl-revela { from { clip-path: inset(0 0 0 100% round 7rem 1.25rem 1.25rem 1.25rem); } to { clip-path: inset(0 0 0 0 round 7rem 1.25rem 1.25rem 1.25rem); } }
   .gl-hero-telefono { width: 44%; bottom: -4%; }
-  .gl-aviso { top: auto; bottom: 14%; left: auto; right: 4%; }
   .gl-franja ul { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
   .gl-franja li { border-left: 0; padding-left: 0; }
   .gl-tres { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }

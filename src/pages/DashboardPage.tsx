@@ -7,12 +7,12 @@ import { apiFetch, ApiRequestError } from '@/lib/api'
 import { ESTADOS_POR_ATENDER, type CitaResponse, type FacturaResponse, type PacienteResponse, type SuscripcionResponse } from '@/types'
 import { PrimerosPasos } from '@/components/primeros-pasos'
 import { toast } from 'sonner'
-import { PageHeader, Seccion } from '@/components/page-header'
+import { Seccion } from '@/components/page-header'
 import { AvatarPaciente } from '@/components/avatar-paciente'
 import { EstadoChip } from '@/components/estado-chip'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { AlertTriangle, ArrowRight, Armchair, CalendarPlus, ChevronRight, Stethoscope } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Armchair, CalendarDays, CalendarPlus, ChevronRight, Clock3, Stethoscope } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 function esHoy(fechaIso: string) {
@@ -42,6 +42,27 @@ const dinero = (valor: number) =>
   `$${valor.toLocaleString('es-SV', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
 const hora = (iso: string) => new Date(iso).toLocaleTimeString('es-SV', { hour: 'numeric', minute: '2-digit' })
+
+function prioridadDeAtencion(estado: CitaResponse['estado']) {
+  if (estado === 'EN_ESPERA') return 0
+  if (estado === 'EN_CONSULTA') return 1
+  if (ESTADOS_POR_ATENDER.includes(estado)) return 2
+  return 3
+}
+
+function ordenarPorAtencion(a: CitaResponse, b: CitaResponse) {
+  const prioridad = prioridadDeAtencion(a.estado) - prioridadDeAtencion(b.estado)
+  if (prioridad !== 0) return prioridad
+  if (a.estado === 'EN_ESPERA' && a.llegadaEn && b.llegadaEn) {
+    return new Date(a.llegadaEn).getTime() - new Date(b.llegadaEn).getTime()
+      || a.fechaHora.localeCompare(b.fechaHora)
+  }
+  if (a.estado === 'EN_ESPERA' && Boolean(a.llegadaEn) !== Boolean(b.llegadaEn)) {
+    return a.llegadaEn ? -1 : 1
+  }
+  return a.fechaHora.localeCompare(b.fechaHora)
+}
+
 
 function FilaResumen({ etiqueta, valor, detalle }: { etiqueta: string; valor: string; detalle?: string }) {
   return (
@@ -130,32 +151,63 @@ export function DashboardPage() {
     (c) => new Date(c.fechaHora).getTime() + c.duracionMinutos * 60000 > ahora && ['PROGRAMADA', 'CONFIRMADA'].includes(c.estado),
   )?.id
   const pendientesHoy = citasHoy.filter((c) => ESTADOS_POR_ATENDER.includes(c.estado)).length
-  const enEspera = citasHoy.filter((c) => c.estado === 'EN_ESPERA')
+  const citasPorAtencion = [...citasHoy].sort(ordenarPorAtencion)
+  const enEspera = citasPorAtencion.filter((c) => c.estado === 'EN_ESPERA')
   const minutosEspera = (c: CitaResponse) => (c.llegadaEn ? Math.max(0, Math.round((ahora - new Date(c.llegadaEn).getTime()) / 60000)) : 0)
   const maxEspera = enEspera.reduce((m, c) => Math.max(m, minutosEspera(c)), 0)
   const mes = new Date().toLocaleDateString('es-SV', { month: 'long' })
 
   return (
-    <div className="flex flex-col gap-8">
-      <PageHeader
-        titulo={`${saludo()}, ${sesion?.nombre ?? ''}`}
-        descripcion={
-          cargando
-            ? etiquetaRol(sesion)
-            : citasHoy.length === 0
-              ? 'No tiene citas agendadas para hoy.'
-              : `${citasHoy.length} ${citasHoy.length === 1 ? 'cita' : 'citas'} hoy, ${pendientesHoy} por atender.`
-        }
-        acciones={
-          <Button onClick={() => setNuevaCitaAbierta(true)}>
+    <div className="flex flex-col gap-6 lg:gap-8">
+      <header className="relative isolate overflow-hidden rounded-2xl bg-[#081f2a] px-5 py-6 text-white shadow-lg shadow-black/10 sm:px-8 sm:py-8 lg:px-10">
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_95%_5%,#12636a_0%,transparent_60%)]" />
+        <img
+          src="/goram-isotipo.jpg"
+          alt=""
+          className="pointer-events-none absolute top-1/2 right-0 -z-10 hidden h-[155%] w-auto -translate-y-1/2 opacity-70 [mask-image:linear-gradient(to_right,transparent,black_30%,black_85%,transparent)] md:block"
+        />
+        <div className="max-w-xl">
+          <p className="mb-2 text-xs font-semibold tracking-[0.13em] text-[#9ae7dc] uppercase">Hoja del día</p>
+          <h1 className="text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
+            {saludo()}{sesion?.nombre ? `, ${sesion.nombre}` : ''}
+          </h1>
+          <p className="mt-2 text-sm text-[#c7e2e4] sm:text-base">
+            {cargando ? etiquetaRol(sesion) : new Date().toLocaleDateString('es-SV', {
+              weekday: 'long', day: 'numeric', month: 'long',
+            })}
+          </p>
+          <Button
+            className="mt-5 bg-[#a2f6e7] text-[#0a3034] shadow-sm hover:bg-[#c1fff0]"
+            onClick={() => setNuevaCitaAbierta(true)}
+          >
             <CalendarPlus />
             Agendar cita
           </Button>
-        }
-      />
+        </div>
+      </header>
 
       {sesion?.rol !== 'SUPER_ADMIN' && (
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <dl className="grid grid-cols-3 divide-x overflow-hidden rounded-xl border bg-card shadow-sm">
+          {[
+            { etiqueta: 'Citas hoy', valor: citasHoy.length, icon: CalendarDays },
+            { etiqueta: 'Por atender', valor: pendientesHoy, icon: Clock3 },
+            { etiqueta: 'En espera', valor: enEspera.length, icon: Armchair },
+          ].map(({ etiqueta, valor, icon: Icon }) => (
+            <div key={etiqueta} className="min-w-0 p-3 sm:flex sm:items-center sm:gap-3 sm:p-4">
+              <Icon className="mb-2 size-5 shrink-0 text-primary sm:mb-0 sm:size-10 sm:rounded-lg sm:bg-accent sm:p-2.5" aria-hidden="true" />
+              <div>
+                <dt className="text-xs font-medium text-muted-foreground sm:text-sm">{etiqueta}</dt>
+                <dd className="mt-0.5 text-xl leading-tight font-semibold tabular-nums text-tinta sm:text-2xl">
+                  {cargando ? '—' : valor}
+                </dd>
+              </div>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      {sesion?.rol !== 'SUPER_ADMIN' && (
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
           <Seccion
             titulo={consultorio && sesion?.rol !== 'RECEPCIONISTA' ? 'Mis pacientes de hoy' : 'Pacientes de hoy'}
             accion={
@@ -172,11 +224,11 @@ export function DashboardPage() {
                   <span className="font-semibold">
                     {enEspera.length} {enEspera.length === 1 ? 'paciente en sala de espera' : 'pacientes en sala de espera'}
                   </span>
-                  {maxEspera > 0 && ` · el que más lleva espera ${maxEspera} min`}
+                  {maxEspera > 0 && ` · espera más larga: ${maxEspera} min`}
                 </span>
               </div>
             )}
-            <div className="overflow-hidden rounded-lg border bg-card">
+            <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
               {cargando ? (
                 <div className="flex flex-col divide-y">
                   {[0, 1, 2].map((i) => (
@@ -191,7 +243,7 @@ export function DashboardPage() {
                 <div className="flex flex-col items-start gap-3 px-5 py-8">
                   <p className="font-medium text-tinta">Su agenda de hoy está libre.</p>
                   <p className="max-w-md text-sm text-muted-foreground">
-                    Las citas que agende para hoy aparecerán aquí en orden de hora, con el motivo de cada consulta.
+                    Las citas que agende para hoy aparecerán aquí junto con el motivo de cada consulta.
                   </p>
                   <Button asChild variant="outline" size="sm" className="mt-1">
                     <Link to="/agenda">Abrir la agenda</Link>
@@ -199,7 +251,7 @@ export function DashboardPage() {
                 </div>
               ) : (
                 <ol className="divide-y">
-                  {citasHoy.map((cita) => {
+                  {citasPorAtencion.map((cita) => {
                     const esSiguiente = cita.id === siguienteId
                     return (
                       <li
@@ -207,7 +259,11 @@ export function DashboardPage() {
                         role="button"
                         tabIndex={0}
                         onClick={() => setCitaDetalle(cita)}
-                        onKeyDown={(e) => e.key === 'Enter' && setCitaDetalle(cita)}
+                        onKeyDown={(e) => {
+                          if (e.target !== e.currentTarget || !['Enter', ' '].includes(e.key)) return
+                          e.preventDefault()
+                          setCitaDetalle(cita)
+                        }}
                         className={cn(
                           'grid cursor-pointer grid-cols-[5.25rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-3.5 transition-colors duration-150 hover:bg-accent/45 sm:grid-cols-[5.5rem_auto_minmax(0,1fr)_auto] sm:px-5',
                           esSiguiente && 'bg-info-suave/60',
@@ -330,7 +386,7 @@ export function DashboardPage() {
             {puede(sesion, 'administrar') && <PrimerosPasos />}
 
             <Seccion titulo={`Resumen de ${mes}`}>
-              <div className="rounded-lg border bg-card px-4">
+              <div className="rounded-xl border bg-card px-4 shadow-sm">
                 {cargando ? (
                   <div className="flex flex-col gap-3 py-4">
                     <Skeleton className="h-5 w-full" />

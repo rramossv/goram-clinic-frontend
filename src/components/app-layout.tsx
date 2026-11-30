@@ -8,6 +8,7 @@ import { esConsultorio, puede, useAuth } from '@/lib/auth-context'
 import { BuscadorGlobal } from '@/components/buscador-global'
 import { AvisoNotificaciones } from '@/components/notificaciones/aviso-notificaciones'
 import { AsistenteAyuda } from '@/components/ayuda/asistente-ayuda'
+import { MarcaGoRam } from '@/components/marca'
 import { cn } from '@/lib/utils'
 import { CalendarDays, LayoutDashboard, Menu, MessageCircleQuestion, Receipt, Search, Stethoscope, Users } from 'lucide-react'
 
@@ -35,7 +36,7 @@ function BarraInferior() {
   return (
     <nav
       aria-label="Navegación principal"
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden print:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-card/95 shadow-[0_-8px_32px_-24px_#081f2a] pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden print:hidden"
     >
       {items.map((item) => (
         <NavLink
@@ -48,7 +49,7 @@ function BarraInferior() {
         >
           {({ isActive }) => (
             <>
-              <span className={cn('flex h-7 w-12 items-center justify-center rounded-full transition-colors', isActive && 'bg-info-suave')}>
+              <span className={cn('flex h-7 w-12 items-center justify-center rounded-full transition-colors', isActive && 'bg-accent')}>
                 <item.icon className="size-5" />
               </span>
               {item.label}
@@ -102,14 +103,15 @@ export function AppLayout() {
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset className="bg-background">
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur md:px-8 print:hidden">
+      <SidebarInset className="min-w-0 bg-background">
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b bg-card/90 px-4 backdrop-blur md:px-8 print:hidden">
           <SidebarTrigger className="-ml-1.5 hidden text-muted-foreground hover:text-foreground md:inline-flex" />
+          <MarcaGoRam className="size-7 md:hidden" />
           <span className="truncate text-base font-semibold text-tinta md:hidden">{tituloDe(pathname, esConsultorio(sesion))}</span>
           <button
             type="button"
             onClick={() => setBuscando(true)}
-            className="hidden h-9 w-72 items-center gap-2 rounded-md border bg-card px-3 text-sm text-muted-foreground transition-colors hover:border-ring/50 hover:text-foreground md:flex"
+            className="hidden h-9 w-72 items-center gap-2 rounded-full border bg-background px-4 text-sm text-muted-foreground transition-colors hover:border-ring/50 hover:text-foreground md:flex"
           >
             <Search className="size-4" />
             Buscar paciente…

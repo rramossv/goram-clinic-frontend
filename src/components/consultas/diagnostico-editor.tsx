@@ -15,7 +15,7 @@ export function DiagnosticoEditor({ valor, onChange }: Props) {
   const [activo, setActivo] = useState(0)
   const listaId = useId()
 
-  const resultados = useMemo(() => buscarCie10(texto), [texto])
+  const resultados = useMemo(() => buscarCie10(texto, 12), [texto])
   const opciones: DiagnosticoItem[] = [
     ...resultados.map((r) => ({ codigo: r.codigo, descripcion: r.descripcion })),
     ...(texto.trim().length > 2 ? [{ codigo: null, descripcion: texto.trim() }] : []),
@@ -125,7 +125,7 @@ export function DiagnosticoEditor({ valor, onChange }: Props) {
         )}
       </div>
       <p className="text-xs text-muted-foreground">
-        Incluye una selección de códigos CIE-10 de uso frecuente. Si el diagnóstico no aparece, escríbalo y agréguelo sin código.
+        Escriba «pediatría» para ver códigos frecuentes de atención infantil. Si el diagnóstico no aparece, escríbalo y agréguelo sin código.
       </p>
     </div>
   )

@@ -123,7 +123,7 @@ export function LoginPage() {
             Inicio
           </Link>
 
-          <h1>{saludo()}</h1>
+          <h1>Iniciar sesión</h1>
           <p className="gx-sub">Ingrese a su consultorio.</p>
 
           <form onSubmit={handleSubmit} className="gx-form" noValidate={false}>

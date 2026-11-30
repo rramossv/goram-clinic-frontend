@@ -68,25 +68,25 @@
 
 :root {
     /* hoja: blanco frio, nunca blanco puro */
-    --background: oklch(0.991 0.003 240);
+    --background: #f4f8f9;
     --foreground: oklch(0.255 0.038 256);
     --card: oklch(0.996 0.002 240);
     --card-foreground: oklch(0.255 0.038 256);
     --popover: oklch(0.996 0.002 240);
     --popover-foreground: oklch(0.255 0.038 256);
-    /* azul de la marca GoRam (#0B5E99): acciones principales y seleccion */
-    --primary: oklch(0.465 0.115 248);
+    /* Turquesa GoRam en acciones. El turquesa claro queda reservado para fondos oscuros. */
+    --primary: #076961;
     --primary-foreground: oklch(0.985 0.004 240);
     --secondary: oklch(0.946 0.012 245);
     --secondary-foreground: oklch(0.3 0.05 256);
     --muted: oklch(0.955 0.009 245);
     --muted-foreground: oklch(0.49 0.032 255);
-    --accent: oklch(0.938 0.018 245);
+    --accent: #e4f2f0;
     --accent-foreground: oklch(0.3 0.06 256);
     --destructive: oklch(0.53 0.185 27);
-    --border: oklch(0.895 0.012 245);
-    --input: oklch(0.865 0.015 245);
-    --ring: oklch(0.6 0.12 245);
+    --border: #dce7ea;
+    --input: #cbdade;
+    --ring: #188a83;
     /* segunda capa neutra: encabezados de tabla, barras, columna de horas */
     --carton: oklch(0.948 0.012 245);
     --carton-foreground: oklch(0.42 0.04 255);
@@ -98,24 +98,24 @@
     --info: oklch(0.45 0.11 255);
     --info-suave: oklch(0.945 0.025 250);
     --peligro-suave: oklch(0.955 0.03 25);
-    --chart-1: oklch(0.465 0.115 248);
+    --chart-1: #076961;
     --chart-2: oklch(0.47 0.095 168);
     --chart-3: oklch(0.6 0.13 75);
     --chart-4: oklch(0.53 0.14 52);
     --chart-5: oklch(0.53 0.185 27);
-    --radius: 0.5rem;
+    --radius: 0.75rem;
     /* series de las graficas de evolucion clinica (validadas para daltonismo) */
     --serie-1: #2457A6;
     --serie-2: #009A80;
     /* gaveta del archivo */
-    --sidebar: oklch(0.285 0.058 257);
+    --sidebar: #0a202b;
     --sidebar-foreground: oklch(0.9 0.018 245);
-    --sidebar-primary: oklch(0.991 0.003 240);
+    --sidebar-primary: #a6f0e5;
     --sidebar-primary-foreground: oklch(0.285 0.058 257);
-    --sidebar-accent: oklch(0.34 0.062 257);
+    --sidebar-accent: #153742;
     --sidebar-accent-foreground: oklch(0.985 0.004 240);
     --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.72 0.09 245);
+    --sidebar-ring: #66d8ca;
 }
 
 .dark {
@@ -125,7 +125,7 @@
     --card-foreground: oklch(0.93 0.012 245);
     --popover: oklch(0.255 0.033 257);
     --popover-foreground: oklch(0.93 0.012 245);
-    --primary: oklch(0.78 0.085 245);
+    --primary: #80dfd1;
     --primary-foreground: oklch(0.22 0.04 257);
     --secondary: oklch(0.29 0.035 257);
     --secondary-foreground: oklch(0.92 0.012 245);
@@ -161,7 +161,7 @@
     --sidebar-accent: oklch(0.24 0.035 258);
     --sidebar-accent-foreground: oklch(0.97 0.008 245);
     --sidebar-border: oklch(1 0 0 / 8%);
-    --sidebar-ring: oklch(0.72 0.09 245);
+    --sidebar-ring: #66d8ca;
 }
 
 @layer base {
@@ -196,7 +196,7 @@
   h1 {
     font-family: var(--font-heading);
     letter-spacing: -0.012em;
-    word-spacing: 0.04em;
+    word-spacing: normal;
   }
   /* foco visible y consistente en todo control */
   :focus-visible {

@@ -31,7 +31,7 @@ import './LandingPage.css'
 /*
  * Pagina de inicio publica. Contrato de diseno (seed 03e27317) en index.html.
  * Corporativa y clara: fotografia real, dispositivos con pantallas reales del
- * sistema y un solo azul de marca.
+ * sistema y una paleta basada en el isotipo.
  */
 
 const CORREO = 'goramclinic.app@gmail.com'
@@ -171,23 +171,18 @@ export function LandingPage() {
               <div className="gl-hero-foto">
                 <img src="/landing/medico.webp" alt="Médico sonriente con estetoscopio y libreta" width={1800} height={1200} fetchPriority="high" />
               </div>
-              <img
-                className="gl-hero-telefono"
-                src="/landing/dispositivo-telefono.webp"
-                alt="La hoja del día de GoRam Clinic en un teléfono, con los pacientes de hoy en orden de hora"
-                width={760}
-                height={1505}
-                fetchPriority="high"
-              />
-              <div className="gl-aviso" aria-hidden="true">
-                <span className="gl-aviso-icono">
-                  <Bell />
-                </span>
-                <span>
-                  <b>Ana Martínez llegó</b>
-                  <small>Sala de espera · 7:56 a. m.</small>
-                </span>
-              </div>
+              <figure className="gl-hero-telefono gl-dispositivo">
+                <img src="/landing/dispositivo-telefono.webp" alt="" width={760} height={1505} fetchPriority="high" />
+                <div className="gl-dispositivo-pantalla">
+                  <img
+                    src="/landing/panel-telefono-real.png"
+                    alt="Captura real de la hoja del día de GoRam Clinic en un teléfono"
+                    width={430}
+                    height={932}
+                    fetchPriority="high"
+                  />
+                </div>
+              </figure>
             </div>
           </div>
         </section>
@@ -230,9 +225,12 @@ export function LandingPage() {
                 ))}
               </ul>
             </div>
-            <div className="gl-agenda-visual">
-              <img src="/landing/dispositivo-tablet.webp" alt="La agenda semanal de GoRam Clinic en una tablet, con las citas de cada día" width={1400} height={1050} loading="lazy" decoding="async" />
-            </div>
+            <figure className="gl-agenda-visual gl-dispositivo">
+              <img src="/landing/dispositivo-tablet.webp" alt="" width={1400} height={1050} loading="lazy" decoding="async" />
+              <div className="gl-dispositivo-pantalla">
+                <img src="/landing/agenda-tablet-real.png" alt="Captura real de la agenda semanal de GoRam Clinic en una tablet" width={1180} height={820} loading="lazy" decoding="async" />
+              </div>
+            </figure>
           </div>
         </section>
 
@@ -244,7 +242,7 @@ export function LandingPage() {
               <p className="gl-parrafo">Alergias en rojo, antecedentes, medicamentos actuales y consultas anteriores, sin cambiar de pantalla.</p>
             </div>
             <figure className="gl-ventana">
-              <img src="/landing/consulta.png" alt="Pantalla de consulta: expediente de la paciente a la izquierda y signos vitales con valores anteriores a la derecha" width={2160} height={1350} loading="lazy" decoding="async" />
+              <img src="/landing/consulta-escritorio-real.png" alt="Captura real de una consulta con expediente lateral, signos vitales y diagnóstico" width={1440} height={940} loading="lazy" decoding="async" />
             </figure>
             <ul className="gl-tres">
               {CONSULTA.map(({ icon: Icono, texto }) => (

@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { useParams } from 'react-router-dom'
+import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
+import { useParams, useSearchParams } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { apiFetch } from '@/lib/api'
 import type {
@@ -18,10 +18,14 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
-import { Printer, X } from 'lucide-react'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Link2, Printer, Share2, X } from 'lucide-react'
+import { toast } from 'sonner'
+import { WhatsAppBoton } from '@/components/whatsapp-boton'
+import { mensajeIndicaciones } from '@/lib/whatsapp'
 
 // Hojas para imprimir. Se abren en una pestana aparte, sin el menu ni los
-// colores de pantalla. La receta y la factura se imprimen solas al cargar; la
+// colores de pantalla. La factura y las recetas abiertas desde una acción de impresión se imprimen al cargar; la
 // constancia y la incapacidad esperan a que el medico ajuste el texto.
 
 const TINTA = '#16263d'
@@ -191,9 +195,67 @@ function leerFormato(): Formato {
   }
 }
 
+function CompartirReceta({ datos, url }: { datos: DatosClinicos; url: string }) {
+  const { cita, consulta, paciente } = datos
+  const indicaciones = [consulta.recetaItems.length === 0 ? consulta.receta : null, consulta.indicaciones]
+    .filter(Boolean)
+    .join('\n')
+  const mensaje = mensajeIndicaciones({
+    paciente: paciente.nombre,
+    doctor: cita.doctorNombre,
+    medicamentos: consulta.recetaItems.map((item) => ({ medicamento: item.medicamento, detalle: detalleItem(item) })),
+    indicaciones,
+    proximoControl: consulta.proximoControl,
+  })
+  const compartir = { title: 'Receta médica', text: mensaje, url }
+  const compatible = typeof navigator.share === 'function' &&
+    (typeof navigator.canShare !== 'function' || navigator.canShare(compartir))
+  const [opcionesAbiertas, setOpcionesAbiertas] = useState(false)
+
+  async function abrirSelector(event: MouseEvent<HTMLButtonElement>) {
+    if (!compatible || opcionesAbiertas) return
+    event.preventDefault()
+    try {
+      await navigator.share(compartir)
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) setOpcionesAbiertas(true)
+    }
+  }
+
+  async function copiarEnlace() {
+    try {
+      await navigator.clipboard.writeText(url)
+      setOpcionesAbiertas(false)
+      toast.success('Enlace de verificación copiado')
+    } catch {
+      toast.error('No se pudo copiar el enlace')
+    }
+  }
+
+  return (
+    <Popover open={opcionesAbiertas} onOpenChange={setOpcionesAbiertas}>
+      <PopoverTrigger asChild>
+        <Button type="button" variant="outline" onClick={abrirSelector}>
+          <Share2 />
+          Compartir
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="start" aria-label="Compartir receta" className="w-48 gap-1 p-2">
+        <WhatsAppBoton pacienteId={paciente.id} etiqueta="WhatsApp" size="sm" variant="ghost"
+          mensaje={() => `${mensaje}\n\nVerificar receta: ${url}`} />
+        <Button type="button" variant="ghost" size="sm" onClick={copiarEnlace}>
+          <Link2 />
+          Copiar enlace
+        </Button>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
 export function ImprimirRecetaPage() {
   const { citaId } = useParams<{ citaId: string }>()
   const { datos, error } = useDatosClinicos(citaId)
+  const [params] = useSearchParams()
   const [formato, setFormato] = useState<Formato>(leerFormato)
   const urlVerificacion = datos ? `${window.location.origin}/verificar/${datos.consulta.codigoVerificacion}` : null
   const qr = useQr(urlVerificacion)
@@ -217,20 +279,24 @@ export function ImprimirRecetaPage() {
       listo={datos !== null && qr !== null}
       error={error}
       formato={formato}
+      autoImprimir={params.get('imprimir') === '1'}
       titulo={datos ? `Receta - ${datos.paciente.nombre}` : 'Receta'}
       barra={
-        <div className="inline-flex rounded-md bg-background p-0.5 ring-1 ring-border" role="group" aria-label="Tamaño de papel">
-          {(['carta', 'media'] as const).map((f) => (
-            <button
-              key={f}
-              type="button"
-              onClick={() => cambiarFormato(f)}
-              className={cn('rounded px-3 py-1.5 text-sm font-medium', formato === f ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}
-            >
-              {f === 'carta' ? 'Carta' : 'Media carta'}
-            </button>
-          ))}
-        </div>
+        <>
+          <div className="inline-flex rounded-md bg-background p-0.5 ring-1 ring-border" role="group" aria-label="Tamaño de papel">
+            {(['carta', 'media'] as const).map((f) => (
+              <button
+                key={f}
+                type="button"
+                onClick={() => cambiarFormato(f)}
+                className={cn('rounded px-3 py-1.5 text-sm font-medium', formato === f ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}
+              >
+                {f === 'carta' ? 'Carta' : 'Media carta'}
+              </button>
+            ))}
+          </div>
+          {datos && urlVerificacion && qr && <CompartirReceta datos={datos} url={urlVerificacion} />}
+        </>
       }
     >
       {datos && c && (
@@ -409,6 +475,58 @@ export function ImprimirConstanciaPage() {
       }
     >
       {datos && <DocumentoFirmado datos={datos} titulo="CONSTANCIA MÉDICA" cuerpo={cuerpo} />}
+    </Hoja>
+  )
+}
+
+export function ImprimirReferenciaMedicaPage() {
+  const { citaId } = useParams<{ citaId: string }>()
+  const { datos, error } = useDatosClinicos(citaId)
+  const [destinatario, setDestinatario] = useState('')
+  const [motivo, setMotivo] = useState('')
+  const [resumen, setResumen] = useState('')
+  const [incluirDiagnostico, setIncluirDiagnostico] = useState(false)
+
+  const diagnostico = datos ? textoDiagnostico(datos.consulta) : ''
+  const cuerpo = datos ? [
+    `Dirigida a: ${destinatario.trim() || 'Profesional o servicio receptor'}`,
+    `Remito a ${datos.paciente.nombre} para valoración, tras la consulta del ${fechaLarga(datos.consulta.citaFechaHora)}.`,
+    motivo.trim() ? `Motivo de referencia: ${motivo.trim()}` : null,
+    incluirDiagnostico && diagnostico ? `Diagnóstico registrado: ${diagnostico}.` : null,
+    resumen.trim() ? `Información clínica relevante: ${resumen.trim()}` : null,
+    `Fecha de emisión: ${fechaLarga(new Date().toISOString())}.`,
+  ].filter(Boolean).join('\n\n') : ''
+
+  return (
+    <Hoja
+      listo={datos !== null}
+      error={error}
+      autoImprimir={false}
+      titulo={datos ? `Referencia médica - ${datos.paciente.nombre}` : 'Referencia médica'}
+      panel={datos && (
+        <PanelEdicion>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="referencia-destino">Profesional, especialidad o servicio de destino</Label>
+            <Input id="referencia-destino" value={destinatario} onChange={(e) => setDestinatario(e.target.value)} placeholder="Ej. Cardiología, Odontología o el médico tratante" />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="referencia-motivo">Motivo de referencia</Label>
+            <Textarea id="referencia-motivo" rows={2} value={motivo} onChange={(e) => setMotivo(e.target.value)} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="referencia-resumen">Información clínica relevante (opcional)</Label>
+            <Textarea id="referencia-resumen" rows={3} value={resumen} onChange={(e) => setResumen(e.target.value)} />
+          </div>
+          {diagnostico && (
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={incluirDiagnostico} onChange={(e) => setIncluirDiagnostico(e.target.checked)} className="size-4" />
+              Incluir el diagnóstico registrado
+            </label>
+          )}
+        </PanelEdicion>
+      )}
+    >
+      {datos && <DocumentoFirmado datos={datos} titulo="REFERENCIA MÉDICA" cuerpo={cuerpo} />}
     </Hoja>
   )
 }
