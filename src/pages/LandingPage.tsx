@@ -18,7 +18,6 @@ import {
   Mail,
   MessageCircle,
   Mic,
-  Minus,
   Plus,
   QrCode,
   ShieldCheck,
@@ -67,7 +66,6 @@ const PREGUNTAS = [
   ['¿Funciona en el teléfono?', 'Sí. En el teléfono la navegación queda abajo, al alcance del pulgar, y puede recibir avisos de sus citas y de los pacientes que llegan a sala de espera.'],
   ['¿Cómo funciona la receta con código QR?', 'Cada receta sale con su logo, su J.V.P.M., su firma y un código único. La farmacia lo escanea y confirma que la receta es auténtica, quién la firmó y qué medicamentos indica.'],
   ['¿Puedo tener asistente o varios médicos?', 'Sí. Su asistente o recepcionista tiene su propio usuario, y en los planes Clínica puede sumar varios médicos, cada uno con su agenda.'],
-  ['¿Emiten facturación electrónica DTE?', 'Hoy el sistema emite facturas internas con el IVA del 13 % calculado. La facturación electrónica DTE ante Hacienda está en integración con un proveedor autorizado y se activará en los planes que la incluyen.'],
   ['¿Puedo cambiar de plan después?', 'Sí, desde la sección Suscripción, cuando lo necesite. Si baja a un plan más pequeño, el sistema le avisa si tiene más usuarios activos de los que ese plan permite.'],
 ] as const
 
@@ -342,16 +340,6 @@ export function LandingPage() {
                         <li>
                           <Check aria-hidden="true" />
                           Agenda, expedientes, recetas y avisos
-                        </li>
-                        <li className={cn(!p.incluyeFacturacionElectronica && 'gl-plan-no')}>
-                          {p.incluyeFacturacionElectronica ? <Check aria-hidden="true" /> : <Minus aria-hidden="true" />}
-                          {p.incluyeFacturacionElectronica ? (
-                            <span>
-                              Facturación electrónica DTE <em>próximamente</em>
-                            </span>
-                          ) : (
-                            'Factura interna, sin DTE'
-                          )}
                         </li>
                       </ul>
                       <Link to="/registro" className={destacado ? 'gl-boton' : 'gl-boton-linea'}>

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { apiFetch, ApiRequestError } from '@/lib/api'
-import type { ClinicaResponse, FacturaResponse, PlanResponse, ServicioResponse, SuscripcionResponse } from '@/types'
+import type { ClinicaResponse, FacturaResponse, ServicioResponse } from '@/types'
 import { calcularTotales, type ModoIva } from '@/lib/iva'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -45,8 +45,6 @@ export function FacturaFormDialog({
   pacientePreseleccionado,
 }: FacturaFormDialogProps) {
   const [pacienteId, setPacienteId] = useState('')
-  const [tipoDte, setTipoDte] = useState<'SIMPLE' | 'FE'>('SIMPLE')
-  const [permiteFe, setPermiteFe] = useState(false)
   const [servicios, setServicios] = useState<ServicioResponse[]>([])
   const [items, setItems] = useState<ItemFormulario[]>([{ ...ITEM_VACIO }])
   const [imprimir, setImprimir] = useState(true)
@@ -56,7 +54,6 @@ export function FacturaFormDialog({
   useEffect(() => {
     if (!open) return
     setPacienteId(pacientePreseleccionado ?? '')
-    setTipoDte('SIMPLE')
     setItems([{ ...ITEM_VACIO }])
 
     apiFetch<ServicioResponse[]>('/api/v1/servicios')
@@ -65,17 +62,7 @@ export function FacturaFormDialog({
     apiFetch<ClinicaResponse>('/api/v1/clinica')
       .then((c) => setModoIva(c.modoIva))
       .catch(() => {})
-
-    Promise.all([
-      apiFetch<SuscripcionResponse>('/api/v1/suscripciones/actual'),
-      apiFetch<PlanResponse[]>('/api/v1/planes', { auth: false }),
-    ])
-      .then(([suscripcion, planes]) => {
-        const plan = planes.find((p) => p.codigo === suscripcion.planCodigo)
-        setPermiteFe(Boolean(plan?.incluyeFacturacionElectronica))
-      })
-      .catch(() => setPermiteFe(false))
-  }, [open, pacientePreseleccionado])
+  },[open, pacientePreseleccionado])
 
   function actualizarItem(indice: number, campo: keyof ItemFormulario, valor: string) {
     setItems((anteriores) => anteriores.map((item, i) => (i === indice ? { ...item, [campo]: valor } : item)))
@@ -117,7 +104,7 @@ export function FacturaFormDialog({
         method: 'POST',
         body: {
           pacienteId,
-          tipoDte,
+          tipoDte: 'SIMPLE',
           items: items.map((item) => ({
             descripcion: item.descripcion.trim(),
             cantidad: Number(item.cantidad),
@@ -125,7 +112,7 @@ export function FacturaFormDialog({
           })),
         },
       })
-      toast.success(tipoDte === 'FE' ? 'Factura creada; emita el DTE desde Facturación' : 'Factura emitida')
+      toast.success('Factura emitida')
       if (ventana) ventana.location.href = `/imprimir/factura/${factura.id}`
       onGuardado()
     } catch (err) {
@@ -152,28 +139,9 @@ export function FacturaFormDialog({
           </DialogHeader>
 
           <div className="flex flex-col gap-5 py-4">
-            <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_14rem]">
-              <div className="flex min-w-0 flex-col gap-2">
-                <Label htmlFor="paciente">Paciente</Label>
-                <PacienteSelector id="paciente" value={pacienteId} onChange={setPacienteId} />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="tipoDte">Tipo de documento</Label>
-                <Select value={tipoDte} onValueChange={(v) => setTipoDte(v as 'SIMPLE' | 'FE')}>
-                  <SelectTrigger id="tipoDte" className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="SIMPLE">Factura interna</SelectItem>
-                    <SelectItem value="FE" disabled={!permiteFe}>
-                      Factura electrónica (DTE)
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-                {!permiteFe && (
-                  <p className="text-xs text-muted-foreground">Su plan no incluye facturación electrónica.</p>
-                )}
-              </div>
+            <div className="flex min-w-0 flex-col gap-2">
+              <Label htmlFor="paciente">Paciente</Label>
+              <PacienteSelector id="paciente" value={pacienteId} onChange={setPacienteId} />
             </div>
 
             <div className="flex flex-col gap-2">

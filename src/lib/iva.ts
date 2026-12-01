@@ -4,7 +4,7 @@ export type ModoIva = 'INCLUIDO' | 'AGREGADO' | 'NO_APLICA'
 export const MODOS_IVA: { valor: ModoIva; titulo: string; detalle: string }[] = [
   { valor: 'INCLUIDO', titulo: 'Mis precios incluyen IVA', detalle: 'El paciente paga exactamente el precio. Una consulta de $40 se factura como $35.40 + $4.60 de IVA.' },
   { valor: 'AGREGADO', titulo: 'El IVA se suma a mis precios', detalle: 'Al precio se le agrega el 13 %. Una consulta de $40 se cobra $45.20.' },
-  { valor: 'NO_APLICA', titulo: 'No estoy inscrito en IVA', detalle: 'No se cobra IVA. La factura electrónica requiere estar inscrito.' },
+  { valor: 'NO_APLICA', titulo: 'No estoy inscrito en IVA', detalle: 'No se cobra IVA en sus facturas.' },
 ]
 
 const centavos = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100

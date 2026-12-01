@@ -1,6 +1,6 @@
 import { fechaCorta } from '@/lib/clinica'
 import { useEffect, useMemo, useState } from 'react'
-import { apiFetch, ApiRequestError } from '@/lib/api'
+import { apiFetch } from '@/lib/api'
 import type { FacturaResponse } from '@/types'
 import { Button } from '@/components/ui/button'
 import { PageHeader } from '@/components/page-header'
@@ -21,7 +21,6 @@ export function FacturasPage() {
   const [cargando, setCargando] = useState(true)
   const [dialogAbierto, setDialogAbierto] = useState(false)
   const [facturaAnular, setFacturaAnular] = useState<FacturaResponse | null>(null)
-  const [emitiendo, setEmitiendo] = useState<string | null>(null)
   const [busqueda, setBusqueda] = useState('')
   const [pagina, setPagina] = useState(1)
 
@@ -40,23 +39,6 @@ export function FacturasPage() {
   useEffect(() => {
     cargar()
   }, [])
-
-  async function emitirDte(facturaId: string) {
-    setEmitiendo(facturaId)
-    try {
-      await apiFetch(`/api/v1/facturas/${facturaId}/dte/emitir`, { method: 'POST' })
-      toast.success('DTE emitido')
-      cargar()
-    } catch (err) {
-      if (err instanceof ApiRequestError) {
-        toast.error(err.body?.message ?? 'No se pudo emitir el DTE')
-      } else {
-        toast.error('No se pudo conectar con el servidor')
-      }
-    } finally {
-      setEmitiendo(null)
-    }
-  }
 
   const filtradas = useMemo(() => {
     const termino = busqueda.trim().toLowerCase()
@@ -77,7 +59,7 @@ export function FacturasPage() {
     <div className="flex flex-col gap-4">
       <PageHeader
         titulo="Facturación"
-        descripcion="Facturas internas y documentos tributarios electrónicos (DTE)."
+        descripcion="Facturas internas de su consultorio, con el IVA calculado."
         acciones={
           <Button onClick={() => setDialogAbierto(true)}>
             <Plus />
@@ -102,7 +84,6 @@ export function FacturasPage() {
             <TableRow>
               <TableHead>Fecha</TableHead>
               <TableHead>Paciente</TableHead>
-              <TableHead>Tipo</TableHead>
               <TableHead className="text-right">Total</TableHead>
               <TableHead>Estado</TableHead>
               <TableHead className="text-right">Acciones</TableHead>
@@ -111,7 +92,7 @@ export function FacturasPage() {
           <TableBody>
             {!cargando && visibles.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-muted-foreground">
+                <TableCell colSpan={5} className="text-center text-muted-foreground">
                   {busqueda ? 'Ninguna factura coincide con la búsqueda.' : 'Todavía no hay facturas.'}
                 </TableCell>
               </TableRow>
@@ -125,7 +106,6 @@ export function FacturasPage() {
                     <span className="font-medium text-tinta">{factura.pacienteNombre}</span>
                   </div>
                 </TableCell>
-                <TableCell>{factura.tipoDte === 'FE' ? 'Electrónica' : 'Interna'}</TableCell>
                 <TableCell className="text-right font-semibold text-tinta">${factura.total.toFixed(2)}</TableCell>
                 <TableCell>
                   <EstadoChip estado={factura.estado} />
@@ -134,16 +114,6 @@ export function FacturasPage() {
                   <Button size="sm" variant="ghost" onClick={() => abrirImpresionFactura(factura.id)}>
                     Imprimir
                   </Button>
-                  {factura.tipoDte === 'FE' && factura.estado === 'PENDIENTE' && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={emitiendo === factura.id}
-                      onClick={() => emitirDte(factura.id)}
-                    >
-                      {emitiendo === factura.id ? 'Emitiendo...' : 'Emitir DTE'}
-                    </Button>
-                  )}
                   {factura.estado === 'EMITIDA' && (
                     <Button size="sm" variant="ghost" onClick={() => setFacturaAnular(factura)}>
                       Anular

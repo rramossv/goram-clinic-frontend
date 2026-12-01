@@ -60,8 +60,8 @@ export function TerminosPage() {
           avisaremos con anticipación.
         </p>
         <p>
-          La facturación electrónica DTE ante el Ministerio de Hacienda todavía no está activa. Mientras tanto el sistema emite facturas internas, que
-          no sustituyen los documentos tributarios electrónicos.
+          GoRam Clinic no emite facturación electrónica DTE ante el Ministerio de Hacienda. Las facturas del sistema son internas, de control, y no
+          sustituyen los documentos tributarios electrónicos.
         </p>
       </section>
       <section>

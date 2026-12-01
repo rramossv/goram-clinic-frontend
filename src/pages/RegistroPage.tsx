@@ -237,11 +237,6 @@ export function RegistroPage() {
                           </div>
                           <span className="text-lg font-semibold">${plan.precioMensual.toFixed(2)}</span>
                           <span className="text-xs text-muted-foreground">al mes</span>
-                          <span className="mt-1 text-xs text-muted-foreground">
-                            {plan.incluyeFacturacionElectronica
-                              ? 'Incluye facturación electrónica'
-                              : 'Factura interna, sin facturación electrónica'}
-                          </span>
                         </button>
                       )
                     })}
