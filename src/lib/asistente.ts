@@ -24,7 +24,7 @@ export const SUGERENCIAS_INICIALES = [
   '¿Cómo activo los avisos en el teléfono?',
 ]
 
-export const CORREO_SOPORTE = 'goramclinic.app@gmail.com'
+export const CORREO_SOPORTE = 'soporte@goramsv.com'
 
 const CLAVE = 'goram_ayuda_conversacion'
 

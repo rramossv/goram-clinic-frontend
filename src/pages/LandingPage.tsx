@@ -33,7 +33,7 @@ import './LandingPage.css'
  * sistema y una paleta basada en el isotipo.
  */
 
-const CORREO = 'goramclinic.app@gmail.com'
+const CORREO = 'soporte@goramsv.com'
 
 const AGENDA = [
   { icon: CalendarClock, titulo: 'Día o semana completa', texto: 'Cada cita con el nombre del paciente, la hora y el motivo de consulta.' },

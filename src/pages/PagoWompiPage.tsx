@@ -7,7 +7,7 @@ import { Check, Loader2, Mail, X } from 'lucide-react'
 import '@fontsource-variable/instrument-sans'
 import './LoginPage.css'
 
-const CORREO = 'goramclinic.app@gmail.com'
+const CORREO = 'soporte@goramsv.com'
 const ESPERA_MS = 3000
 const INTENTOS = 15
 

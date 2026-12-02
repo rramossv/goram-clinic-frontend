@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { MarcaGoRam } from '@/components/marca'
 import '@fontsource-variable/instrument-sans'
 
-const CORREO = 'goramclinic.app@gmail.com'
+const CORREO = 'soporte@goramsv.com'
 const VIGENCIA = '30 de octubre de 2026'
 
 function Documento({ titulo, intro, children }: { titulo: string; intro: string; children: ReactNode }) {

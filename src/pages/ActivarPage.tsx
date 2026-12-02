@@ -9,7 +9,7 @@ import { ArrowRight, Check, CreditCard, Loader2, LogOut, Lock, Mail } from 'luci
 import '@fontsource-variable/instrument-sans'
 import './LoginPage.css'
 
-const CORREO = 'goramclinic.app@gmail.com'
+const CORREO = 'soporte@goramsv.com'
 
 function incluye(p: PlanResponse) {
   return [
