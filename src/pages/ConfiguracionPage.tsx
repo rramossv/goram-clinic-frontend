@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { FarmaciasConfig } from '@/components/farmacias/farmacias-config'
 import { HorarioEditor } from '@/components/agenda/horario-editor'
+import { AgendaEnLineaConfigPanel } from '@/components/agenda/agenda-en-linea-config'
 import { toast } from 'sonner'
 import { Check, Download, ImageIcon, Pencil, Plus, Upload, X } from 'lucide-react'
 
@@ -366,13 +367,18 @@ export function ConfiguracionPage() {
   }, [])
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader titulo="Configuración" descripcion="Datos de su clínica, horario de atención, servicios que cobra y farmacias de referencia." />
+      <PageHeader titulo="Configuración" descripcion="Datos de su clínica, horario de atención, agenda en línea, servicios que cobra y farmacias de referencia." />
       <Seccion titulo="Datos de la clínica">
         <DatosClinica />
       </Seccion>
       <div id="horario" className="scroll-mt-20">
         <Seccion titulo="Horario de atención">
           <HorarioEditor />
+        </Seccion>
+      </div>
+      <div id="agenda-en-linea" className="scroll-mt-20">
+        <Seccion titulo="Agenda en línea">
+          <AgendaEnLineaConfigPanel />
         </Seccion>
       </div>
       <div id="servicios" className="scroll-mt-20">

@@ -4,7 +4,7 @@ import { useScrollShadows } from '@/hooks/use-scroll-shadows'
 import { bloqueosDelDia, esMismoDia, franjasDelDia, horaLegible } from '@/lib/agenda'
 import { etiquetaEstado } from '@/components/estado-chip'
 import { cn } from '@/lib/utils'
-import { Ban } from 'lucide-react'
+import { Ban, Globe } from 'lucide-react'
 
 const HORA_INICIO = 7
 const HORA_FIN = 20
@@ -186,7 +186,10 @@ export function AgendaGrid({ columnas, citas, horarios, bloqueos, onCeldaVacia, 
                     className={`z-10 m-0.5 overflow-hidden rounded-[5px] px-2 py-1 text-left text-xs shadow-[0_1px_2px_rgb(16_38_59/0.08)] ring-1 transition-shadow ring-inset hover:shadow-[0_4px_12px_-4px_rgb(16_38_59/0.3)] ${COLOR_ESTADO[cita.estado] ?? ''}`}
                     style={{ gridColumn: i + 2, gridRow: `${filaInicio} / span ${filaSpan}` }}
                   >
-                    <span className="block truncate font-semibold text-tinta">{cita.pacienteNombre}</span>
+                    <span className="block truncate font-semibold text-tinta">
+                      {cita.origen === 'EN_LINEA' && <Globe className="mr-1 inline size-3 -translate-y-px text-info" aria-label="Agendada en línea" />}
+                      {cita.pacienteNombre}
+                    </span>
                     <span className="mt-0.5 block truncate">
                       {inicio.toLocaleTimeString('es-SV', { hour: 'numeric', minute: '2-digit' })}
                       {' · '}

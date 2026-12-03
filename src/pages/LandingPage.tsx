@@ -341,6 +341,12 @@ export function LandingPage() {
                           <Check aria-hidden="true" />
                           Agenda, expedientes, recetas y avisos
                         </li>
+                        {p.incluyeAgendaEnLinea && (
+                          <li>
+                            <Check aria-hidden="true" />
+                            Agenda en línea para sus pacientes
+                          </li>
+                        )}
                       </ul>
                       <Link to="/registro" className={destacado ? 'gl-boton' : 'gl-boton-linea'}>
                         Elegir {p.nombre}

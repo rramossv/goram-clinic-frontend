@@ -21,6 +21,8 @@ import { toast } from 'sonner'
 import { Armchair, CalendarClock, FileText, Mail, MailCheck, Receipt, UserRound } from 'lucide-react'
 import { WhatsAppBoton } from '@/components/whatsapp-boton'
 import { mensajeRecordatorio } from '@/lib/whatsapp'
+import { useAgendaEnLinea } from '@/lib/agenda-en-linea'
+import { BloqueConfirmacion, ChipEnLinea } from '@/components/agenda/confirmacion-cita'
 
 const ESTADOS = ['PROGRAMADA', 'CONFIRMADA', 'EN_ESPERA', 'EN_CONSULTA', 'COMPLETADA', 'CANCELADA', 'NO_ASISTIO']
 
@@ -48,6 +50,8 @@ export function CitaDetailDialog({ cita, onOpenChange, onActualizada }: CitaDeta
   const [facturarAbierto, setFacturarAbierto] = useState(false)
   const [actualizando, setActualizando] = useState(false)
   const [enviandoRecordatorio, setEnviandoRecordatorio] = useState(false)
+  const agendaEnLinea = useAgendaEnLinea()
+  const correoAutomatico = agendaEnLinea?.planIncluye ?? false
 
   const porAtender = cita && ['PROGRAMADA', 'CONFIRMADA'].includes(cita.estado)
   const esHoy = cita ? new Date(cita.fechaHora).toDateString() === new Date().toDateString() : false
@@ -102,12 +106,19 @@ export function CitaDetailDialog({ cita, onOpenChange, onActualizada }: CitaDeta
             <DialogDescription className="first-letter:uppercase">
               {cita && new Date(cita.fechaHora).toLocaleString('es-SV', { dateStyle: 'full', timeStyle: 'short' })}
             </DialogDescription>
+            {cita?.origen === 'EN_LINEA' && <ChipEnLinea className="w-fit" />}
           </DialogHeader>
 
           <div className="py-1 text-sm">
             <Fila etiqueta="Doctor">{cita?.doctorNombre}</Fila>
             <Fila etiqueta="Duración">{cita?.duracionMinutos} min</Fila>
             {cita?.motivo && <Fila etiqueta="Motivo">{cita.motivo}</Fila>}
+            {cita?.pacienteTelefono && (
+              <Fila etiqueta="WhatsApp">
+                <a href={`tel:${cita.pacienteTelefono}`} className="text-primary hover:underline">{cita.pacienteTelefono}</a>
+              </Fila>
+            )}
+            {cita?.pacienteEmail && <Fila etiqueta="Correo"><span className="break-all">{cita.pacienteEmail}</span></Fila>}
             <Fila etiqueta="Estado">
               <Select value={cita?.estado} onValueChange={cambiarEstado} disabled={actualizando}>
                 <SelectTrigger className="w-44">
@@ -138,7 +149,11 @@ export function CitaDetailDialog({ cita, onOpenChange, onActualizada }: CitaDeta
             </Fila>
           </div>
 
-          {cita && porAtender && (
+          {cita && correoAutomatico && (porAtender || cita.canceladaPorPacienteEn) && (
+            <BloqueConfirmacion cita={cita} clinica={sesion?.clinicaNombre} correoAutomatico={correoAutomatico} />
+          )}
+
+          {cita && porAtender && !correoAutomatico && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-carton/60 px-3 py-2">
               <span className="text-xs text-muted-foreground">Recordale la cita por WhatsApp</span>
               <WhatsAppBoton

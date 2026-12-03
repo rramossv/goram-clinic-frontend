@@ -36,6 +36,8 @@ const ActividadPage = perezosa(() => import('@/pages/ActividadPage'), 'Actividad
 const FarmaciasPage = perezosa(() => import('@/pages/FarmaciasPage'), 'FarmaciasPage')
 const AtencionPage = perezosa(() => import('@/pages/AtencionPage'), 'AtencionPage')
 const VerificarRecetaPage = perezosa(() => import('@/pages/VerificarRecetaPage'), 'VerificarRecetaPage')
+const AgendarPage = perezosa(() => import('@/pages/AgendarPage'), 'AgendarPage')
+const MiCitaPage = perezosa(() => import('@/pages/MiCitaPage'), 'MiCitaPage')
 const ImprimirRecetaPage = perezosa(() => import('@/pages/ImpresionPages'), 'ImprimirRecetaPage')
 const ImprimirReferenciaMedicaPage = perezosa(() => import('@/pages/ImpresionPages'), 'ImprimirReferenciaMedicaPage')
 const ImprimirConstanciaPage = perezosa(() => import('@/pages/ImpresionPages'), 'ImprimirConstanciaPage')
@@ -64,6 +66,8 @@ function App() {
         <Route path="/terminos" element={<TerminosPage />} />
         <Route path="/privacidad" element={<PrivacidadPage />} />
         <Route path="/verificar/:codigo" element={<VerificarRecetaPage />} />
+        <Route path="/agendar/:slug" element={<AgendarPage />} />
+        <Route path="/cita/:token" element={<MiCitaPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/activar" element={<ActivarPage />} />
           <Route path="/pago-wompi" element={<PagoWompiPage />} />

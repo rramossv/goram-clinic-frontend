@@ -44,6 +44,15 @@ export interface CitaResponse {
   llegadaEn: string | null
   atencionInicioEn: string | null
   creadoEn: string
+  /** CLINICA (la agendo el personal) o EN_LINEA (el paciente, desde el enlace publico) */
+  origen: 'CLINICA' | 'EN_LINEA'
+  pacienteTelefono: string | null
+  pacienteEmail: string | null
+  /** arma el enlace /cita/{token} donde el paciente confirma o cancela */
+  tokenPaciente: string
+  confirmacionEnviadaEn: string | null
+  confirmadaPorPacienteEn: string | null
+  canceladaPorPacienteEn: string | null
 }
 
 /** Estados en que la cita todavia espera ser atendida. */
@@ -264,6 +273,7 @@ export interface PlanResponse {
   limiteUsuarios: number | null
   limitePacientes: number | null
   limiteDoctores: number | null
+  incluyeAgendaEnLinea: boolean
 }
 
 export interface ServicioResponse {
@@ -291,4 +301,63 @@ export interface FarmaciaResponse {
   nombre: string
   url: string
   urlBusqueda: string | null
+}
+
+/** Agenda en linea (planes Clinica y Clinica Plus). */
+export interface MedicoAgenda {
+  id: string
+  nombre: string
+  especialidad: string | null
+  /** franjas de horario configuradas; 0 = no aparece en la agenda publica */
+  franjas: number
+}
+
+export interface AgendaEnLineaConfig {
+  planIncluye: boolean
+  activa: boolean
+  slug: string | null
+  slugSugerido: string
+  duracionMinutos: number
+  enlace: string | null
+  medicos: MedicoAgenda[]
+}
+
+export interface AgendaPublica {
+  clinica: string
+  logo: string | null
+  telefono: string | null
+  direccion: string | null
+  duracionMinutos: number
+  medicos: MedicoAgenda[]
+}
+
+export interface DiaDisponible {
+  /** "2026-12-08" */
+  fecha: string
+  horas: string[]
+}
+
+export interface ReservaHecha {
+  token: string
+  fechaHora: string
+  duracionMinutos: number
+  doctor: string
+  clinica: string
+  direccion: string | null
+  telefonoClinica: string | null
+  email: string
+}
+
+export interface CitaDelPaciente {
+  paciente: string
+  clinica: string
+  logo: string | null
+  direccion: string | null
+  telefonoClinica: string | null
+  doctor: string
+  fechaHora: string
+  duracionMinutos: number
+  estado: string
+  puedeResponder: boolean
+  confirmadaEn: string | null
 }

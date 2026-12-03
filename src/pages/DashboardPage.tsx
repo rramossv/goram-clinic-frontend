@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { useAgendaEnLinea } from '@/lib/agenda-en-linea'
+import { BotonConfirmarWhatsApp, ChipConfirmacion, ChipEnLinea } from '@/components/agenda/confirmacion-cita'
 import { Link, useNavigate } from 'react-router-dom'
 import { esConsultorio, etiquetaRol, puede, useAuth } from '@/lib/auth-context'
 import { CitaFormDialog } from '@/components/agenda/cita-form-dialog'
@@ -93,6 +95,8 @@ export function DashboardPage() {
   const [, setReloj] = useState(0)
   const navigate = useNavigate()
   const clinico = puede(sesion, 'clinico')
+  const agendaEnLinea = useAgendaEnLinea()
+  const correoAutomatico = agendaEnLinea?.planIncluye ?? false
 
   // los minutos de espera se actualizan solos
   useEffect(() => {
@@ -156,6 +160,8 @@ export function DashboardPage() {
   const minutosEspera = (c: CitaResponse) => (c.llegadaEn ? Math.max(0, Math.round((ahora - new Date(c.llegadaEn).getTime()) / 60000)) : 0)
   const maxEspera = enEspera.reduce((m, c) => Math.max(m, minutosEspera(c)), 0)
   const mes = new Date().toLocaleDateString('es-SV', { month: 'long' })
+  // citas de hoy que siguen sin confirmar: el doctor puede escribirles por WhatsApp
+  const porConfirmar = citasHoy.filter((c) => c.estado === 'PROGRAMADA' && new Date(c.fechaHora).getTime() > ahora)
 
   return (
     <div className="flex flex-col gap-6 lg:gap-8">
@@ -302,6 +308,8 @@ export function DashboardPage() {
                               Espera {minutosEspera(cita)} min
                             </span>
                           )}
+                          {cita.origen === 'EN_LINEA' && <ChipEnLinea />}
+                          {correoAutomatico && cita.estado === 'PROGRAMADA' && <ChipConfirmacion cita={cita} />}
                           {cita.estado !== 'PROGRAMADA' && <EstadoChip estado={cita.estado} />}
                           {['PROGRAMADA', 'CONFIRMADA'].includes(cita.estado) && (
                             <Button
@@ -338,6 +346,31 @@ export function DashboardPage() {
           </Seccion>
 
           <div className="flex flex-col gap-8">
+            {correoAutomatico && porConfirmar.length > 0 && (
+              <Seccion titulo="Por confirmar hoy">
+                <div className="flex flex-col rounded-lg border bg-card">
+                  <p className="border-b px-4 py-3 text-sm text-muted-foreground">
+                    {porConfirmar.some((c) => c.confirmacionEnviadaEn)
+                      ? 'Les enviamos el correo de confirmación y aún no responden. Escríbales para no perder el espacio.'
+                      : 'Desde las 7:00 a. m. les pedimos confirmar por correo. Si no tienen correo, escríbales por WhatsApp.'}
+                  </p>
+                  <ul className="divide-y">
+                    {porConfirmar.map((c) => (
+                      <li key={c.id} className="flex flex-col gap-2 px-4 py-3">
+                        <button type="button" onClick={() => setCitaDetalle(c)} className="flex items-center justify-between gap-3 text-left">
+                          <span className="min-w-0">
+                            <span className="block truncate font-medium text-tinta">{c.pacienteNombre}</span>
+                            <span className="text-sm text-muted-foreground">{hora(c.fechaHora)}</span>
+                          </span>
+                          <ChipConfirmacion cita={c} className="shrink-0" />
+                        </button>
+                        <BotonConfirmarWhatsApp cita={c} clinica={sesion?.clinicaNombre} etiqueta="Pedir confirmación" />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Seccion>
+            )}
             {sinCerrar.length > 0 && (
               <Seccion titulo="Citas sin cerrar">
                 <div className="flex flex-col rounded-lg border bg-card">

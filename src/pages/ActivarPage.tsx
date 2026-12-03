@@ -17,6 +17,7 @@ function incluye(p: PlanResponse) {
     p.limiteUsuarios === null ? 'Usuarios sin límite' : `${p.limiteUsuarios} usuarios en total`,
     'Agenda, expedientes, consultas y recetas con QR',
     'Dictado de consultas y avisos en su teléfono',
+    ...(p.incluyeAgendaEnLinea ? ['Agenda en línea: sus pacientes se agendan y confirman solos'] : []),
   ]
 }
 

@@ -289,6 +289,7 @@ function caracteristicas(plan: PlanResponse) {
     plan.limiteDoctores === null ? 'Médicos ilimitados' : plan.limiteDoctores === 1 ? '1 médico' : `Hasta ${plan.limiteDoctores} médicos`,
     plan.limiteUsuarios === null ? 'Usuarios ilimitados' : `${plan.limiteUsuarios} usuarios en total`,
     plan.limitePacientes === null ? 'Pacientes ilimitados' : `Hasta ${plan.limitePacientes} pacientes`,
+    ...(plan.incluyeAgendaEnLinea ? ['Agenda en línea: sus pacientes se agendan y confirman solos'] : []),
   ]
 }
 
