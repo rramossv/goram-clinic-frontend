@@ -53,6 +53,17 @@ interface Resumen {
   ingresoMensual: number
   nuevasEsteMes: number
   cobradoEsteMes: number
+  /** gastos de operar GoRam al mes (los anuales repartidos en 12) */
+  gastoMensual: number
+  gananciaMensual: number
+}
+
+interface Gasto {
+  id: string
+  concepto: string
+  monto: number
+  frecuencia: 'MENSUAL' | 'ANUAL'
+  alMes: number
 }
 
 interface PagoAdmin {
@@ -65,6 +76,9 @@ interface PagoAdmin {
 }
 
 type Filtro = 'todas' | 'activas' | 'cobrar' | 'suspendidas'
+
+/** la cuenta de demostracion (DemoSeedService.EMAIL): el resumen no la cuenta */
+const CORREO_DEMO = 'consultorio.demo@goram.sv'
 
 const dinero = (n: number) => `$${Number(n).toLocaleString('es-SV', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const fecha = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('es-SV', { day: 'numeric', month: 'short', year: 'numeric' }) : '—')
@@ -174,21 +188,32 @@ export function AdminPage() {
           <p className="mt-1 text-sm text-muted-foreground">Quién está activo, quién debe y cuánto entra cada mes.</p>
         </div>
 
-        {/* resumen como libro contable: una sola franja, sin tarjetas de metricas */}
-        <dl className="grid grid-cols-2 divide-x divide-y overflow-hidden rounded-lg border bg-card sm:grid-cols-4 sm:divide-y-0">
-          {[
-            ['Ingreso mensual recurrente', resumen ? dinero(resumen.ingresoMensual) : null, 'Suma de los planes al día'],
-            ['Cobrado este mes', resumen ? dinero(resumen.cobradoEsteMes) : null, 'Pagos recibidos desde el día 1'],
-            ['Clínicas al día', resumen ? `${resumen.activas} de ${resumen.clinicas}` : null, `${resumen?.nuevasEsteMes ?? 0} nuevas este mes`],
-            ['Por cobrar', resumen ? String(resumen.porCobrar) : null, 'Sin pagar o con el pago vencido'],
-          ].map(([titulo, valor, detalle]) => (
-            <div key={titulo} className="px-4 py-3.5 sm:px-5">
+        {/* resumen como libro contable: una sola franja, sin tarjetas de metricas. Sin la cuenta demo. */}
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-3">
+          {(
+            [
+              ['Entra cada mes', resumen ? dinero(resumen.ingresoMensual) : null, 'Suma de las mensualidades al día', null],
+              ['Gastos del mes', resumen ? dinero(resumen.gastoMensual) : null, 'Servidor, dominio y demás (los anuales ÷ 12)', null],
+              [
+                'Ganancia del mes',
+                resumen ? dinero(resumen.gananciaMensual) : null,
+                'Lo que entra menos los gastos',
+                resumen ? (resumen.gananciaMensual >= 0 ? 'text-exito' : 'text-destructive') : null,
+              ],
+              ['Cobrado este mes', resumen ? dinero(resumen.cobradoEsteMes) : null, 'Pagos recibidos desde el día 1', null],
+              ['Clínicas al día', resumen ? `${resumen.activas} de ${resumen.clinicas}` : null, `${resumen?.nuevasEsteMes ?? 0} nuevas este mes`, null],
+              ['Por cobrar', resumen ? String(resumen.porCobrar) : null, 'Sin pagar o con el pago vencido', null],
+            ] as const
+          ).map(([titulo, valor, detalle, tono]) => (
+            <div key={titulo} className="bg-card px-4 py-3.5 sm:px-5">
               <dt className="text-xs font-medium text-muted-foreground">{titulo}</dt>
-              <dd className="mt-1 text-xl font-semibold text-tinta tabular-nums">{valor ?? <Skeleton className="h-7 w-24" />}</dd>
+              <dd className={cn('mt-1 text-xl font-semibold text-tinta tabular-nums', tono)}>{valor ?? <Skeleton className="h-7 w-24" />}</dd>
               <dd className="mt-0.5 text-xs text-muted-foreground">{detalle}</dd>
             </div>
           ))}
         </dl>
+
+        <GastosSeccion onCambio={() => apiFetch<Resumen>('/api/v1/admin/resumen').then(setResumen).catch(() => {})} />
 
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap gap-1 rounded-lg bg-muted p-1" role="tablist" aria-label="Filtrar clínicas">
@@ -235,6 +260,9 @@ export function AdminPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="truncate font-semibold text-tinta">{c.nombre}</p>
+                      {c.adminEmail === CORREO_DEMO && (
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">Demo · no cuenta en las cifras</span>
+                      )}
                       <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset', TONOS[e.tono])}>
                         {e.tono === 'exito' ? <CheckCircle2 className="size-3" /> : e.tono === 'aviso' ? <Clock className="size-3" /> : <Ban className="size-3" />}
                         {e.etiqueta}
@@ -418,6 +446,156 @@ export function AdminPage() {
         </DialogContent>
       </Dialog>
     </div>
+  )
+}
+
+const FRECUENCIA = { MENSUAL: 'al mes', ANUAL: 'al año' } as const
+
+/** Gastos de operar GoRam (servidor, dominio...): se restan del ingreso para la ganancia del mes. */
+function GastosSeccion({ onCambio }: { onCambio: () => void }) {
+  const [gastos, setGastos] = useState<Gasto[] | null>(null)
+  const [abierto, setAbierto] = useState(false)
+  const [editando, setEditando] = useState<string | null>(null)
+  const [concepto, setConcepto] = useState('')
+  const [monto, setMonto] = useState('')
+  const [frecuencia, setFrecuencia] = useState<Gasto['frecuencia']>('MENSUAL')
+  const [enviando, setEnviando] = useState(false)
+
+  async function cargar() {
+    try {
+      setGastos(await apiFetch<Gasto[]>('/api/v1/admin/gastos'))
+    } catch {
+      setGastos([])
+    }
+  }
+
+  useEffect(() => {
+    cargar()
+  }, [])
+
+  function limpiar() {
+    setEditando(null)
+    setConcepto('')
+    setMonto('')
+    setFrecuencia('MENSUAL')
+  }
+
+  function editar(g: Gasto) {
+    setEditando(g.id)
+    setConcepto(g.concepto)
+    setMonto(Number(g.monto).toFixed(2))
+    setFrecuencia(g.frecuencia)
+  }
+
+  async function guardar(e: FormEvent) {
+    e.preventDefault()
+    setEnviando(true)
+    try {
+      const body = { concepto: concepto.trim(), monto: Number(monto), frecuencia }
+      if (editando) await apiFetch(`/api/v1/admin/gastos/${editando}`, { method: 'PUT', body })
+      else await apiFetch('/api/v1/admin/gastos', { method: 'POST', body })
+      toast.success(editando ? 'Gasto actualizado' : 'Gasto agregado')
+      limpiar()
+      await cargar()
+      onCambio()
+    } catch (err) {
+      toast.error(err instanceof ApiRequestError ? (err.body?.message ?? 'No se pudo guardar el gasto') : 'No hay conexión con el servidor')
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  async function borrar(g: Gasto) {
+    if (!window.confirm(`¿Quitar "${g.concepto}" de los gastos?`)) return
+    try {
+      await apiFetch(`/api/v1/admin/gastos/${g.id}`, { method: 'DELETE' })
+      if (editando === g.id) limpiar()
+      await cargar()
+      onCambio()
+    } catch {
+      toast.error('No se pudo quitar el gasto')
+    }
+  }
+
+  const total = (gastos ?? []).reduce((s, g) => s + Number(g.alMes), 0)
+
+  return (
+    <section className="rounded-lg border bg-card">
+      <button
+        type="button"
+        onClick={() => setAbierto((a) => !a)}
+        aria-expanded={abierto}
+        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left sm:px-5"
+      >
+        <span>
+          <span className="font-semibold text-tinta">Gastos del sistema</span>
+          <span className="ml-2 text-sm text-muted-foreground">
+            {gastos ? `${gastos.length} ${gastos.length === 1 ? 'gasto' : 'gastos'} · ${dinero(total)} al mes` : 'Cargando…'}
+          </span>
+        </span>
+        <span className="text-sm font-medium text-primary">{abierto ? 'Ocultar' : 'Ver y editar'}</span>
+      </button>
+
+      {abierto && (
+        <div className="flex flex-col gap-4 border-t px-4 py-4 sm:px-5">
+          {gastos && gastos.length > 0 && (
+            <ul className="flex flex-col divide-y">
+              {gastos.map((g) => (
+                <li key={g.id} className={cn('flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5', editando === g.id && 'opacity-60')}>
+                  <span className="min-w-0 flex-1 font-medium text-tinta">{g.concepto}</span>
+                  <span className="text-sm text-muted-foreground tabular-nums">
+                    {dinero(g.monto)} {FRECUENCIA[g.frecuencia]}
+                    {g.frecuencia === 'ANUAL' && <> · {dinero(g.alMes)} al mes</>}
+                  </span>
+                  <span className="flex gap-1">
+                    <Button size="sm" variant="ghost" onClick={() => editar(g)}>
+                      Editar
+                    </Button>
+                    <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => borrar(g)}>
+                      Quitar
+                    </Button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {gastos?.length === 0 && <p className="text-sm text-muted-foreground">Todavía no hay gastos registrados.</p>}
+
+          <form onSubmit={guardar} className="grid gap-3 rounded-md bg-muted/50 p-3 sm:grid-cols-[minmax(0,1fr)_8rem_9rem_auto] sm:items-end">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="gasto-concepto">{editando ? 'Editar gasto' : 'Nuevo gasto'}</Label>
+              <Input id="gasto-concepto" value={concepto} onChange={(e) => setConcepto(e.target.value)} placeholder="Ej. Servidor, dominio, Brevo…" maxLength={120} required />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="gasto-monto">Monto ($)</Label>
+              <Input id="gasto-monto" type="number" inputMode="decimal" min="0" step="0.01" value={monto} onChange={(e) => setMonto(e.target.value)} required />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="gasto-frecuencia">Se paga</Label>
+              <select
+                id="gasto-frecuencia"
+                value={frecuencia}
+                onChange={(e) => setFrecuencia(e.target.value as Gasto['frecuencia'])}
+                className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+              >
+                <option value="MENSUAL">Cada mes</option>
+                <option value="ANUAL">Cada año</option>
+              </select>
+            </div>
+            <div className="flex gap-2">
+              {editando && (
+                <Button type="button" variant="ghost" onClick={limpiar}>
+                  Cancelar
+                </Button>
+              )}
+              <Button type="submit" disabled={enviando}>
+                {editando ? 'Guardar' : 'Agregar'}
+              </Button>
+            </div>
+          </form>
+        </div>
+      )}
+    </section>
   )
 }
 
