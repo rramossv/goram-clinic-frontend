@@ -104,10 +104,10 @@ export function MiCitaPage() {
 
               <div className="px-5 pb-5 pt-5">
                 {!confirmada && !cancelada && <p className="text-sm text-muted-foreground">Hola, {cita.paciente}. Estos son los datos de su cita:</p>}
-                <p className={`mt-1 text-xl font-semibold text-tinta ${cancelada ? 'line-through decoration-1 opacity-60' : ''}`}>{diaLargoSV(cita.fechaHora)}</p>
+                <p className={`mt-1 text-xl font-semibold text-tinta ${cancelada ? 'line-through decoration-1 opacity-60' : ''}`}>{diaLargoSV(cita.fechaHora, cita.zonaHoraria)}</p>
                 <p className="mt-1 flex items-center gap-1.5 text-[15px] text-tinta">
                   <Clock className="size-4 text-muted-foreground" />
-                  {horaSV(cita.fechaHora)} · {cita.doctor}
+                  {horaSV(cita.fechaHora, cita.zonaHoraria)} · {cita.doctor}
                 </p>
                 {cita.direccion && (
                   <p className="mt-2 flex items-start gap-1.5 text-sm text-muted-foreground">

@@ -2,11 +2,12 @@
 // Web) con el mensaje ya escrito; el consultorio solo toca "Enviar".
 
 /** "7123-4567" -> "50371234567" (con el codigo del pais de la clinica). Numeros extranjeros se usan tal cual (con su codigo). */
-export function telefonoWhatsApp(telefono: string | null | undefined, prefijo = '503') {
+export function telefonoWhatsApp(telefono: string | null | undefined, prefijo = '503', digitosLocales = 8) {
   if (!telefono) return null
   const digitos = telefono.replace(/\D/g, '')
-  if (digitos.length === 8) return `${prefijo}${digitos}`
+  if (digitos.length === digitosLocales) return `${prefijo}${digitos}`
   if (digitos.length === 11 && /^50[2-7]/.test(digitos)) return digitos
+  if (digitos.length === 12 && digitos.startsWith('52')) return digitos
   return digitos.length >= 10 ? digitos : null
 }
 

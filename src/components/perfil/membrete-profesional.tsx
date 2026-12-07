@@ -16,6 +16,8 @@ export function MembreteProfesional() {
   const pais = usePais()
   const [especialidad, setEspecialidad] = useState('')
   const [jvpm, setJvpm] = useState('')
+  const [institucion, setInstitucion] = useState('')
+  const [cedulaEsp, setCedulaEsp] = useState('')
   const [firma, setFirma] = useState<string | null>(null)
   const [sello, setSello] = useState<string | null>(null)
   const [dibujando, setDibujando] = useState(false)
@@ -45,6 +47,8 @@ export function MembreteProfesional() {
         setPerfil(p)
         setEspecialidad(p.especialidad ?? '')
         setJvpm(p.jvpm ?? '')
+        setInstitucion(p.institucionTitulo ?? '')
+        setCedulaEsp(p.cedulaEspecialidad ?? '')
         setFirma(p.firmaImagen)
         setSello(p.selloImagen)
       })
@@ -73,7 +77,7 @@ export function MembreteProfesional() {
     try {
       const p = await apiFetch<PerfilProfesional>('/api/v1/usuarios/me/perfil-profesional', {
         method: 'PUT',
-        body: { especialidad: especialidad.trim() || null, jvpm: jvpm.trim() || null, firmaImagen: firma, selloImagen: sello },
+        body: { especialidad: especialidad.trim() || null, jvpm: jvpm.trim() || null, firmaImagen: firma, selloImagen: sello, institucionTitulo: institucion.trim() || null, cedulaEspecialidad: cedulaEsp.trim() || null },
       })
       setPerfil(p)
       toast.success('Membrete guardado; ya sale en sus recetas y constancias')
@@ -87,7 +91,8 @@ export function MembreteProfesional() {
   if (!perfil) return <Skeleton className="h-72 w-full" />
 
   const cambios =
-    especialidad.trim() !== (perfil.especialidad ?? '') || jvpm.trim() !== (perfil.jvpm ?? '') || firma !== perfil.firmaImagen || sello !== perfil.selloImagen
+    especialidad.trim() !== (perfil.especialidad ?? '') || jvpm.trim() !== (perfil.jvpm ?? '') || firma !== perfil.firmaImagen || sello !== perfil.selloImagen ||
+    institucion.trim() !== (perfil.institucionTitulo ?? '') || cedulaEsp.trim() !== (perfil.cedulaEspecialidad ?? '')
 
   return (
     <form onSubmit={guardar} className="grid gap-6 rounded-lg border bg-card p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -110,8 +115,22 @@ export function MembreteProfesional() {
             placeholder="Ej. 12345 o PEDIAT-671-1"
             className="max-w-64 uppercase"
           />
-          <p className="text-xs text-muted-foreground">Tal como aparece en su carné: solo números o con letras de especialidad.</p>
+          <p className="text-xs text-muted-foreground">
+            {pais.nom004 ? 'Número de cédula profesional expedida por la SEP (DGP).' : 'Tal como aparece en su carné: solo números o con letras de especialidad.'}
+          </p>
         </div>
+        {pais.nom004 && (
+          <>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="institucion">Institución que expidió el título</Label>
+              <Input id="institucion" maxLength={200} value={institucion} onChange={(e) => setInstitucion(e.target.value)} placeholder="Ej. Universidad Nacional Autónoma de México" />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="cedulaEsp">Cédula de especialidad (si aplica)</Label>
+              <Input id="cedulaEsp" maxLength={30} value={cedulaEsp} onChange={(e) => setCedulaEsp(e.target.value)} className="max-w-64" />
+            </div>
+          </>
+        )}
 
         <div className="flex flex-col gap-2">
           <Label>Firma</Label>
@@ -185,6 +204,8 @@ export function MembreteProfesional() {
               <p className="text-[13px] font-semibold">{perfil.nombre}</p>
               {especialidad.trim() && <p className="text-slate-600">{especialidad}</p>}
               {jvpm.trim() && <p className="text-slate-600">{registroMedico(pais, jvpm)}</p>}
+              {pais.nom004 && cedulaEsp.trim() && <p className="text-slate-600">Céd. esp. {cedulaEsp}</p>}
+              {pais.nom004 && institucion.trim() && <p className="text-slate-600">{institucion}</p>}
             </div>
           </div>
           <div className="my-6 flex flex-col gap-1.5">

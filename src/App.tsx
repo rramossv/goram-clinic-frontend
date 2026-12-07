@@ -43,6 +43,7 @@ const ImprimirReferenciaMedicaPage = perezosa(() => import('@/pages/ImpresionPag
 const ImprimirConstanciaPage = perezosa(() => import('@/pages/ImpresionPages'), 'ImprimirConstanciaPage')
 const ImprimirIncapacidadPage = perezosa(() => import('@/pages/ImpresionPages'), 'ImprimirIncapacidadPage')
 const ImprimirFacturaPage = perezosa(() => import('@/pages/ImpresionPages'), 'ImprimirFacturaPage')
+const ImprimirConsentimientoPage = perezosa(() => import('@/pages/ImpresionPages'), 'ImprimirConsentimientoPage')
 
 /** Mientras baja una pantalla: la marca respirando, sin saltos de diseño. */
 function Cargando() {
@@ -78,6 +79,7 @@ function App() {
           <Route path="/imprimir/constancia/:citaId" element={<ImprimirConstanciaPage />} />
           <Route path="/imprimir/incapacidad/:citaId" element={<ImprimirIncapacidadPage />} />
           <Route path="/imprimir/factura/:facturaId" element={<ImprimirFacturaPage />} />
+          <Route path="/imprimir/consentimiento/:pacienteId/:id" element={<ImprimirConsentimientoPage />} />
           <Route element={<AppLayout />}>
             <Route path="/panel" element={<DashboardPage />} />
             <Route path="/pacientes" element={<PacientesPage />} />

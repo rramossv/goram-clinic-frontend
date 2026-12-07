@@ -13,6 +13,8 @@ export interface PacienteResponse {
   medicamentosActuales: string | null
   activo: boolean
   creadoEn: string
+  /** Mexico (NOM-004): padre, madre o tutor del menor */
+  tutorNombre?: string | null
 }
 
 export interface UsuarioResumen {
@@ -122,6 +124,17 @@ export interface ConsultaResponse extends SignosVitales {
   codigoVerificacion: string
   creadoEn: string
   actualizadoEn: string | null
+  pronostico?: string | null
+  /** nota firmada: ya no se edita, solo se agregan notas aclaratorias */
+  firmadaEn?: string | null
+  aclaraciones?: NotaAclaratoria[]
+}
+
+export interface NotaAclaratoria {
+  id: string
+  texto: string
+  autorNombre: string | null
+  creadaEn: string
 }
 
 export interface PlantillaConsultaDatos {
@@ -148,6 +161,9 @@ export interface PerfilProfesional {
   firmaImagen: string | null
   /** foto del sello del medico (PNG sin fondo) */
   selloImagen: string | null
+  /** Mexico: institucion que expidio el titulo */
+  institucionTitulo?: string | null
+  cedulaEspecialidad?: string | null
 }
 
 export interface VerificacionReceta {
@@ -297,6 +313,7 @@ export interface ClinicaResponse {
   logoImagen: string | null
   modoIva: 'INCLUIDO' | 'AGREGADO' | 'NO_APLICA'
   pais?: string | null
+  zonaHoraria?: string | null
 }
 
 export interface FarmaciaResponse {
@@ -333,6 +350,7 @@ export interface AgendaPublica {
   duracionMinutos: number
   medicos: MedicoAgenda[]
   pais?: string | null
+  zonaHoraria?: string | null
 }
 
 export interface DiaDisponible {
@@ -364,4 +382,5 @@ export interface CitaDelPaciente {
   estado: string
   puedeResponder: boolean
   confirmadaEn: string | null
+  zonaHoraria?: string | null
 }

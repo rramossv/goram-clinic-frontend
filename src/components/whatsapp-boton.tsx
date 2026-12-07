@@ -34,7 +34,7 @@ export function WhatsAppBoton({ pacienteId, mensaje, etiqueta = 'WhatsApp', vari
     setCargando(true)
     try {
       const paciente = await apiFetch<PacienteResponse>(`/api/v1/pacientes/${pacienteId}`)
-      const telefono = telefonoWhatsApp(paciente.telefono, pais.prefijo)
+      const telefono = telefonoWhatsApp(paciente.telefono, pais.prefijo, pais.digitosTelefono)
       if (!telefono) {
         ventana?.close()
         toast.error(`${paciente.nombre} no tiene un teléfono válido registrado. Agréguelo en su ficha.`)

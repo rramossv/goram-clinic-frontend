@@ -132,6 +132,21 @@ export function TerminosPage() {
           términos se rigen por las leyes de la República de El Salvador.
         </p>
       </section>
+      <section>
+        <h2>11. Clínicas fuera de El Salvador</h2>
+        <p>
+          GoRam Clinic también se ofrece a consultorios de Guatemala, Honduras, Nicaragua, Costa Rica, Panamá y México. Cada clínica es responsable
+          de cumplir la normativa sanitaria, fiscal y de protección de datos de su país, incluida la conservación de expedientes por el plazo que
+          esta exija.
+        </p>
+        <p>
+          <strong>México:</strong> el expediente incluye las secciones que pide la NOM-004-SSA3-2012 (historia clínica, notas médicas firmadas con
+          notas aclaratorias, y cartas de consentimiento informado con testigos). Estas herramientas ayudan a la clínica a integrar su expediente,
+          pero GoRam Clinic no está certificado bajo la NOM-024-SSA3-2012 ni registrado ante autoridades sanitarias, y no emite comprobantes CFDI
+          del SAT: los recibos del sistema son internos. Los medicamentos controlados deben prescribirse en el recetario especial autorizado por
+          COFEPRIS.
+        </p>
+      </section>
     </Documento>
   )
 }
@@ -220,6 +235,16 @@ export function PrivacidadPage() {
       <section>
         <h2>9. Cambios a este aviso</h2>
         <p>Si cambiamos este aviso de forma importante, lo informaremos dentro del sistema o por correo antes de que entre en vigor.</p>
+      </section>
+      <section>
+        <h2>10. Clínicas y pacientes de México</h2>
+        <p>
+          Para clínicas en México, este aviso se complementa con la Ley Federal de Protección de Datos Personales en Posesión de los Particulares. La
+          clínica es la responsable de los datos de sus pacientes y debe darles a conocer su propio aviso de privacidad; GoRam actúa como encargado.
+          Los datos de salud son datos sensibles y se tratan solo para prestar el servicio a la clínica. Los servidores se ubican fuera de México;
+          al contratar el servicio, la clínica acepta esa transferencia, necesaria para que el sistema funcione. Los derechos de acceso,
+          rectificación, cancelación y oposición (ARCO) se ejercen ante la clínica, y GoRam la apoya para atenderlos.
+        </p>
       </section>
     </Documento>
   )

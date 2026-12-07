@@ -2,7 +2,7 @@ import type { CitaResponse } from '@/types'
 import { cn } from '@/lib/utils'
 import { estadoConfirmacion, horaSV, mensajeConfirmacion, type EstadoConfirmacion } from '@/lib/agenda-en-linea'
 import { enlaceWhatsApp, telefonoWhatsApp } from '@/lib/whatsapp'
-import { usePais } from '@/lib/pais'
+import { usePais, useZonaHoraria } from '@/lib/pais'
 import { Button } from '@/components/ui/button'
 import { IconoWhatsApp } from '@/components/whatsapp-boton'
 import { CheckCircle2, Globe, MailQuestion, MailX, Clock4, XCircle } from 'lucide-react'
@@ -46,13 +46,14 @@ export function BotonConfirmarWhatsApp({ cita, clinica, size = 'sm', etiqueta = 
   etiqueta?: string
 }) {
   const pais = usePais()
-  const telefono = telefonoWhatsApp(cita.pacienteTelefono, pais.prefijo)
+  const zona = useZonaHoraria()
+  const telefono = telefonoWhatsApp(cita.pacienteTelefono, pais.prefijo, pais.digitosTelefono)
   if (!telefono) {
     return <span className="text-xs text-muted-foreground">Sin WhatsApp registrado</span>
   }
   return (
     <Button size={size} variant="outline" asChild>
-      <a href={enlaceWhatsApp(telefono, mensajeConfirmacion({ cita, clinica }))} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+      <a href={enlaceWhatsApp(telefono, mensajeConfirmacion({ cita, clinica, zona }))} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
         <IconoWhatsApp className="size-4 text-[#1a9e55]" />
         {etiqueta}
       </a>
@@ -62,9 +63,10 @@ export function BotonConfirmarWhatsApp({ cita, clinica, size = 'sm', etiqueta = 
 
 /** Bloque del detalle de la cita: en que va la confirmacion y que hacer. */
 export function BloqueConfirmacion({ cita, clinica, correoAutomatico }: { cita: CitaResponse; clinica?: string | null; correoAutomatico: boolean }) {
+  const zona = useZonaHoraria()
   const estado = estadoConfirmacion(cita)
   if (estado === 'no-aplica') return null
-  const hora = (iso: string) => horaSV(iso)
+  const hora = (iso: string) => horaSV(iso, zona)
 
   const textos: Record<Exclude<EstadoConfirmacion, 'no-aplica'>, { icono: typeof CheckCircle2; tono: string; titulo: string; detalle?: string }> = {
     confirmada: {

@@ -27,6 +27,9 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { toast } from 'sonner'
+import { usePais } from '@/lib/pais'
+import { HistoriaClinica } from '@/components/expediente/historia-clinica'
+import { Consentimientos } from '@/components/expediente/consentimientos'
 import { ArrowLeft, CalendarPlus, ChevronRight, Droplet, MoreHorizontal, Pencil, Receipt, ShieldCheck, Stethoscope, UserCheck, UserX } from 'lucide-react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 
@@ -112,6 +115,7 @@ export function PacienteDetailPage() {
   const navigate = useNavigate()
   const { sesion } = useAuth()
   const accesoClinico = puede(sesion, 'clinico')
+  const pais = usePais()
   const [paciente, setPaciente] = useState<PacienteResponse | null>(null)
   const [citas, setCitas] = useState<CitaResponse[]>([])
   const [consultas, setConsultas] = useState<ConsultaResponse[]>([])
@@ -275,6 +279,8 @@ export function PacienteDetailPage() {
           <Dato etiqueta="Teléfono" valor={paciente.telefono} />
           <Dato etiqueta="Email" valor={paciente.email} />
           <Dato etiqueta="Dirección" valor={paciente.direccion} />
+          {pais.nom004 && paciente.documentoIdentidad && <Dato etiqueta="CURP" valor={paciente.documentoIdentidad} />}
+          {pais.nom004 && paciente.tutorNombre && <Dato etiqueta="Padre, madre o tutor" valor={paciente.tutorNombre} />}
         </div>
 
         <div className="flex min-w-0 flex-col gap-8">
@@ -299,7 +305,11 @@ export function PacienteDetailPage() {
             </Seccion>
           )}
 
+          {accesoClinico && pais.nom004 && <HistoriaClinica pacienteId={paciente.id} sexo={paciente.sexo} />}
+
           {accesoClinico && <Evolucion consultas={consultas} />}
+
+          {accesoClinico && pais.nom004 && <Consentimientos paciente={paciente} clinica={sesion?.clinicaNombre ?? 'esta clínica'} />}
 
           <Seccion titulo={accesoClinico ? 'Historial clínico' : 'Citas'}>
             <div className="rounded-lg border bg-card">

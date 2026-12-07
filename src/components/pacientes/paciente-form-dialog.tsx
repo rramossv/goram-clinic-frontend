@@ -29,6 +29,7 @@ interface PacienteFormValues {
   antecedentes: string
   tipoSangre: string
   medicamentosActuales: string
+  tutorNombre: string
 }
 
 const TIPOS_SANGRE = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-']
@@ -45,6 +46,7 @@ const VALORES_VACIOS: PacienteFormValues = {
   antecedentes: '',
   tipoSangre: '',
   medicamentosActuales: '',
+  tutorNombre: '',
 }
 
 function pacienteAFormulario(paciente: PacienteResponse): PacienteFormValues {
@@ -60,6 +62,7 @@ function pacienteAFormulario(paciente: PacienteResponse): PacienteFormValues {
     antecedentes: paciente.antecedentes ?? '',
     tipoSangre: paciente.tipoSangre ?? '',
     medicamentosActuales: paciente.medicamentosActuales ?? '',
+    tutorNombre: paciente.tutorNombre ?? '',
   }
 }
 
@@ -101,6 +104,7 @@ export function PacienteFormDialog({ open, onOpenChange, paciente, onGuardado }:
       antecedentes: valores.antecedentes || null,
       tipoSangre: valores.tipoSangre || null,
       medicamentosActuales: valores.medicamentosActuales || null,
+      tutorNombre: valores.tutorNombre || null,
     }
 
     try {
@@ -149,9 +153,18 @@ export function PacienteFormDialog({ open, onOpenChange, paciente, onGuardado }:
               <Input
                 id="documento"
                 value={valores.documentoIdentidad}
-                onChange={(e) => actualizar('documentoIdentidad', e.target.value)}
+                placeholder={pais.documentoEjemplo ? `Ej. ${pais.documentoEjemplo}` : undefined}
+                maxLength={pais.nom004 ? 18 : undefined}
+                className={pais.nom004 ? 'uppercase' : undefined}
+                onChange={(e) => actualizar('documentoIdentidad', pais.nom004 ? e.target.value.toUpperCase() : e.target.value)}
               />
             </div>
+            {pais.nom004 && (
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="tutorNombre">Padre, madre o tutor (menores)</Label>
+                <Input id="tutorNombre" value={valores.tutorNombre} onChange={(e) => actualizar('tutorNombre', e.target.value)} />
+              </div>
+            )}
             <div className="flex flex-col gap-2">
               <Label htmlFor="fechaNacimiento">Fecha de nacimiento</Label>
               <Input

@@ -132,9 +132,22 @@ function Membrete({ clinica, medico, derecha, compacto }: { clinica: ClinicaResp
             <p className={cn('font-semibold', compacto ? 'text-[12px]' : 'text-base')}>{medico.nombre}</p>
             {medico.especialidad && <p className="text-slate-600">{medico.especialidad}</p>}
             {medico.jvpm && <p className="text-slate-600">{registroMedico(pais, medico.jvpm)}</p>}
+            {pais.nom004 && medico.cedulaEspecialidad && <p className="text-slate-600">Céd. esp. {medico.cedulaEspecialidad}</p>}
+            {pais.nom004 && medico.institucionTitulo && <p className="text-slate-600">{medico.institucionTitulo}</p>}
           </div>
         ))}
     </header>
+  )
+}
+
+/** Mexico: los psicotropicos y estupefacientes (grupos I-III) no van en receta simple. */
+function AvisoControladosMX({ compacto }: { compacto?: boolean }) {
+  const pais = usePais()
+  if (!pais.nom004) return null
+  return (
+    <p className={cn('text-[0.8em] text-slate-500', compacto ? 'mt-2' : 'mt-4')}>
+      Medicamentos controlados (grupos I a III): se prescriben en el recetario especial con código de barras autorizado por COFEPRIS, no en esta receta.
+    </p>
   )
 }
 
@@ -394,6 +407,7 @@ export function ImprimirRecetaPage() {
             {c.proximoControl && (
               <p className={cn('font-semibold', media ? 'mt-2' : 'mt-4')}>Próximo control: {fechaLarga(c.proximoControl)}</p>
             )}
+            <AvisoControladosMX compacto={media} />
           </section>
 
           <footer className={cn('flex items-end justify-between gap-4', media ? 'mt-4' : 'mt-10')}>
@@ -748,6 +762,87 @@ export function ImprimirFacturaPage() {
             ) : (
               <p>Documento interno de control. No es un comprobante con validez fiscal ante el Ministerio de Hacienda.</p>
             )}
+          </footer>
+        </div>
+      )}
+    </Hoja>
+  )
+}
+
+// ---------- consentimiento informado (Mexico, NOM-004) ----------
+
+interface ConsentimientoImpreso {
+  id: string
+  pacienteNombre: string
+  medicoNombre: string | null
+  titulo: string
+  contenido: string
+  firmanteNombre: string
+  firmanteParentesco: string | null
+  firmaFirmante: string
+  testigo1Nombre: string | null
+  testigo1Firma: string | null
+  testigo2Nombre: string | null
+  testigo2Firma: string | null
+  creadoEn: string
+}
+
+function LineaFirma({ firma, nombre, rol }: { firma: string | null; nombre: string | null; rol: string }) {
+  return (
+    <div className="flex flex-col items-center text-center">
+      <div className="flex h-16 items-end">{firma && <img src={firma} alt="" className="max-h-16 w-auto" />}</div>
+      <div className="w-full border-t border-slate-400 pt-1">
+        <p className="font-semibold">{nombre || ' '}</p>
+        <p className="text-[0.85em] text-slate-500">{rol}</p>
+      </div>
+    </div>
+  )
+}
+
+export function ImprimirConsentimientoPage() {
+  const { pacienteId, id } = useParams<{ pacienteId: string; id: string }>()
+  const [datos, setDatos] = useState<{ c: ConsentimientoImpreso; clinica: ClinicaResponse } | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    Promise.all([
+      apiFetch<ConsentimientoImpreso>(`/api/v1/pacientes/${pacienteId}/consentimientos/${id}`),
+      apiFetch<ClinicaResponse>('/api/v1/clinica'),
+    ])
+      .then(([c, clinica]) => setDatos({ c, clinica }))
+      .catch(() => setError('No se pudo cargar el consentimiento'))
+  }, [pacienteId, id])
+
+  const c = datos?.c
+  return (
+    <Hoja listo={datos !== null} error={error} titulo={c ? `${c.titulo} - ${c.pacienteNombre}` : 'Consentimiento informado'}>
+      {datos && c && (
+        <div className="flex min-h-[9.6in] flex-col print:min-h-[9.7in]">
+          <Membrete clinica={datos.clinica} derecha={<p className="text-right text-slate-600">{fechaLarga(c.creadoEn)}</p>} />
+          <h1 className="mt-10 text-center text-base font-bold tracking-[0.15em] uppercase" style={{ color: AZUL }}>
+            {c.titulo}
+          </h1>
+          <p className="mt-6">
+            <span className="text-slate-500">Paciente: </span>
+            <span className="font-semibold">{c.pacienteNombre}</span>
+            {c.medicoNombre && (
+              <>
+                <span className="text-slate-500"> · Médico: </span>
+                {c.medicoNombre}
+              </>
+            )}
+          </p>
+          <div className="mt-6 flex-1 text-[14px] leading-7 whitespace-pre-wrap" style={{ textAlign: 'justify' }}>
+            {c.contenido}
+          </div>
+          <footer className="mt-12 flex flex-col gap-10">
+            <div className="mx-auto w-72">
+              <LineaFirma firma={c.firmaFirmante} nombre={c.firmanteNombre} rol={c.firmanteParentesco ? `Firma (${c.firmanteParentesco})` : 'Firma del paciente'} />
+            </div>
+            <div className="grid grid-cols-2 gap-12">
+              <LineaFirma firma={c.testigo1Firma} nombre={c.testigo1Nombre} rol="Testigo" />
+              <LineaFirma firma={c.testigo2Firma} nombre={c.testigo2Nombre} rol="Testigo" />
+            </div>
           </footer>
         </div>
       )}

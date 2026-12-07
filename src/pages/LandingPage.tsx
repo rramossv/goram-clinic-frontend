@@ -67,6 +67,7 @@ const PREGUNTAS = [
   ['¿Cómo funciona la receta con código QR?', 'Cada receta sale con su logo, su J.V.P.M., su firma y un código único. La farmacia lo escanea y confirma que la receta es auténtica, quién la firmó y qué medicamentos indica.'],
   ['¿Puedo tener asistente o varios médicos?', 'Sí. Su asistente o recepcionista tiene su propio usuario, y en los planes Clínica puede sumar varios médicos, cada uno con su agenda.'],
   ['¿Puedo cambiar de plan después?', 'Sí, desde la sección Suscripción, cuando lo necesite. Si baja a un plan más pequeño, el sistema le avisa si tiene más usuarios activos de los que ese plan permite.'],
+  ['¿Funciona fuera de El Salvador?', 'Sí. También en Guatemala, Honduras, Nicaragua, Costa Rica, Panamá y México: al registrarse elige su país y el sistema usa su documento de identidad, su registro médico, su código telefónico y su hora. En México el expediente sigue la NOM-004-SSA3-2012 (historia clínica, notas firmadas y consentimiento informado con testigos). No emitimos facturas CFDI del SAT.'],
 ] as const
 
 function precio(p: PlanResponse) {

@@ -18,6 +18,8 @@ export interface SesionUsuario {
   clinicaNombre?: string | null
   /** pais de la clinica (SV, GT, HN); sin el, El Salvador */
   pais?: string | null
+  /** zona horaria IANA de la clinica; sin ella, la de su pais */
+  zonaHoraria?: string | null
 }
 
 const ETIQUETA_ROL: Record<string, string> = {
@@ -63,6 +65,7 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<SesionUsuario>
   logout: () => void
   actualizarNombre: (nombre: string) => void
+  actualizarZona: (zonaHoraria: string | null) => void
 }
 
 /** cada cuanto se renueva la sesion abierta (el token dura bastante mas) */
@@ -114,7 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const r = await apiFetch<LoginResponse>('/api/v1/auth/renovar', { method: 'POST' })
         const guardada = leerSesionGuardada()
         if (!guardada) return
-        const nueva = { ...guardada, token: r.token, nombre: r.nombre, clinicaNombre: r.clinicaNombre, pais: r.pais }
+        const nueva = { ...guardada, token: r.token, nombre: r.nombre, clinicaNombre: r.clinicaNombre, pais: r.pais, zonaHoraria: r.zonaHoraria }
         localStorage.setItem(SESION_STORAGE_KEY, JSON.stringify(nueva))
         setSesion(nueva)
       } catch {
@@ -152,6 +155,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       tipoPractica: response.tipoPractica,
       clinicaNombre: response.clinicaNombre,
       pais: response.pais,
+      zonaHoraria: response.zonaHoraria,
     }
 
     localStorage.setItem(SESION_STORAGE_KEY, JSON.stringify(nuevaSesion))
@@ -168,13 +172,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
   }
 
+  function actualizarZona(zonaHoraria: string | null) {
+    setSesion((actual) => {
+      if (!actual) return actual
+      const nueva = { ...actual, zonaHoraria }
+      localStorage.setItem(SESION_STORAGE_KEY, JSON.stringify(nueva))
+      return nueva
+    })
+  }
+
   function logout() {
     localStorage.removeItem(SESION_STORAGE_KEY)
     setSesion(null)
   }
 
   return (
-    <AuthContext.Provider value={{ sesion, cargando, login, logout, actualizarNombre }}>
+    <AuthContext.Provider value={{ sesion, cargando, login, logout, actualizarNombre, actualizarZona }}>
       {children}
     </AuthContext.Provider>
   )

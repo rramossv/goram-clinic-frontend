@@ -64,6 +64,8 @@ export function RegistroPage() {
   // ?pais=GT desde la pagina de cada pais; sin el, El Salvador
   const [codigoPais, setCodigoPais] = useState<CodigoPais>(() => paisDe(searchParams.get('pais')?.toUpperCase()).codigo)
   const pais = paisDe(codigoPais)
+  const [zonaElegida, setZonaElegida] = useState<string | null>(null)
+  const zonaHoraria = zonaElegida && pais.zonas.some((z) => z.id === zonaElegida) ? zonaElegida : pais.zonas[0].id
   const [nombreClinica, setNombreClinica] = useState('')
   const [nit, setNit] = useState('')
   const [nrc, setNrc] = useState('')
@@ -141,6 +143,7 @@ export function RegistroPage() {
           adminAtiendePacientes: esIndividual || adminAtiendePacientes,
           codigoReferido: invitacion?.codigo ?? null,
           pais: codigoPais,
+          zonaHoraria,
         },
       })
       olvidarInvitacion()
@@ -251,7 +254,7 @@ export function RegistroPage() {
 
               <div className="flex flex-col gap-2">
                 <Label>¿En qué país está su {esIndividual ? 'consultorio' : 'clínica'}?</Label>
-                <div className="grid grid-cols-3 gap-2" role="radiogroup">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup">
                   {LISTA_PAISES.map((p) => {
                     const elegido = p.codigo === codigoPais
                     return (
@@ -272,6 +275,27 @@ export function RegistroPage() {
                     )
                   })}
                 </div>
+                {pais.zonas.length > 1 && (
+                  <div className="mt-1 flex flex-col gap-2">
+                    <Label htmlFor="zonaHoraria">Zona horaria</Label>
+                    <select
+                      id="zonaHoraria"
+                      value={zonaHoraria}
+                      onChange={(e) => setZonaElegida(e.target.value)}
+                      className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {pais.zonas.map((z) => (
+                        <option key={z.id} value={z.id}>{z.nombre}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                {pais.nom004 && (
+                  <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+                    En México el expediente sigue la NOM-004-SSA3-2012: historia clínica, notas firmadas y consentimiento informado con testigos.
+                    GoRam Clinic no emite facturas CFDI del SAT; sus recibos son internos.
+                  </p>
+                )}
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">

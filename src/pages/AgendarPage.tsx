@@ -88,6 +88,7 @@ function Paso({ numero, titulo, children, derecha }: { numero?: number; titulo: 
 export function AgendarPage() {
   const { slug = '' } = useParams<{ slug: string }>()
   const [agenda, setAgenda] = useState<AgendaPublica | null>(null)
+  const zona = agenda?.zonaHoraria
   const [estado, setEstado] = useState<'cargando' | 'lista' | 'no-existe' | 'error'>('cargando')
   const [medicoId, setMedicoId] = useState<string | null>(null)
   const [dias, setDias] = useState<DiaDisponible[] | null>(null)
@@ -135,13 +136,13 @@ export function AgendarPage() {
   const medico = agenda?.medicos.find((m) => m.id === medicoId) ?? null
   const horasDelDia = useMemo(() => dias?.find((d) => d.fecha === diaSel)?.horas ?? [], [dias, diaSel])
   const grupos = useMemo(() => {
-    const manana = horasDelDia.filter((h) => horaDelDiaSV(h) < 12)
-    const tarde = horasDelDia.filter((h) => horaDelDiaSV(h) >= 12)
+    const manana = horasDelDia.filter((h) => horaDelDiaSV(h, zona) < 12)
+    const tarde = horasDelDia.filter((h) => horaDelDiaSV(h, zona) >= 12)
     return [
       { titulo: 'Mañana', horas: manana },
       { titulo: 'Tarde', horas: tarde },
     ].filter((g) => g.horas.length)
-  }, [horasDelDia])
+  }, [horasDelDia, zona])
 
   async function agendar(e: FormEvent) {
     e.preventDefault()
@@ -206,10 +207,10 @@ export function AgendarPage() {
               </p>
             </div>
             <div className="mx-5 mb-5 rounded-lg border bg-carton/50 px-4 py-4">
-              <p className="text-lg font-semibold text-tinta">{diaLargoSV(hecha.fechaHora)}</p>
+              <p className="text-lg font-semibold text-tinta">{diaLargoSV(hecha.fechaHora, zona)}</p>
               <p className="mt-0.5 flex items-center gap-1.5 text-[15px] text-tinta">
                 <Clock className="size-4 text-muted-foreground" />
-                {horaSV(hecha.fechaHora)} · {hecha.doctor}
+                {horaSV(hecha.fechaHora, zona)} · {hecha.doctor}
               </p>
               {hecha.direccion && (
                 <p className="mt-2 flex items-start gap-1.5 text-sm text-muted-foreground">
@@ -357,7 +358,7 @@ export function AgendarPage() {
                       )
                     })}
                   </div>
-                  {diaSel && <p className="mt-4 text-sm font-medium text-tinta">{diaLargoSV(fechaDeDia(diaSel).toISOString())}</p>}
+                  {diaSel && <p className="mt-4 text-sm font-medium text-tinta">{diaLargoSV(fechaDeDia(diaSel).toISOString(), zona)}</p>}
                   <div className="mt-2 flex flex-col gap-3">
                     {grupos.map((g) => (
                       <div key={g.titulo}>
@@ -373,7 +374,7 @@ export function AgendarPage() {
                                 horaSel === h ? 'border-primary bg-primary text-primary-foreground' : 'text-tinta hover:border-primary/50 hover:bg-info-suave/40',
                               )}
                             >
-                              {horaSV(h)}
+                              {horaSV(h, zona)}
                             </button>
                           ))}
                         </div>
@@ -390,7 +391,7 @@ export function AgendarPage() {
               <div className="mb-4 flex items-center justify-between gap-3 rounded-lg border bg-card px-3.5 py-3">
                 <div className="min-w-0">
                   <p className="font-semibold text-tinta">
-                    {diaLargoSV(horaSel)} · {horaSV(horaSel)}
+                    {diaLargoSV(horaSel, zona)} · {horaSV(horaSel, zona)}
                   </p>
                   <p className="truncate text-sm text-muted-foreground">{medico.nombre}</p>
                 </div>
@@ -428,7 +429,7 @@ export function AgendarPage() {
               </div>
               {error && <p className="mt-4 rounded-md bg-peligro-suave px-3 py-2 text-sm text-destructive">{error}</p>}
               <Button type="submit" size="lg" className="mt-5 h-12 w-full text-[15px]" disabled={enviando}>
-                {enviando ? 'Agendando…' : `Agendar para las ${horaSV(horaSel)}`}
+                {enviando ? 'Agendando…' : `Agendar para las ${horaSV(horaSel, zona)}`}
               </Button>
             </form>
           )}

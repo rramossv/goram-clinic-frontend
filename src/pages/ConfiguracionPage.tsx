@@ -15,6 +15,8 @@ import { FarmaciasConfig } from '@/components/farmacias/farmacias-config'
 import { HorarioEditor } from '@/components/agenda/horario-editor'
 import { AgendaEnLineaConfigPanel } from '@/components/agenda/agenda-en-linea-config'
 import { toast } from 'sonner'
+import { paisDe } from '@/lib/pais'
+import { useAuth } from '@/lib/auth-context'
 import { Check, Download, ImageIcon, Pencil, Plus, Upload, X } from 'lucide-react'
 
 const mensajeError = (err: unknown, porDefecto: string) =>
@@ -77,7 +79,9 @@ function DatosClinica() {
   const [clinica, setClinica] = useState<ClinicaResponse | null>(null)
   const [valores, setValores] = useState({ nombre: '', nit: '', nrc: '', giro: '', telefono: '', direccion: '' })
   const [modoIva, setModoIva] = useState<ModoIva>('INCLUIDO')
+  const [zonaHoraria, setZonaHoraria] = useState('')
   const [guardando, setGuardando] = useState(false)
+  const { actualizarZona } = useAuth()
 
   useEffect(() => {
     apiFetch<ClinicaResponse>('/api/v1/clinica')
@@ -92,6 +96,7 @@ function DatosClinica() {
           direccion: c.direccion ?? '',
         })
         setModoIva(c.modoIva)
+        setZonaHoraria(c.zonaHoraria ?? '')
       })
       .catch(() => toast.error('No se pudieron cargar los datos de la clínica'))
   }, [])
@@ -104,8 +109,9 @@ function DatosClinica() {
     event.preventDefault()
     setGuardando(true)
     try {
-      const c = await apiFetch<ClinicaResponse>('/api/v1/clinica', { method: 'PUT', body: { ...valores, modoIva } })
+      const c = await apiFetch<ClinicaResponse>('/api/v1/clinica', { method: 'PUT', body: { ...valores, modoIva, zonaHoraria: zonaHoraria || null } })
       setClinica(c)
+      actualizarZona(c.zonaHoraria ?? null)
       window.dispatchEvent(new CustomEvent(EVENTO_MODO_IVA, { detail: c.modoIva }))
       toast.success('Datos de la clínica guardados')
     } catch (err) {
@@ -119,6 +125,9 @@ function DatosClinica() {
     return <Skeleton className="h-64 w-full" />
   }
 
+  const pais = paisDe(clinica.pais)
+  const esSV = pais.codigo === 'SV'
+
   return (
     <form onSubmit={guardar} className="rounded-lg border bg-card p-5">
       <LogoClinica logo={clinica.logoImagen} onCambio={(c) => setClinica(c)} />
@@ -127,14 +136,16 @@ function DatosClinica() {
           <Label htmlFor="nombre">{clinica.tipoPractica === 'INDIVIDUAL' ? 'Nombre del consultorio' : 'Nombre de la clínica'}</Label>
           <Input required {...campo('nombre')} />
         </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="nit">NIT</Label>
+        <div className={cn('flex flex-col gap-2', !esSV && 'sm:col-span-2')}>
+          <Label htmlFor="nit">{pais.nit}</Label>
           <Input required {...campo('nit')} />
         </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="nrc">NRC</Label>
-          <Input {...campo('nrc')} />
-        </div>
+        {esSV && (
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="nrc">NRC</Label>
+            <Input {...campo('nrc')} />
+          </div>
+        )}
         <div className="flex flex-col gap-2 sm:col-span-2">
           <Label htmlFor="giro">Giro o especialidad</Label>
           <Input placeholder="Ej. Servicios médicos de medicina general" {...campo('giro')} />
@@ -147,6 +158,22 @@ function DatosClinica() {
           <Label htmlFor="direccion">Dirección</Label>
           <Input {...campo('direccion')} />
         </div>
+        {pais.zonas.length > 1 && (
+          <div className="flex flex-col gap-2 sm:col-span-2">
+            <Label htmlFor="zonaHoraria">Zona horaria</Label>
+            <select
+              id="zonaHoraria"
+              value={zonaHoraria || pais.zonas[0].id}
+              onChange={(e) => setZonaHoraria(e.target.value)}
+              className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {pais.zonas.map((z) => (
+                <option key={z.id} value={z.id}>{z.nombre}</option>
+              ))}
+            </select>
+            <p className="text-xs text-muted-foreground">Se usa para la agenda, los recordatorios y el resumen del día.</p>
+          </div>
+        )}
       </div>
       <fieldset className="mt-6 flex flex-col gap-2 border-t pt-5">
         <legend className="mb-1 text-sm font-semibold text-tinta">IVA en sus cobros</legend>

@@ -32,6 +32,9 @@ import { ResumenConsulta } from '@/components/consultas/resumen-consulta'
 import { ConsultarFarmaciasBoton } from '@/components/farmacias/farmacias'
 import { FacturaFormDialog } from '@/components/facturas/factura-form-dialog'
 import { toast } from 'sonner'
+import { usePais } from '@/lib/pais'
+import { useAuth } from '@/lib/auth-context'
+import { NotaNom004 } from '@/components/consultas/nota-nom004'
 import {
   ArrowLeft,
   BookmarkPlus,
@@ -59,6 +62,7 @@ interface Formulario {
   receta: string
   indicaciones: string
   proximoControl: string
+  pronostico: string
 }
 
 const VACIO: Formulario = {
@@ -72,6 +76,7 @@ const VACIO: Formulario = {
   receta: '',
   indicaciones: '',
   proximoControl: '',
+  pronostico: '',
 }
 
 const claveBorrador = (citaId: string) => `goram_borrador_consulta_${citaId}`
@@ -88,6 +93,7 @@ function desdeConsulta(c: ConsultaResponse): Formulario {
     receta: c.receta ?? '',
     indicaciones: c.indicaciones ?? '',
     proximoControl: c.proximoControl ?? '',
+    pronostico: c.pronostico ?? '',
   }
 }
 
@@ -166,6 +172,8 @@ export function AtencionPage() {
   const [plantillaDialogo, setPlantillaDialogo] = useState(false)
   const [nombrePlantilla, setNombrePlantilla] = useState('')
   const [facturarAbierto, setFacturarAbierto] = useState(false)
+  const pais = usePais()
+  const { sesion } = useAuth()
   const recetaFoco = useRef(0)
   const formRef = useRef<HTMLFormElement>(null)
   const sucio = useRef(false)
@@ -206,7 +214,7 @@ export function AtencionPage() {
           if (crudo) {
             const b = JSON.parse(crudo) as { guardadoEn: string; form: Formulario }
             const referencia = actual ? (actual.actualizadoEn ?? actual.creadoEn) : null
-            if (!referencia || b.guardadoEn > referencia) {
+            if (!actual?.firmadaEn && (!referencia || b.guardadoEn > referencia)) {
               inicial = { ...VACIO, ...b.form }
               restaurado = true
             } else {
@@ -361,6 +369,7 @@ export function AtencionPage() {
       receta: nulo(form.receta),
       indicaciones: nulo(form.indicaciones),
       proximoControl: form.proximoControl || null,
+      pronostico: nulo(form.pronostico),
     }
     try {
       const guardada = consulta
@@ -515,10 +524,12 @@ export function AtencionPage() {
                   <Receipt />
                   Facturar
                 </Button>
-                <Button onClick={() => setEditando(true)}>
-                  <Pencil />
-                  Editar consulta
-                </Button>
+                {!consulta?.firmadaEn && (
+                  <Button onClick={() => setEditando(true)}>
+                    <Pencil />
+                    Editar consulta
+                  </Button>
+                )}
               </>
             )}
           </>
@@ -581,6 +592,16 @@ export function AtencionPage() {
               </p>
             </div>
             <ResumenConsulta consulta={consulta} edad={edad} />
+            {pais.nom004 && (
+              <NotaNom004
+                consulta={consulta}
+                puedeFirmar={sesion?.usuarioId === cita.doctorId}
+                onCambio={(c) => {
+                  setConsulta(c)
+                  setForm(desdeConsulta(c))
+                }}
+              />
+            )}
           </article>
         ) : (
           <form
@@ -649,6 +670,12 @@ export function AtencionPage() {
                 </div>
               )}
             </HojaOpcional>
+
+            {pais.nom004 && (
+              <HojaOpcional titulo="Pronóstico" conDatos={Boolean(form.pronostico.trim())}>
+                <TextareaDictable rows={2} value={form.pronostico} onValueChange={(v) => actualizar('pronostico', v)} placeholder="Ej. Bueno para la vida y la función; reservado a evolución" />
+              </HojaOpcional>
+            )}
 
             <HojaOpcional titulo="Indicaciones y próximo control" conDatos={Boolean(form.indicaciones.trim() || form.proximoControl)}>
               <TextareaDictable rows={3} value={form.indicaciones} onValueChange={(v) => actualizar('indicaciones', v)} placeholder="Dieta, reposo, signos de alarma, exámenes a realizar…" />
