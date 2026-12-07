@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { apiFetch, ApiRequestError } from '@/lib/api'
 import type { PacienteResponse } from '@/types'
+import { usePais } from '@/lib/pais'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -71,6 +72,7 @@ interface PacienteFormDialogProps {
 
 export function PacienteFormDialog({ open, onOpenChange, paciente, onGuardado }: PacienteFormDialogProps) {
   const [valores, setValores] = useState<PacienteFormValues>(VALORES_VACIOS)
+  const pais = usePais()
   const [enviando, setEnviando] = useState(false)
 
   useEffect(() => {
@@ -143,7 +145,7 @@ export function PacienteFormDialog({ open, onOpenChange, paciente, onGuardado }:
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="documento">Documento (DUI/NIT)</Label>
+              <Label htmlFor="documento">{pais.documentoFicha}</Label>
               <Input
                 id="documento"
                 value={valores.documentoIdentidad}

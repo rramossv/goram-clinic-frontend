@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { apiFetch, ApiRequestError } from '@/lib/api'
 import type { PacienteResponse } from '@/types'
+import { usePais } from '@/lib/pais'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -24,6 +25,7 @@ interface PacienteSelectorProps {
  */
 export function PacienteSelector({ id, value, onChange }: PacienteSelectorProps) {
   const [pacientes, setPacientes] = useState<PacienteResponse[]>([])
+  const pais = usePais()
   const [abierto, setAbierto] = useState(false)
   const [busqueda, setBusqueda] = useState('')
   const [creando, setCreando] = useState(false)
@@ -121,7 +123,7 @@ export function PacienteSelector({ id, value, onChange }: PacienteSelectorProps)
             <Input id="nuevo-paciente-telefono" inputMode="tel" value={nuevoTelefono} onChange={(e) => setNuevoTelefono(e.target.value)} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="nuevo-paciente-documento" className="text-xs">DUI (opcional)</Label>
+            <Label htmlFor="nuevo-paciente-documento" className="text-xs">{pais.documento} (opcional)</Label>
             <Input id="nuevo-paciente-documento" value={nuevoDocumento} onChange={(e) => setNuevoDocumento(e.target.value)} />
           </div>
         </div>
@@ -173,7 +175,7 @@ export function PacienteSelector({ id, value, onChange }: PacienteSelectorProps)
                 else empezarAlta()
               }
             }}
-            placeholder="Nombre, DUI o teléfono"
+            placeholder={`Nombre, ${pais.documento} o teléfono`}
             className="h-10 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
         </div>

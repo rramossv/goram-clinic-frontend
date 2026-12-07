@@ -16,6 +16,8 @@ export interface SesionUsuario {
   atiendePacientes?: boolean
   tipoPractica?: TipoPractica | null
   clinicaNombre?: string | null
+  /** pais de la clinica (SV, GT, HN); sin el, El Salvador */
+  pais?: string | null
 }
 
 const ETIQUETA_ROL: Record<string, string> = {
@@ -112,7 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const r = await apiFetch<LoginResponse>('/api/v1/auth/renovar', { method: 'POST' })
         const guardada = leerSesionGuardada()
         if (!guardada) return
-        const nueva = { ...guardada, token: r.token, nombre: r.nombre, clinicaNombre: r.clinicaNombre }
+        const nueva = { ...guardada, token: r.token, nombre: r.nombre, clinicaNombre: r.clinicaNombre, pais: r.pais }
         localStorage.setItem(SESION_STORAGE_KEY, JSON.stringify(nueva))
         setSesion(nueva)
       } catch {
@@ -149,6 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       atiendePacientes: response.atiendePacientes,
       tipoPractica: response.tipoPractica,
       clinicaNombre: response.clinicaNombre,
+      pais: response.pais,
     }
 
     localStorage.setItem(SESION_STORAGE_KEY, JSON.stringify(nuevaSesion))

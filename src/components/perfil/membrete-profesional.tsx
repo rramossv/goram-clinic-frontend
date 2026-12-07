@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { apiFetch, ApiRequestError } from '@/lib/api'
 import type { PerfilProfesional } from '@/types'
+import { registroMedico, usePais } from '@/lib/pais'
 import { prepararFirmaDesdeArchivo, prepararSelloDesdeArchivo } from '@/lib/imagen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -12,6 +13,7 @@ import { PenLine, Stamp, Trash2, Upload } from 'lucide-react'
 
 export function MembreteProfesional() {
   const [perfil, setPerfil] = useState<PerfilProfesional | null>(null)
+  const pais = usePais()
   const [especialidad, setEspecialidad] = useState('')
   const [jvpm, setJvpm] = useState('')
   const [firma, setFirma] = useState<string | null>(null)
@@ -95,7 +97,7 @@ export function MembreteProfesional() {
           <Input id="especialidad" maxLength={120} value={especialidad} onChange={(e) => setEspecialidad(e.target.value)} placeholder="Ej. Medicina general, Pediatría, Ginecología" />
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="jvpm">N.º de J.V.P.M.</Label>
+          <Label htmlFor="jvpm">{pais.registroCampo}</Label>
           {/* los especialistas llevan letras y guiones (PEDIAT-671-1): teclado completo */}
           <Input
             id="jvpm"
@@ -182,7 +184,7 @@ export function MembreteProfesional() {
             <div className="text-right">
               <p className="text-[13px] font-semibold">{perfil.nombre}</p>
               {especialidad.trim() && <p className="text-slate-600">{especialidad}</p>}
-              {jvpm.trim() && <p className="text-slate-600">J.V.P.M. n.º {jvpm}</p>}
+              {jvpm.trim() && <p className="text-slate-600">{registroMedico(pais, jvpm)}</p>}
             </div>
           </div>
           <div className="my-6 flex flex-col gap-1.5">
@@ -195,7 +197,7 @@ export function MembreteProfesional() {
             <div className="flex h-14 items-end justify-center">{firma && <img src={firma} alt="" className="max-h-full max-w-full object-contain" />}</div>
             <div className="border-t border-slate-400 pt-1">
               <p className="font-semibold">{perfil.nombre}</p>
-              <p className="text-[10px] text-slate-500">{jvpm.trim() ? `J.V.P.M. n.º ${jvpm}` : 'Firma y sello'}</p>
+              <p className="text-[10px] text-slate-500">{jvpm.trim() ? registroMedico(pais, jvpm) : 'Firma y sello'}</p>
             </div>
           </div>
         </div>

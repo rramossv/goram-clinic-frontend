@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { apiFetch } from '@/lib/api'
 import type { PacienteResponse } from '@/types'
 import { enlaceWhatsApp, telefonoWhatsApp } from '@/lib/whatsapp'
+import { usePais } from '@/lib/pais'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 
@@ -25,6 +26,7 @@ interface Props {
 
 export function WhatsAppBoton({ pacienteId, mensaje, etiqueta = 'WhatsApp', variant = 'outline', size = 'default' }: Props) {
   const [cargando, setCargando] = useState(false)
+  const pais = usePais()
 
   async function abrir() {
     // la pestana se abre dentro del clic para que el navegador no la bloquee
@@ -32,7 +34,7 @@ export function WhatsAppBoton({ pacienteId, mensaje, etiqueta = 'WhatsApp', vari
     setCargando(true)
     try {
       const paciente = await apiFetch<PacienteResponse>(`/api/v1/pacientes/${pacienteId}`)
-      const telefono = telefonoWhatsApp(paciente.telefono)
+      const telefono = telefonoWhatsApp(paciente.telefono, pais.prefijo)
       if (!telefono) {
         ventana?.close()
         toast.error(`${paciente.nombre} no tiene un teléfono válido registrado. Agréguelo en su ficha.`)

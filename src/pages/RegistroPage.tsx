@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Building2, Check, ChevronLeft, Gift, Stethoscope } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { invitacionGuardada, olvidarInvitacion } from '@/lib/referido'
+import { LISTA_PAISES, paisDe, type CodigoPais } from '@/lib/pais'
 
 interface RegistroClinicaResponse {
   tenantId: string
@@ -60,6 +61,9 @@ export function RegistroPage() {
   const [cargandoPlanes, setCargandoPlanes] = useState(true)
   const [planCodigo, setPlanCodigo] = useState<string | null>(null)
 
+  // ?pais=GT desde la pagina de cada pais; sin el, El Salvador
+  const [codigoPais, setCodigoPais] = useState<CodigoPais>(() => paisDe(searchParams.get('pais')?.toUpperCase()).codigo)
+  const pais = paisDe(codigoPais)
   const [nombreClinica, setNombreClinica] = useState('')
   const [nit, setNit] = useState('')
   const [nrc, setNrc] = useState('')
@@ -127,7 +131,7 @@ export function RegistroPage() {
         body: {
           nombreClinica,
           nit,
-          nrc: nrc || null,
+          nrc: codigoPais === 'SV' ? nrc || null : null,
           giro: giro || null,
           nombreAdmin,
           emailAdmin,
@@ -136,6 +140,7 @@ export function RegistroPage() {
           tipoPractica,
           adminAtiendePacientes: esIndividual || adminAtiendePacientes,
           codigoReferido: invitacion?.codigo ?? null,
+          pais: codigoPais,
         },
       })
       olvidarInvitacion()
@@ -244,6 +249,31 @@ export function RegistroPage() {
                 )}
               </div>
 
+              <div className="flex flex-col gap-2">
+                <Label>¿En qué país está su {esIndividual ? 'consultorio' : 'clínica'}?</Label>
+                <div className="grid grid-cols-3 gap-2" role="radiogroup">
+                  {LISTA_PAISES.map((p) => {
+                    const elegido = p.codigo === codigoPais
+                    return (
+                      <button
+                        key={p.codigo}
+                        type="button"
+                        role="radio"
+                        aria-checked={elegido}
+                        onClick={() => setCodigoPais(p.codigo)}
+                        className={cn(
+                          'flex items-center justify-center gap-2 rounded-lg border px-2 py-2.5 text-sm transition-colors',
+                          elegido ? 'border-primary font-medium ring-2 ring-primary' : 'border-border hover:border-primary/50',
+                        )}
+                      >
+                        <span className="text-lg leading-none" aria-hidden="true">{p.bandera}</span>
+                        {p.nombre}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-2 sm:col-span-2">
                   <Label htmlFor="nombreClinica">{esIndividual ? 'Nombre del consultorio' : 'Nombre de la clínica'}</Label>
@@ -255,14 +285,16 @@ export function RegistroPage() {
                     onChange={(e) => setNombreClinica(e.target.value)}
                   />
                 </div>
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="nit">NIT</Label>
+                <div className={cn('flex flex-col gap-2', codigoPais !== 'SV' && 'sm:col-span-2')}>
+                  <Label htmlFor="nit">{pais.nit}</Label>
                   <Input id="nit" required value={nit} onChange={(e) => setNit(e.target.value)} />
                 </div>
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="nrc">NRC (opcional)</Label>
-                  <Input id="nrc" value={nrc} onChange={(e) => setNrc(e.target.value)} />
-                </div>
+                {codigoPais === 'SV' && (
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="nrc">NRC (opcional)</Label>
+                    <Input id="nrc" value={nrc} onChange={(e) => setNrc(e.target.value)} />
+                  </div>
+                )}
                 <div className="flex flex-col gap-2 sm:col-span-2">
                   <Label htmlFor="giro">Giro (opcional)</Label>
                   <Input id="giro" value={giro} onChange={(e) => setGiro(e.target.value)} />

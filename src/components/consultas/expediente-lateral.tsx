@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { ConsultaResponse, PacienteResponse } from '@/types'
+import { usePais } from '@/lib/pais'
 import { edadLegible, fechaCorta, presion, tieneAlergias } from '@/lib/clinica'
 import { AvatarPaciente } from '@/components/avatar-paciente'
 import { AlertTriangle, ChevronDown, ChevronRight, Droplet, Phone, Pill } from 'lucide-react'
@@ -36,6 +37,7 @@ interface Props {
 }
 
 export function ExpedienteLateral({ paciente, anteriores, compacto = false }: Props) {
+  const pais = usePais()
   const sexo = paciente.sexo === 'F' ? 'Femenino' : paciente.sexo === 'M' ? 'Masculino' : null
   const edad = edadLegible(paciente.fechaNacimiento)
   const [abierto, setAbierto] = useState(false)
@@ -58,7 +60,7 @@ export function ExpedienteLateral({ paciente, anteriores, compacto = false }: Pr
           </span>
         )}
         {paciente.documentoIdentidad && (
-          <span className="inline-flex h-6 items-center rounded-[4px] bg-muted px-2 text-xs text-muted-foreground">DUI {paciente.documentoIdentidad}</span>
+          <span className="inline-flex h-6 items-center rounded-[4px] bg-muted px-2 text-xs text-muted-foreground">{pais.documento} {paciente.documentoIdentidad}</span>
         )}
       </div>
 

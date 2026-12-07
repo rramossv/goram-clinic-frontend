@@ -13,6 +13,7 @@ import type {
   PerfilProfesional,
 } from '@/types'
 import { edadDe, fechaLarga, presion } from '@/lib/clinica'
+import { registroMedico, usePais } from '@/lib/pais'
 import { detalleItem } from '@/components/consultas/receta-editor'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -112,6 +113,7 @@ function Hoja({
 
 /** Encabezado comun: logo y datos de la clinica a la izquierda, el medico a la derecha. */
 function Membrete({ clinica, medico, derecha, compacto }: { clinica: ClinicaResponse; medico?: PerfilProfesional | null; derecha?: ReactNode; compacto?: boolean }) {
+  const pais = usePais()
   return (
     <header className={cn('flex items-start justify-between gap-6 pb-3', compacto ? 'gap-3' : 'pb-4')} style={{ borderBottom: `2px solid ${AZUL}` }}>
       <div className="flex min-w-0 items-start gap-3">
@@ -129,7 +131,7 @@ function Membrete({ clinica, medico, derecha, compacto }: { clinica: ClinicaResp
           <div className="shrink-0 text-right">
             <p className={cn('font-semibold', compacto ? 'text-[12px]' : 'text-base')}>{medico.nombre}</p>
             {medico.especialidad && <p className="text-slate-600">{medico.especialidad}</p>}
-            {medico.jvpm && <p className="text-slate-600">J.V.P.M. n.º {medico.jvpm}</p>}
+            {medico.jvpm && <p className="text-slate-600">{registroMedico(pais, medico.jvpm)}</p>}
           </div>
         ))}
     </header>
@@ -137,6 +139,7 @@ function Membrete({ clinica, medico, derecha, compacto }: { clinica: ClinicaResp
 }
 
 function Firma({ medico, compacto }: { medico: PerfilProfesional; compacto?: boolean }) {
+  const pais = usePais()
   return (
     <div className={cn('relative text-center', compacto ? 'w-44' : 'w-64')}>
       {/* el sello se estampa a un lado de la firma, encima de la linea, como en papel */}
@@ -152,7 +155,7 @@ function Firma({ medico, compacto }: { medico: PerfilProfesional; compacto?: boo
       </div>
       <div className="border-t border-slate-400 pt-1.5">
         <p className="font-semibold">{medico.nombre}</p>
-        <p className="text-[0.85em] text-slate-500">{medico.jvpm ? `J.V.P.M. n.º ${medico.jvpm}` : 'Firma y sello'}</p>
+        <p className="text-[0.85em] text-slate-500">{medico.jvpm ? registroMedico(pais, medico.jvpm) : 'Firma y sello'}</p>
       </div>
     </div>
   )

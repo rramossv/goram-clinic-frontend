@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
+import { paisDe } from '@/lib/pais'
 import { toast } from 'sonner'
 import { Ban, Banknote, CheckCircle2, Clock, Copy, Gift, History, LogOut, MoreHorizontal, RotateCcw, Search, Tag, Users } from 'lucide-react'
 
@@ -43,6 +44,7 @@ interface Clinica {
   precioPlan: number | null
   /** tarjeta afiliada al cobro automatico de Wompi */
   cobroAutomatico: boolean
+  pais: string
 }
 
 interface Resumen {
@@ -259,7 +261,10 @@ export function AdminPage() {
                 <li key={c.id} className="flex flex-col gap-3 px-4 py-4 sm:px-5 lg:flex-row lg:items-center">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="truncate font-semibold text-tinta">{c.nombre}</p>
+                      <p className="truncate font-semibold text-tinta" title={paisDe(c.pais).nombre}>
+                        <span className="mr-1.5" aria-hidden="true">{paisDe(c.pais).bandera}</span>
+                        {c.nombre}
+                      </p>
                       {c.adminEmail === CORREO_DEMO && (
                         <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">Demo · no cuenta en las cifras</span>
                       )}

@@ -157,6 +157,7 @@ export interface VerificacionReceta {
   doctorNombre: string
   doctorEspecialidad: string | null
   doctorJvpm: string | null
+  pais?: string | null
   pacienteIniciales: string
   medicamentos: RecetaItem[]
 }
@@ -180,6 +181,7 @@ export interface FacturaResponse {
   items: FacturaItemResponse[]
   creadoEn: string
   modoIva: 'INCLUIDO' | 'AGREGADO' | 'NO_APLICA'
+  pais?: string | null
 }
 
 export interface DocumentoDteResponse {
@@ -294,6 +296,7 @@ export interface ClinicaResponse {
   tipoPractica: string
   logoImagen: string | null
   modoIva: 'INCLUIDO' | 'AGREGADO' | 'NO_APLICA'
+  pais?: string | null
 }
 
 export interface FarmaciaResponse {
@@ -329,6 +332,7 @@ export interface AgendaPublica {
   direccion: string | null
   duracionMinutos: number
   medicos: MedicoAgenda[]
+  pais?: string | null
 }
 
 export interface DiaDisponible {

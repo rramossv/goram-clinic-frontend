@@ -2,6 +2,7 @@ import type { CitaResponse } from '@/types'
 import { cn } from '@/lib/utils'
 import { estadoConfirmacion, horaSV, mensajeConfirmacion, type EstadoConfirmacion } from '@/lib/agenda-en-linea'
 import { enlaceWhatsApp, telefonoWhatsApp } from '@/lib/whatsapp'
+import { usePais } from '@/lib/pais'
 import { Button } from '@/components/ui/button'
 import { IconoWhatsApp } from '@/components/whatsapp-boton'
 import { CheckCircle2, Globe, MailQuestion, MailX, Clock4, XCircle } from 'lucide-react'
@@ -44,7 +45,8 @@ export function BotonConfirmarWhatsApp({ cita, clinica, size = 'sm', etiqueta = 
   size?: 'sm' | 'default'
   etiqueta?: string
 }) {
-  const telefono = telefonoWhatsApp(cita.pacienteTelefono)
+  const pais = usePais()
+  const telefono = telefonoWhatsApp(cita.pacienteTelefono, pais.prefijo)
   if (!telefono) {
     return <span className="text-xs text-muted-foreground">Sin WhatsApp registrado</span>
   }

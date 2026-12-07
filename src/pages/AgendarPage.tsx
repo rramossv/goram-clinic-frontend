@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { apiFetch, ApiRequestError } from '@/lib/api'
 import type { AgendaPublica, DiaDisponible, ReservaHecha } from '@/types'
 import { cn } from '@/lib/utils'
+import { paisDe } from '@/lib/pais'
 import { diaLargoSV, enlaceGoogleCalendar, fechaDeDia, horaDelDiaSV, horaSV } from '@/lib/agenda-en-linea'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -406,7 +407,7 @@ export function AgendarPage() {
                 </div>
                 <div className="grid gap-1.5">
                   <Label htmlFor="telefono">WhatsApp</Label>
-                  <Input id="telefono" required inputMode="tel" autoComplete="tel" placeholder="7123-4567" value={datos.telefono} onChange={(e) => setDatos((d) => ({ ...d, telefono: e.target.value }))} />
+                  <Input id="telefono" required inputMode="tel" autoComplete="tel" placeholder={paisDe(agenda?.pais).telefonoEjemplo} value={datos.telefono} onChange={(e) => setDatos((d) => ({ ...d, telefono: e.target.value }))} />
                 </div>
                 <div className="grid gap-1.5">
                   <Label htmlFor="email">Correo electrónico</Label>

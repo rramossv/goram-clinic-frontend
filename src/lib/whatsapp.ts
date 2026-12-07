@@ -1,12 +1,12 @@
 // WhatsApp sin integracion de pago: un enlace wa.me abre la app (o WhatsApp
 // Web) con el mensaje ya escrito; el consultorio solo toca "Enviar".
 
-/** "7123-4567" -> "50371234567". Numeros extranjeros se usan tal cual (con su codigo). */
-export function telefonoWhatsApp(telefono: string | null | undefined) {
+/** "7123-4567" -> "50371234567" (con el codigo del pais de la clinica). Numeros extranjeros se usan tal cual (con su codigo). */
+export function telefonoWhatsApp(telefono: string | null | undefined, prefijo = '503') {
   if (!telefono) return null
   const digitos = telefono.replace(/\D/g, '')
-  if (digitos.length === 8) return `503${digitos}`
-  if (digitos.length === 11 && digitos.startsWith('503')) return digitos
+  if (digitos.length === 8) return `${prefijo}${digitos}`
+  if (digitos.length === 11 && /^50[2-7]/.test(digitos)) return digitos
   return digitos.length >= 10 ? digitos : null
 }
 

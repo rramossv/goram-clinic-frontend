@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { apiFetch, ApiRequestError } from '@/lib/api'
 import type { VerificacionReceta } from '@/types'
 import { fechaLarga } from '@/lib/clinica'
+import { paisDe, registroMedico } from '@/lib/pais'
 import { detalleItem } from '@/components/consultas/receta-editor'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -79,7 +80,7 @@ export function VerificarRecetaPage() {
                 <dt className="text-xs text-muted-foreground">Médico</dt>
                 <dd className="font-semibold text-tinta">{resultado.doctorNombre}</dd>
                 {resultado.doctorEspecialidad && <dd className="text-sm text-muted-foreground">{resultado.doctorEspecialidad}</dd>}
-                {resultado.doctorJvpm && <dd className="text-sm text-muted-foreground">J.V.P.M. n.º {resultado.doctorJvpm}</dd>}
+                {resultado.doctorJvpm && <dd className="text-sm text-muted-foreground">{registroMedico(paisDe(resultado.pais), resultado.doctorJvpm)}</dd>}
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Establecimiento</dt>

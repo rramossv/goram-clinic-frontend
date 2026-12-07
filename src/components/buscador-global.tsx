@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { apiFetch } from '@/lib/api'
 import { puede, useAuth } from '@/lib/auth-context'
 import type { PacienteResponse } from '@/types'
+import { usePais } from '@/lib/pais'
 import { normalizar } from '@/lib/cie10'
 import { edadLegible } from '@/lib/clinica'
 import { cn } from '@/lib/utils'
@@ -25,6 +26,7 @@ interface Opcion {
 /** Ctrl+K desde cualquier pantalla: un paciente o una accion en dos segundos. */
 export function BuscadorGlobal({ abierto, onAbiertoChange }: { abierto: boolean; onAbiertoChange: (v: boolean) => void }) {
   const navigate = useNavigate()
+  const pais = usePais()
   const { sesion } = useAuth()
   const [texto, setTexto] = useState('')
   const [pacientes, setPacientes] = useState<PacienteResponse[] | null>(null)
@@ -130,7 +132,7 @@ export function BuscadorGlobal({ abierto, onAbiertoChange }: { abierto: boolean;
                   opciones[activo]?.accion()
                 }
               }}
-              placeholder="Buscar paciente por nombre, DUI o teléfono…"
+              placeholder={`Buscar paciente por nombre, ${pais.documento} o teléfono…`}
               aria-label="Buscar"
               className="h-14 w-full bg-transparent text-base outline-none placeholder:text-muted-foreground"
             />
