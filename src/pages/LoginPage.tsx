@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useNavigate, Navigate, Link } from 'react-router-dom'
-import { useAuth } from '@/lib/auth-context'
-import { ApiRequestError } from '@/lib/api'
+import { useAuth, type LoginResponse } from '@/lib/auth-context'
+import { apiFetch, ApiRequestError } from '@/lib/api'
+import { BotonesSociales, type CredencialSocial } from '@/components/acceso-social'
 import { MarcaGoRam } from '@/components/marca'
 import { ArrowLeft, ArrowRight, BellRing, CalendarCheck, Eye, EyeOff, Loader2, Lock, Mail, QrCode } from 'lucide-react'
 import '@fontsource-variable/instrument-sans'
@@ -25,7 +26,7 @@ function leerCorreo() {
 }
 
 export function LoginPage() {
-  const { sesion, login } = useAuth()
+  const { sesion, login, iniciarConRespuesta } = useAuth()
   const navigate = useNavigate()
   const correoGuardado = leerCorreo()
   const [email, setEmail] = useState(correoGuardado)
@@ -58,6 +59,27 @@ export function LoginPage() {
 
   function detectarMayusculas(e: KeyboardEvent<HTMLInputElement>) {
     setMayusculas(e.getModifierState('CapsLock'))
+  }
+
+  async function conProveedor(c: CredencialSocial) {
+    setError(null)
+    setEnviando(true)
+    try {
+      const r = await apiFetch<{ sesion: LoginResponse | null; email: string; nombre: string | null }>('/api/v1/auth/social', {
+        method: 'POST',
+        auth: false,
+        body: c,
+      })
+      if (r.sesion) {
+        setBienvenida(iniciarConRespuesta(r.sesion).nombre)
+        return
+      }
+      // sin cuenta con ese correo: se registra sin escribir correo ni contrasena
+      navigate('/registro', { state: { social: { ...c, email: r.email, nombre: r.nombre } } })
+    } catch (err) {
+      setError(err instanceof ApiRequestError ? (err.body?.message ?? 'No se pudo verificar su cuenta.') : 'No hay conexión con el servidor. Revise su internet e intente de nuevo.')
+      setEnviando(false)
+    }
   }
 
   async function handleSubmit(event: FormEvent) {
@@ -125,6 +147,8 @@ export function LoginPage() {
 
           <h1>Iniciar sesión</h1>
           <p className="gx-sub">Ingrese a su consultorio.</p>
+
+          <BotonesSociales onCredencial={conProveedor} ocupado={enviando} className="mt-6" />
 
           <form onSubmit={handleSubmit} className="gx-form" noValidate={false}>
             <label className="gx-campo">

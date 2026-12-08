@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { apiFetch, ApiRequestError } from '@/lib/api'
-import { useAuth, type TipoPractica } from '@/lib/auth-context'
+import { useAuth, type LoginResponse, type TipoPractica } from '@/lib/auth-context'
+import { BotonesSociales, type CredencialSocial } from '@/components/acceso-social'
 import type { PlanResponse } from '@/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -49,7 +50,7 @@ function tipoInicial(tipo: string | null, plan: string | null): TipoPractica | n
 }
 
 export function RegistroPage() {
-  const { sesion, login } = useAuth()
+  const { sesion, login, iniciarConRespuesta } = useAuth()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const planPreseleccionado = searchParams.get('plan')
@@ -74,6 +75,36 @@ export function RegistroPage() {
   const [adminAtiendePacientes, setAdminAtiendePacientes] = useState(false)
   const [emailAdmin, setEmailAdmin] = useState('')
   const [password, setPassword] = useState('')
+  // "Continuar con Google / Apple": correo verificado, sin contrasena
+  const location = useLocation()
+  const [social, setSocial] = useState<(CredencialSocial & { email: string; nombre: string | null }) | null>(
+    () => (location.state as { social?: CredencialSocial & { email: string; nombre: string | null } } | null)?.social ?? null,
+  )
+  const [verificando, setVerificando] = useState(false)
+  async function conProveedor(c: CredencialSocial) {
+    setError(null)
+    setVerificando(true)
+    try {
+      const r = await apiFetch<{ sesion: LoginResponse | null; email: string; nombre: string | null }>('/api/v1/auth/social', {
+        method: 'POST',
+        auth: false,
+        body: c,
+      })
+      // ya tenia cuenta con ese correo: entra directo
+      if (r.sesion) iniciarConRespuesta(r.sesion)
+      else setSocial({ ...c, email: r.email, nombre: r.nombre })
+    } catch (err) {
+      setError(err instanceof ApiRequestError ? (err.body?.message ?? 'No se pudo verificar su cuenta') : 'No se pudo conectar con el servidor')
+    } finally {
+      setVerificando(false)
+    }
+  }
+
+  useEffect(() => {
+    if (!social) return
+    setEmailAdmin(social.email)
+    if (social.nombre) setNombreAdmin((n) => n || social.nombre!)
+  }, [social])
   const [error, setError] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
   // enlace de invitacion de otra clinica (programa de referidos)
@@ -137,7 +168,9 @@ export function RegistroPage() {
           giro: giro || null,
           nombreAdmin,
           emailAdmin,
-          password,
+          password: social ? null : password,
+          proveedorSocial: social?.proveedor ?? null,
+          idTokenSocial: social?.idToken ?? null,
           planCodigo,
           tipoPractica,
           adminAtiendePacientes: esIndividual || adminAtiendePacientes,
@@ -147,7 +180,12 @@ export function RegistroPage() {
         },
       })
       olvidarInvitacion()
-      await login(emailAdmin, password)
+      if (social) {
+        const r = await apiFetch<{ sesion: LoginResponse | null }>('/api/v1/auth/social', { method: 'POST', auth: false, body: social })
+        if (r.sesion) iniciarConRespuesta(r.sesion)
+      } else {
+        await login(emailAdmin, password)
+      }
       navigate('/activar', { replace: true })
     } catch (err) {
       if (err instanceof ApiRequestError) {
@@ -220,6 +258,8 @@ export function RegistroPage() {
                 <ChevronLeft className="size-4" />
                 {esIndividual ? 'Consultorio individual' : 'Clínica'} · cambiar
               </button>
+
+              {!social && <BotonesSociales onCredencial={conProveedor} ocupado={verificando} separador="o regístrese con su correo" />}
 
               <div className="flex flex-col gap-2">
                 <Label>Elija su plan</Label>
@@ -346,27 +386,43 @@ export function RegistroPage() {
                     </label>
                   )}
                 </div>
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="emailAdmin">Correo</Label>
-                  <Input
-                    id="emailAdmin"
-                    type="email"
-                    required
-                    value={emailAdmin}
-                    onChange={(e) => setEmailAdmin(e.target.value)}
-                  />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="password">Contraseña</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    required
-                    minLength={8}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                </div>
+                {social ? (
+                  <div className="flex flex-col gap-1.5 rounded-lg border border-border bg-muted/40 px-3 py-2.5 sm:col-span-2">
+                    <p className="text-sm">
+                      Cuenta de {social.proveedor === 'GOOGLE' ? 'Google' : 'Apple'}: <span className="font-medium">{social.email}</span>
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Entrará con su cuenta de {social.proveedor === 'GOOGLE' ? 'Google' : 'Apple'}, sin contraseña.{' '}
+                      <button type="button" className="underline underline-offset-2" onClick={() => { setSocial(null); setEmailAdmin('') }}>
+                        Usar otro correo
+                      </button>
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex flex-col gap-2">
+                      <Label htmlFor="emailAdmin">Correo</Label>
+                      <Input
+                        id="emailAdmin"
+                        type="email"
+                        required
+                        value={emailAdmin}
+                        onChange={(e) => setEmailAdmin(e.target.value)}
+                      />
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      <Label htmlFor="password">Contraseña</Label>
+                      <Input
+                        id="password"
+                        type="password"
+                        required
+                        minLength={8}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                      />
+                    </div>
+                  </>
+                )}
               </div>
 
               {error && <p className="text-sm text-destructive">{error}</p>}

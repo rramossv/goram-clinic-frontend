@@ -54,7 +54,7 @@ export function etiquetaRol(sesion: SesionUsuario | null) {
   return ETIQUETA_ROL[sesion.rol] ?? sesion.rol
 }
 
-interface LoginResponse extends SesionUsuario {
+export interface LoginResponse extends SesionUsuario {
   tokenType: string
   expiraEnMinutos: number
 }
@@ -63,6 +63,8 @@ interface AuthContextValue {
   sesion: SesionUsuario | null
   cargando: boolean
   login: (email: string, password: string) => Promise<SesionUsuario>
+  /** sesion ya emitida por el servidor (entrar con Google / Apple) */
+  iniciarConRespuesta: (response: LoginResponse) => SesionUsuario
   logout: () => void
   actualizarNombre: (nombre: string) => void
   actualizarZona: (zonaHoraria: string | null) => void
@@ -143,6 +145,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       body: { email, password },
       auth: false,
     })
+    return iniciarConRespuesta(response)
+  }
+
+  function iniciarConRespuesta(response: LoginResponse) {
 
     const nuevaSesion: SesionUsuario = {
       token: response.token,
@@ -187,7 +193,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ sesion, cargando, login, logout, actualizarNombre, actualizarZona }}>
+    <AuthContext.Provider value={{ sesion, cargando, login, iniciarConRespuesta, logout, actualizarNombre, actualizarZona }}>
       {children}
     </AuthContext.Provider>
   )
