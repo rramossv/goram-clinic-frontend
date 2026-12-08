@@ -399,7 +399,7 @@ export function SuscripcionPage() {
               </p>
             )}
           </div>
-          {suscripcion.estado === 'PENDIENTE_PAGO' && (
+          {suscripcion.estado === 'PENDIENTE_PAGO' && (!automatico?.disponible || automatico.afiliado) && (
             <Button onClick={pagar} disabled={pagando}>
               {pagando ? 'Procesando...' : 'Pagar ahora'}
             </Button>

@@ -295,14 +295,6 @@ export function ActivarPage() {
                 Ponga su tarjeta una sola vez en la página segura de Wompi (Banco Agrícola). Se cobra sola cada mes y puede cancelarlo cuando
                 quiera desde Suscripción.
               </p>
-              <button
-                type="button"
-                onClick={pagar}
-                disabled={pagando || !plan || listo}
-                className="self-center border-0 bg-transparent p-0 text-xs text-[var(--gx-texto2)] underline underline-offset-2 hover:text-[var(--gx-azul)]"
-              >
-                Prefiero pagar solo este mes
-              </button>
               </>
               )}
             </div>
