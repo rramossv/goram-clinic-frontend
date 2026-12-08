@@ -681,8 +681,6 @@ export function ImprimirFacturaPage() {
                 </p>
                 <p>N.º interno {f.id.slice(0, 8).toUpperCase()}</p>
                 <p className="text-slate-600">{fechaLarga(f.creadoEn)}</p>
-                <p className="mt-1 text-slate-600">NIT {datos.clinica.nit}</p>
-                {datos.clinica.nrc && <p className="text-slate-600">NRC {datos.clinica.nrc}</p>}
               </div>
             }
           />
