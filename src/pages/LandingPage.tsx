@@ -93,7 +93,8 @@ export function LandingPage() {
   useEffect(() => {
     document.title = 'GoRam Clinic · Sistema para consultorios y clínicas de El Salvador'
     apiFetch<PlanResponse[]>('/api/v1/planes', { auth: false })
-      .then(setPlanes)
+      // consultorios primero, luego clinicas; dentro de cada uno, por precio
+      .then((p) => setPlanes([...p].sort((a, b) => Number(b.codigo.startsWith('CONSULTORIO')) - Number(a.codigo.startsWith('CONSULTORIO')) || Number(a.precioMensual) - Number(b.precioMensual))))
       .catch(() => setPlanes([]))
       .finally(() => setCargandoPlanes(false))
   }, [])
@@ -349,7 +350,7 @@ export function LandingPage() {
                           </li>
                         )}
                       </ul>
-                      <Link to="/registro" className={destacado ? 'gl-boton' : 'gl-boton-linea'}>
+                      <Link to={`/registro?plan=${p.codigo}`} className={destacado ? 'gl-boton' : 'gl-boton-linea'}>
                         Elegir {p.nombre}
                       </Link>
                     </article>

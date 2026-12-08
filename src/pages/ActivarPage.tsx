@@ -46,12 +46,15 @@ export function ActivarPage() {
           return
         }
         setSuscripcion(s)
-        setPlanes(p)
+        // un consultorio ve los planes de consultorio y una clinica los de clinica
+        // (el plan que ya tiene siempre aparece)
+        const prefijo = sesion?.tipoPractica === 'INDIVIDUAL' ? 'CONSULTORIO' : sesion?.tipoPractica === 'CLINICA' ? 'CLINICA' : null
+        setPlanes(prefijo ? p.filter((x) => x.codigo.startsWith(prefijo) || x.codigo === s.planCodigo) : p)
         setElegido(s.planCodigo)
         apiFetch<CobroAutomaticoEstado>('/api/v1/suscripciones/cobro-automatico').then(setAutomatico).catch(() => setAutomatico(null))
       })
       .catch(() => setError('No se pudo cargar su suscripción. Revise su conexión y recargue la página.'))
-  }, [navigate])
+  }, [navigate, sesion?.tipoPractica])
 
   useEffect(() => {
     if (!listo) return
