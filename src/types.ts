@@ -249,6 +249,8 @@ export interface CobroAutomaticoEstado {
   /** dia del mes en que Wompi cobra (o en que cobraria al activarlo) */
   dia: number
   mensualidad: number
+  /** pago su mes pero falta guardar la tarjeta: no entra hasta guardarla */
+  requerido: boolean
 }
 
 export interface PagoResponse {

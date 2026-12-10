@@ -17,6 +17,7 @@ const OlvidePasswordPage = perezosa(() => import('@/pages/OlvidePasswordPage'), 
 const RestablecerPasswordPage = perezosa(() => import('@/pages/RestablecerPasswordPage'), 'RestablecerPasswordPage')
 const ActivarPage = perezosa(() => import('@/pages/ActivarPage'), 'ActivarPage')
 const PagoWompiPage = perezosa(() => import('@/pages/PagoWompiPage'), 'PagoWompiPage')
+const TarjetaPage = perezosa(() => import('@/pages/TarjetaPage'), 'TarjetaPage')
 const AdminPage = perezosa(() => import('@/pages/AdminPage'), 'AdminPage')
 const TerminosPage = perezosa(() => import('@/pages/LegalPages'), 'TerminosPage')
 const PrivacidadPage = perezosa(() => import('@/pages/LegalPages'), 'PrivacidadPage')
@@ -72,6 +73,7 @@ function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/activar" element={<ActivarPage />} />
           <Route path="/pago-wompi" element={<PagoWompiPage />} />
+          <Route path="/tarjeta" element={<TarjetaPage />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/imprimir/receta/:citaId" element={<ImprimirRecetaPage />} />
           <Route path="/imprimir/referencia/:citaId" element={<ImprimirReferenciaMedicaPage />} />

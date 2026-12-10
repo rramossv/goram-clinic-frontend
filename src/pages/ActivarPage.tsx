@@ -225,8 +225,8 @@ export function ActivarPage() {
                 )}
               </button>
               <p className="text-center text-xs leading-relaxed text-[var(--gx-texto2)]">
-                Paga este mes en la página segura de Wompi (Banco Agrícola) y su consultorio se activa al momento. Después guarda su
-                tarjeta y se cobra sola cada mes; puede cancelarlo cuando quiera desde Suscripción.
+                Paso 1: pague este mes en la página segura de Wompi (Banco Agrícola). Paso 2: guarde su tarjeta y se cobra sola cada
+                mes. Puede cancelarlo cuando quiera desde Suscripción.
               </p>
               </>
               )}

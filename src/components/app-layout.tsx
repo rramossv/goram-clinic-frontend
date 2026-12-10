@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState } from 'react'
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { apiFetch } from '@/lib/api'
-import type { SuscripcionResponse } from '@/types'
+import type { CobroAutomaticoEstado, SuscripcionResponse } from '@/types'
 import { AppSidebar, NAV_ADMINISTRACION, NAV_ATENCION } from '@/components/app-sidebar'
 import { SidebarInset, SidebarProvider, SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
 import { esConsultorio, puede, useAuth } from '@/lib/auth-context'
@@ -80,10 +80,19 @@ export function AppLayout() {
     const irAActivar = () => navigate('/activar', { replace: true })
     window.addEventListener('goram:pago-requerido', irAActivar)
     apiFetch<SuscripcionResponse>('/api/v1/suscripciones/actual')
-      .then((s) => (s.requierePago ? irAActivar() : setFinGracia(s.finGracia)))
+      .then((s) => {
+        if (s.requierePago) return irAActivar()
+        setFinGracia(s.finGracia)
+        // pagado el mes, el administrador guarda su tarjeta antes de entrar
+        if (sesion?.rol === 'ADMIN_CLINICA') {
+          apiFetch<CobroAutomaticoEstado>('/api/v1/suscripciones/cobro-automatico')
+            .then((e) => e.requerido && navigate('/tarjeta', { replace: true }))
+            .catch(() => {})
+        }
+      })
       .catch(() => {})
     return () => window.removeEventListener('goram:pago-requerido', irAActivar)
-  }, [navigate])
+  }, [navigate, sesion?.rol])
   const hoy = new Date().toLocaleDateString('es-SV', { weekday: 'long', day: 'numeric', month: 'long' })
 
   useEffect(() => {
