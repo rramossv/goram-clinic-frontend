@@ -86,7 +86,11 @@ function Miniatura({ ruta, archivo, onAbrir }: { ruta: string; archivo: Archivo;
   )
 }
 
-export function ArchivosPaciente({ pacienteId }: { pacienteId: string }) {
+/**
+ * soloSubir: recepcion sube fotos (el resultado que trae el paciente) pero no
+ * ve las que ya estan en el expediente.
+ */
+export function ArchivosPaciente({ pacienteId, soloSubir = false }: { pacienteId: string; soloSubir?: boolean }) {
   const ruta = `/api/v1/pacientes/${pacienteId}/archivos`
   const [lista, setLista] = useState<Archivo[] | null>(null)
   const [todos, setTodos] = useState(false)
@@ -99,11 +103,14 @@ export function ArchivosPaciente({ pacienteId }: { pacienteId: string }) {
   const galeria = useRef<HTMLInputElement>(null)
   const camara = useRef<HTMLInputElement>(null)
 
+  const [subidosAqui, setSubidosAqui] = useState(0)
+
   useEffect(() => {
+    if (soloSubir) return
     apiFetch<Archivo[]>(ruta)
       .then(setLista)
       .catch(() => setLista([]))
-  }, [ruta])
+  }, [ruta, soloSubir])
 
   // vistas previas de lo elegido, liberadas al cerrar
   useEffect(() => {
@@ -145,7 +152,8 @@ export function ArchivosPaciente({ pacienteId }: { pacienteId: string }) {
     setProgreso(null)
     setElegidos([])
     if (ok) {
-      setLista((l) => [...nuevos.reverse(), ...(l ?? [])])
+      if (soloSubir) setSubidosAqui((n) => n + ok)
+      else setLista((l) => [...nuevos.reverse(), ...(l ?? [])])
       toast.success(ok === 1 ? 'Archivo guardado en el expediente' : `${ok} archivos guardados en el expediente`, {
         description: antes > despues ? `Optimizado: ${pesoLegible(antes)} → ${pesoLegible(despues)}` : undefined,
       })
@@ -233,7 +241,20 @@ export function ArchivosPaciente({ pacienteId }: { pacienteId: string }) {
         }}
       />
 
-      {lista === null ? (
+      {soloSubir ? (
+        <button
+          type="button"
+          onClick={() => galeria.current?.click()}
+          className="flex flex-col items-center gap-2 rounded-lg border border-dashed bg-card px-4 py-8 text-center transition-colors hover:border-ring/60"
+        >
+          <ImagePlus className="size-7 text-muted-foreground" aria-hidden="true" />
+          <span className="text-sm font-medium">Suba fotos de resultados o documentos que trae el paciente</span>
+          <span className="text-xs text-muted-foreground">
+            Quedan guardados en su expediente y solo el médico puede verlos.
+            {subidosAqui > 0 && ` Subidos ahora: ${subidosAqui}.`}
+          </span>
+        </button>
+      ) : lista === null ? (
         <Skeleton className="h-32 rounded-lg" />
       ) : lista.length === 0 ? (
         <button

@@ -310,7 +310,7 @@ export function PacienteDetailPage() {
 
           {accesoClinico && <Evolucion consultas={consultas} />}
 
-          {accesoClinico && <ArchivosPaciente pacienteId={paciente.id} />}
+          <ArchivosPaciente pacienteId={paciente.id} soloSubir={!accesoClinico} />
 
           {accesoClinico && pais.nom004 && <Consentimientos paciente={paciente} clinica={sesion?.clinicaNombre ?? 'esta clínica'} />}
 
