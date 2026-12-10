@@ -30,6 +30,7 @@ import { toast } from 'sonner'
 import { usePais } from '@/lib/pais'
 import { HistoriaClinica } from '@/components/expediente/historia-clinica'
 import { Consentimientos } from '@/components/expediente/consentimientos'
+import { ArchivosPaciente } from '@/components/expediente/archivos-paciente'
 import { ArrowLeft, CalendarPlus, ChevronRight, Droplet, MoreHorizontal, Pencil, Receipt, ShieldCheck, Stethoscope, UserCheck, UserX } from 'lucide-react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 
@@ -308,6 +309,8 @@ export function PacienteDetailPage() {
           {accesoClinico && pais.nom004 && <HistoriaClinica pacienteId={paciente.id} sexo={paciente.sexo} />}
 
           {accesoClinico && <Evolucion consultas={consultas} />}
+
+          {accesoClinico && <ArchivosPaciente pacienteId={paciente.id} />}
 
           {accesoClinico && pais.nom004 && <Consentimientos paciente={paciente} clinica={sesion?.clinicaNombre ?? 'esta clínica'} />}
 

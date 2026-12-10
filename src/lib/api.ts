@@ -92,3 +92,30 @@ export async function apiBlob(path: string): Promise<Blob> {
   }
   return response.blob()
 }
+
+async function errorDe(response: Response): Promise<ApiRequestError> {
+  let apiError: ApiErrorBody | undefined
+  try {
+    apiError = await response.json()
+  } catch {
+    // sin cuerpo JSON
+  }
+  if (response.status === 401) window.dispatchEvent(new CustomEvent('goram:unauthorized'))
+  if (response.status === 402) window.dispatchEvent(new CustomEvent('goram:pago-requerido'))
+  return new ApiRequestError(response.status, apiError)
+}
+
+/** Sube un archivo como multipart/form-data (el navegador pone el boundary). */
+export async function apiUpload<T>(path: string, archivo: File, campos: Record<string, string> = {}): Promise<T> {
+  const datos = new FormData()
+  datos.append('archivo', archivo)
+  for (const [k, v] of Object.entries(campos)) datos.append(k, v)
+  const token = getToken()
+  const response = await fetch(`${API_URL}${path}`, {
+    method: 'POST',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: datos,
+  })
+  if (!response.ok) throw await errorDe(response)
+  return (await response.json()) as T
+}
