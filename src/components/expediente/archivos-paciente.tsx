@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { apiBlob, apiFetch, apiUpload, ApiRequestError } from '@/lib/api'
 import { comprimirFoto, esFoto, pesoLegible } from '@/lib/comprimir-imagen'
-import { fechaLarga } from '@/lib/clinica'
+import { fechaCorta, fechaLarga } from '@/lib/clinica'
 import { Seccion } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -77,8 +77,10 @@ function Miniatura({ ruta, archivo, onAbrir }: { ruta: string; archivo: Archivo;
         )}
       </span>
       <span className="flex flex-col gap-0.5 px-2.5 py-2">
-        <span className="truncate text-xs font-medium text-foreground">{archivo.descripcion ?? (pdf ? archivo.nombreArchivo : 'Foto')}</span>
-        <span className="text-[11px] text-muted-foreground">{fechaLarga(archivo.creadoEn)}</span>
+        <span className="line-clamp-2 text-xs leading-snug font-medium break-words text-foreground">
+          {archivo.descripcion ?? (pdf ? archivo.nombreArchivo : 'Foto')}
+        </span>
+        <span className="text-[11px] whitespace-nowrap text-muted-foreground">{fechaCorta(archivo.creadoEn)}</span>
       </span>
     </button>
   )
