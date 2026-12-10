@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { esConsultorio, etiquetaRol, puede, useAuth } from '@/lib/auth-context'
 import { CitaFormDialog } from '@/components/agenda/cita-form-dialog'
 import { CitaDetailDialog } from '@/components/agenda/cita-detail-dialog'
+import { SinCitaDialog } from '@/components/agenda/sin-cita-dialog'
 import { apiFetch, ApiRequestError } from '@/lib/api'
 import { ESTADOS_POR_ATENDER, type CitaResponse, type FacturaResponse, type PacienteResponse, type SuscripcionResponse } from '@/types'
 import { PrimerosPasos } from '@/components/primeros-pasos'
@@ -14,7 +15,7 @@ import { AvatarPaciente } from '@/components/avatar-paciente'
 import { EstadoChip } from '@/components/estado-chip'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { AlertTriangle, ArrowRight, Armchair, CalendarDays, CalendarPlus, ChevronRight, Clock3, Stethoscope } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Armchair, CalendarDays, CalendarPlus, ChevronRight, Clock3, Stethoscope, UserPlus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 function esHoy(fechaIso: string) {
@@ -90,6 +91,7 @@ export function DashboardPage() {
   const [cargando, setCargando] = useState(true)
   const [recarga, setRecarga] = useState(0)
   const [nuevaCitaAbierta, setNuevaCitaAbierta] = useState(false)
+  const [sinCitaAbierta, setSinCitaAbierta] = useState(false)
   const [citaDetalle, setCitaDetalle] = useState<CitaResponse | null>(null)
   const [sinCerrar, setSinCerrar] = useState<CitaResponse[]>([])
   const [, setReloj] = useState(0)
@@ -182,13 +184,23 @@ export function DashboardPage() {
               weekday: 'long', day: 'numeric', month: 'long',
             })}
           </p>
-          <Button
-            className="mt-5 bg-[#a2f6e7] text-[#0a3034] shadow-sm hover:bg-[#c1fff0]"
-            onClick={() => setNuevaCitaAbierta(true)}
-          >
-            <CalendarPlus />
-            Agendar cita
-          </Button>
+          <div className="mt-5 flex flex-wrap gap-2.5">
+            <Button
+              className="bg-[#a2f6e7] text-[#0a3034] shadow-sm hover:bg-[#c1fff0]"
+              onClick={() => setSinCitaAbierta(true)}
+            >
+              <UserPlus />
+              Paciente sin cita
+            </Button>
+            <Button
+              variant="outline"
+              className="border-white/30 bg-white/5 text-white hover:bg-white/15 hover:text-white"
+              onClick={() => setNuevaCitaAbierta(true)}
+            >
+              <CalendarPlus />
+              Agendar cita
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -249,7 +261,7 @@ export function DashboardPage() {
                 <div className="flex flex-col items-start gap-3 px-5 py-8">
                   <p className="font-medium text-tinta">Su agenda de hoy está libre.</p>
                   <p className="max-w-md text-sm text-muted-foreground">
-                    Las citas que agende para hoy aparecerán aquí junto con el motivo de cada consulta.
+                    Las citas de hoy y los pacientes que lleguen sin cita aparecerán aquí, por orden de llegada.
                   </p>
                   <Button asChild variant="outline" size="sm" className="mt-1">
                     <Link to="/agenda">Abrir la agenda</Link>
@@ -271,7 +283,7 @@ export function DashboardPage() {
                           setCitaDetalle(cita)
                         }}
                         className={cn(
-                          'grid cursor-pointer grid-cols-[5.25rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-3.5 transition-colors duration-150 hover:bg-accent/45 sm:grid-cols-[5.5rem_auto_minmax(0,1fr)_auto] sm:px-5',
+                          'grid cursor-pointer grid-cols-[5.25rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-3.5 transition-colors duration-150 hover:bg-accent/45 sm:grid-cols-[5.5rem_auto_minmax(9rem,1fr)_minmax(0,auto)] sm:px-5',
                           esSiguiente && 'bg-info-suave/60',
                           cita.estado === 'EN_ESPERA' && 'bg-aviso-suave/50',
                           cita.estado === 'EN_CONSULTA' && 'bg-info-suave/70',
@@ -280,7 +292,9 @@ export function DashboardPage() {
                       >
                         <div className="flex flex-col">
                           <time className="text-[15px] font-semibold whitespace-nowrap text-tinta">{hora(cita.fechaHora)}</time>
-                          <span className="text-xs text-muted-foreground">{cita.duracionMinutos} min</span>
+                          <span className="text-xs text-muted-foreground">
+                            {cita.origen === 'SIN_CITA' ? 'llegó' : `${cita.duracionMinutos} min`}
+                          </span>
                         </div>
                         <AvatarPaciente id={cita.pacienteId} nombre={cita.pacienteNombre} className="hidden sm:inline-flex" />
                         <div className="min-w-0">
@@ -309,6 +323,9 @@ export function DashboardPage() {
                             </span>
                           )}
                           {cita.origen === 'EN_LINEA' && <ChipEnLinea />}
+                          {cita.origen === 'SIN_CITA' && (
+                            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">Sin cita</span>
+                          )}
                           {correoAutomatico && cita.estado === 'PROGRAMADA' && <ChipConfirmacion cita={cita} />}
                           {cita.estado !== 'PROGRAMADA' && <EstadoChip estado={cita.estado} />}
                           {['PROGRAMADA', 'CONFIRMADA'].includes(cita.estado) && (
@@ -475,6 +492,14 @@ export function DashboardPage() {
         onOpenChange={setNuevaCitaAbierta}
         onGuardado={() => {
           setNuevaCitaAbierta(false)
+          setRecarga((n) => n + 1)
+        }}
+      />
+      <SinCitaDialog
+        open={sinCitaAbierta}
+        onOpenChange={setSinCitaAbierta}
+        onGuardado={() => {
+          setSinCitaAbierta(false)
           setRecarga((n) => n + 1)
         }}
       />

@@ -107,6 +107,9 @@ export function CitaDetailDialog({ cita, onOpenChange, onActualizada }: CitaDeta
               {cita && new Date(cita.fechaHora).toLocaleString('es-SV', { dateStyle: 'full', timeStyle: 'short' })}
             </DialogDescription>
             {cita?.origen === 'EN_LINEA' && <ChipEnLinea className="w-fit" />}
+            {cita?.origen === 'SIN_CITA' && (
+              <span className="w-fit rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">Llegó sin cita</span>
+            )}
           </DialogHeader>
 
           <div className="py-1 text-sm">

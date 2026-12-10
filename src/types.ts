@@ -47,7 +47,7 @@ export interface CitaResponse {
   atencionInicioEn: string | null
   creadoEn: string
   /** CLINICA (la agendo el personal) o EN_LINEA (el paciente, desde el enlace publico) */
-  origen: 'CLINICA' | 'EN_LINEA'
+  origen: 'CLINICA' | 'EN_LINEA' | 'SIN_CITA'
   pacienteTelefono: string | null
   pacienteEmail: string | null
   /** arma el enlace /cita/{token} donde el paciente confirma o cancela */
