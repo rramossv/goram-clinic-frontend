@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { apiFetch, ApiRequestError } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
-import type { CobroAutomaticoEstado, PagoResponse, PlanResponse, SuscripcionResponse } from '@/types'
+import type { PagoResponse, PlanResponse, SuscripcionResponse } from '@/types'
 import { MarcaGoRam } from '@/components/marca'
 import { cn } from '@/lib/utils'
 import { ArrowRight, Check, CreditCard, Loader2, LogOut, Lock, Mail } from 'lucide-react'
@@ -34,7 +34,6 @@ export function ActivarPage() {
   const [pagando, setPagando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [listo, setListo] = useState(false)
-  const [automatico, setAutomatico] = useState<CobroAutomaticoEstado | null>(null)
   const esAdmin = sesion?.rol === 'ADMIN_CLINICA'
 
   useEffect(() => {
@@ -51,7 +50,6 @@ export function ActivarPage() {
         const prefijo = sesion?.tipoPractica === 'INDIVIDUAL' ? 'CONSULTORIO' : sesion?.tipoPractica === 'CLINICA' ? 'CLINICA' : null
         setPlanes(prefijo ? p.filter((x) => x.codigo.startsWith(prefijo) || x.codigo === s.planCodigo) : p)
         setElegido(s.planCodigo)
-        apiFetch<CobroAutomaticoEstado>('/api/v1/suscripciones/cobro-automatico').then(setAutomatico).catch(() => setAutomatico(null))
       })
       .catch(() => setError('No se pudo cargar su suscripción. Revise su conexión y recargue la página.'))
   }, [navigate, sesion?.tipoPractica])
@@ -66,51 +64,6 @@ export function ActivarPage() {
   // el plan actual puede tener un precio pactado con GoRam
   const precioDe = (p: PlanResponse) => Number(suscripcion && p.codigo === suscripcion.planCodigo ? suscripcion.precioMensual : p.precioMensual)
   const reactivar = suscripcion?.estado === 'SUSPENDIDA'
-
-  // el tiempo que el doctor pasa en Wompi: esta pestaña espera el primer cobro
-  useEffect(() => {
-    if (!automatico?.activo || listo) return
-    let vueltas = 0
-    const t = setInterval(async () => {
-      vueltas++
-      try {
-        const s = await apiFetch<SuscripcionResponse>('/api/v1/suscripciones/actual')
-        if (!s.requierePago) {
-          setListo(true)
-          return
-        }
-        if (vueltas % 3 === 0) setAutomatico(await apiFetch<CobroAutomaticoEstado>('/api/v1/suscripciones/cobro-automatico'))
-      } catch {
-        // sin conexion un momento: se reintenta en la siguiente vuelta
-      }
-    }, 5000)
-    return () => clearInterval(t)
-  }, [automatico?.activo, listo])
-
-  /** Un solo paso: la tarjeta se afilia en Wompi y se cobra cada mes. */
-  async function ponerTarjeta() {
-    if (!suscripcion || !plan) return
-    // se abre ya (en el clic) para que el navegador no lo bloquee; la direccion llega despues
-    const ventana = window.open('', '_blank')
-    setPagando(true)
-    setError(null)
-    try {
-      if (plan.codigo !== suscripcion.planCodigo) {
-        await apiFetch('/api/v1/suscripciones/cambiar-plan', { method: 'POST', body: { planCodigo: plan.codigo } })
-        setSuscripcion(await apiFetch<SuscripcionResponse>('/api/v1/suscripciones/actual'))
-      }
-      const e = await apiFetch<CobroAutomaticoEstado>('/api/v1/suscripciones/cobro-automatico', { method: 'POST' })
-      setAutomatico(e)
-      if (!e.url) throw new Error('sin enlace')
-      if (ventana) ventana.location.href = e.url
-      else window.location.assign(e.url)
-    } catch (err) {
-      ventana?.close()
-      setError(err instanceof ApiRequestError ? (err.body?.message ?? 'No se pudo abrir el pago') : 'No hay conexión con el servidor. Intente de nuevo.')
-    } finally {
-      setPagando(false)
-    }
-  }
 
   async function pagar() {
     if (!suscripcion || !plan) return
@@ -242,29 +195,6 @@ export function ActivarPage() {
                 </p>
               )}
 
-              {automatico?.activo && !listo && (
-                <div role="status" aria-live="polite" className="flex gap-3 rounded-xl bg-[#eef6fc] px-4 py-3 text-sm text-[var(--gx-tinta)]">
-                  <Loader2 className="mt-0.5 size-4 shrink-0 animate-spin text-[var(--gx-azul)]" />
-                  <div>
-                    {automatico.afiliado ? (
-                      <p>
-                        <b>Su tarjeta ya quedó registrada.</b> En cuanto Wompi haga el cobro de ${Number(automatico.monto ?? 0).toFixed(2)}, su
-                        consultorio se activa solo.
-                      </p>
-                    ) : (
-                      <p>
-                        <b>Termine de poner su tarjeta en la página de Wompi.</b> Esta pantalla se activa sola en cuanto Wompi confirme el pago.
-                      </p>
-                    )}
-                    {automatico.url && (
-                      <a href={automatico.url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block font-medium text-[var(--gx-azul)] underline-offset-2 hover:underline">
-                        Abrir Wompi de nuevo
-                      </a>
-                    )}
-                  </div>
-                </div>
-              )}
-
               {plan && precioDe(plan) === 0 ? (
                 <button type="button" className="gx-boton" disabled={pagando || listo} onClick={pagar}>
                   {pagando ? (
@@ -281,7 +211,7 @@ export function ActivarPage() {
                 </button>
               ) : (
               <>
-              <button type="button" className="gx-boton" disabled={pagando || !plan || listo} onClick={ponerTarjeta}>
+              <button type="button" className="gx-boton" disabled={pagando || !plan || listo} onClick={pagar}>
                 {pagando ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
@@ -289,14 +219,14 @@ export function ActivarPage() {
                   </>
                 ) : (
                   <>
-                    Pagar con mi tarjeta · ${plan ? precioDe(plan).toFixed(2) : ''} al mes
+                    Pagar ${plan ? precioDe(plan).toFixed(2) : ''} y activar cobro mensual
                     <ArrowRight className="size-4" />
                   </>
                 )}
               </button>
               <p className="text-center text-xs leading-relaxed text-[var(--gx-texto2)]">
-                Ponga su tarjeta una sola vez en la página segura de Wompi (Banco Agrícola). Se cobra sola cada mes y puede cancelarlo cuando
-                quiera desde Suscripción.
+                Paga este mes en la página segura de Wompi (Banco Agrícola) y su consultorio se activa al momento. Después guarda su
+                tarjeta y se cobra sola cada mes; puede cancelarlo cuando quiera desde Suscripción.
               </p>
               </>
               )}

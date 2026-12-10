@@ -399,7 +399,7 @@ export function SuscripcionPage() {
               </p>
             )}
           </div>
-          {suscripcion.estado === 'PENDIENTE_PAGO' && (!automatico?.disponible || automatico.afiliado) && (
+          {suscripcion.estado === 'PENDIENTE_PAGO' && (
             <Button onClick={pagar} disabled={pagando}>
               {pagando ? 'Procesando...' : 'Pagar ahora'}
             </Button>
@@ -416,7 +416,7 @@ export function SuscripcionPage() {
         <CobroAutomatico
           estado={automatico}
           esAdmin={esAdmin}
-          alDia={suscripcion.estado !== 'CANCELADA'}
+          alDia={suscripcion.estado === 'ACTIVA'}
           saldoReferidos={billetera?.saldo ?? 0}
           onCambio={setAutomatico}
         />

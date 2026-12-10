@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { apiFetch } from '@/lib/api'
-import type { ConfirmacionWompi, SuscripcionResponse } from '@/types'
+import { apiFetch, ApiRequestError } from '@/lib/api'
+import { useAuth } from '@/lib/auth-context'
+import type { CobroAutomaticoEstado, ConfirmacionWompi, SuscripcionResponse } from '@/types'
 import { MarcaGoRam } from '@/components/marca'
-import { Check, Loader2, Mail, X } from 'lucide-react'
+import { Check, CreditCard, Loader2, Mail, X } from 'lucide-react'
 import '@fontsource-variable/instrument-sans'
 import './LoginPage.css'
 
@@ -11,7 +12,7 @@ const CORREO = 'soporte@goramsv.com'
 const ESPERA_MS = 3000
 const INTENTOS = 15
 
-type Estado = 'confirmando' | 'listo' | 'rechazado' | 'demora'
+type Estado = 'confirmando' | 'pagado' | 'tarjeta' | 'listo' | 'rechazado' | 'demora'
 
 /**
  * Wompi regresa aqui despues de cobrar, con parametros firmados. Se los pasa
@@ -24,6 +25,10 @@ export function PagoWompiPage() {
   const [estado, setEstado] = useState<Estado>('confirmando')
   const [mensaje, setMensaje] = useState<string | null>(null)
   const iniciado = useRef(false)
+  const { sesion } = useAuth()
+  const esAdmin = sesion?.rol === 'ADMIN_CLINICA'
+  const [abriendo, setAbriendo] = useState(false)
+  const [errorTarjeta, setErrorTarjeta] = useState<string | null>(null)
 
   useEffect(() => {
     document.title = 'Confirmando su pago · GoRam Clinic'
@@ -35,7 +40,7 @@ export function PagoWompiPage() {
       const cuerpo = Object.fromEntries(params.entries())
       try {
         const r = await apiFetch<ConfirmacionWompi>('/api/v1/suscripciones/wompi/confirmar', { method: 'POST', body: cuerpo })
-        if (r.estado === 'CONFIRMADO') return setEstado('listo')
+        if (r.estado === 'CONFIRMADO') return setEstado('pagado')
         if (r.estado === 'RECHAZADO') {
           setMensaje(r.mensaje)
           return setEstado('rechazado')
@@ -47,7 +52,7 @@ export function PagoWompiPage() {
         await new Promise((r) => setTimeout(r, ESPERA_MS))
         try {
           const s = await apiFetch<SuscripcionResponse>('/api/v1/suscripciones/actual')
-          if (!s.requierePago && s.estado === 'ACTIVA') return setEstado('listo')
+          if (!s.requierePago && s.estado === 'ACTIVA') return setEstado('pagado')
         } catch {
           // reintenta
         }
@@ -59,6 +64,48 @@ export function PagoWompiPage() {
       cancelado = true
     }
   }, [params])
+
+  // pagado el mes: el administrador guarda su tarjeta para el cobro automatico
+  // de los meses siguientes (Wompi lo cobra el mismo dia de cada mes)
+  useEffect(() => {
+    if (estado !== 'pagado') return
+    if (!esAdmin) return setEstado('listo')
+    apiFetch<CobroAutomaticoEstado>('/api/v1/suscripciones/cobro-automatico')
+      .then((e) => setEstado(e.disponible && !e.afiliado ? 'tarjeta' : 'listo'))
+      .catch(() => setEstado('listo'))
+  }, [estado, esAdmin])
+
+  // mientras el doctor esta en Wompi, esta pestana espera la tarjeta
+  useEffect(() => {
+    if (estado !== 'tarjeta') return
+    const t = setInterval(async () => {
+      try {
+        const e = await apiFetch<CobroAutomaticoEstado>('/api/v1/suscripciones/cobro-automatico')
+        if (e.afiliado) setEstado('listo')
+      } catch {
+        // se reintenta
+      }
+    }, 5000)
+    return () => clearInterval(t)
+  }, [estado])
+
+  async function guardarTarjeta() {
+    // se abre en el clic para que el navegador no la bloquee
+    const ventana = window.open('', '_blank')
+    setAbriendo(true)
+    setErrorTarjeta(null)
+    try {
+      const e = await apiFetch<CobroAutomaticoEstado>('/api/v1/suscripciones/cobro-automatico', { method: 'POST' })
+      if (!e.url) throw new Error('sin enlace')
+      if (ventana) ventana.location.href = e.url
+      else window.location.assign(e.url)
+    } catch (err) {
+      ventana?.close()
+      setErrorTarjeta(err instanceof ApiRequestError ? (err.body?.message ?? 'No se pudo abrir Wompi') : 'No hay conexión con el servidor. Intente de nuevo.')
+    } finally {
+      setAbriendo(false)
+    }
+  }
 
   useEffect(() => {
     if (estado !== 'listo') return
@@ -87,8 +134,32 @@ export function PagoWompiPage() {
               <span className="mx-auto grid size-14 place-items-center rounded-full bg-[#e6f4ec] text-[#1f7a4d]">
                 <Check className="size-7" aria-hidden="true" />
               </span>
-              <h1 className="mt-5">¡Pago recibido!</h1>
+              <h1 className="mt-5">¡Todo listo!</h1>
               <p className="gx-sub">Su suscripción está activa. Le llevamos a su hoja del día…</p>
+            </div>
+          )}
+
+          {(estado === 'pagado' || estado === 'tarjeta') && (
+            <div role="status" aria-live="polite">
+              <span className="mx-auto grid size-14 place-items-center rounded-full bg-[#e6f4ec] text-[#1f7a4d]">
+                <Check className="size-7" aria-hidden="true" />
+              </span>
+              <h1 className="mt-5">¡Pago recibido!</h1>
+              <p className="gx-sub">Su consultorio ya está activo.</p>
+              {estado === 'tarjeta' && (
+                <div className="mt-6 flex flex-col gap-3 rounded-xl bg-[#eef6fc] px-4 py-4 text-left text-sm text-[var(--gx-tinta)]">
+                  <p>
+                    <b>Último paso: guarde su tarjeta.</b> Así Wompi le cobra sola la mensualidad cada mes y nunca se le bloquea el
+                    sistema. Puede cancelarlo cuando quiera desde Suscripción.
+                  </p>
+                  <button type="button" className="gx-boton" onClick={guardarTarjeta} disabled={abriendo}>
+                    {abriendo ? <Loader2 className="size-4 animate-spin" /> : <CreditCard className="size-4" />}
+                    Guardar mi tarjeta en Wompi
+                  </button>
+                  {errorTarjeta && <p role="alert" className="gx-error">{errorTarjeta}</p>}
+                  <p className="text-xs text-[var(--gx-texto2)]">Se abre en otra pestaña. Esta pantalla sigue sola cuando Wompi confirme su tarjeta.</p>
+                </div>
+              )}
             </div>
           )}
 
