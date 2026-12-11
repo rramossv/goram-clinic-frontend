@@ -25,6 +25,7 @@ import {
 import { SIGNOS_VACIOS, SignosVitalesEditor, signosANumeros, signosATexto, type SignosTexto } from '@/components/consultas/signos-vitales-editor'
 import { DiagnosticoEditor } from '@/components/consultas/diagnostico-editor'
 import { RecetaEditor, detalleItem } from '@/components/consultas/receta-editor'
+import { ArchivosPaciente } from '@/components/expediente/archivos-paciente'
 import { WhatsAppBoton } from '@/components/whatsapp-boton'
 import { mensajeIndicaciones } from '@/lib/whatsapp'
 import { ExpedienteLateral } from '@/components/consultas/expediente-lateral'
@@ -577,10 +578,14 @@ export function AtencionPage() {
       )}
 
       <div className="grid items-start gap-6 xl:grid-cols-[300px_minmax(0,1fr)]">
-        <div className="xl:sticky xl:top-20">
+        <div className="flex flex-col gap-4 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto">
           <ExpedienteLateral paciente={paciente} anteriores={historial} compacto={editando} />
+          <div className="rounded-lg border bg-card p-4">
+            <ArchivosPaciente pacienteId={paciente.id} titulo="Exámenes y fotos" compacto />
+          </div>
         </div>
 
+        <div className="flex min-w-0 flex-col gap-6">
         {!editando && consulta ? (
           <article className="rounded-lg border bg-card px-4 py-6 sm:px-8">
             <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2 border-b pb-4">
@@ -636,11 +641,6 @@ export function AtencionPage() {
               />
             </Hoja>
 
-            <Hoja titulo="Diagnóstico">
-              <DiagnosticoEditor valor={form.diagnosticos} onChange={(v) => actualizar('diagnosticos', v)} />
-              <Textarea aria-label="Impresión clínica" rows={2} value={form.diagnostico} onChange={(e) => actualizar('diagnostico', e.target.value)} placeholder="Impresión clínica o comentario (opcional)" />
-            </Hoja>
-
             <HojaOpcional titulo="Signos vitales" conDatos={Object.values(form.signos).some(Boolean)} descripcion={anterior ? `Los valores de la consulta anterior (${new Date(anterior.citaFechaHora).toLocaleDateString('es-SV', { day: 'numeric', month: 'short' })}) se muestran debajo de cada campo.` : 'Los valores fuera de rango se marcan solos.'}>
               <div id="signos-vitales">
                 {mostrarErrorPresion && Boolean(form.signos.presionSistolica) !== Boolean(form.signos.presionDiastolica) && (
@@ -655,6 +655,11 @@ export function AtencionPage() {
             <HojaOpcional titulo="Examen físico" conDatos={Boolean(form.examenFisico.trim())}>
               <TextareaDictable aria-label="Examen físico" id="examen" rows={3} value={form.examenFisico} onValueChange={(v) => actualizar('examenFisico', v)} placeholder="Hallazgos por sistemas…" />
             </HojaOpcional>
+
+            <Hoja titulo="Diagnóstico">
+              <DiagnosticoEditor valor={form.diagnosticos} onChange={(v) => actualizar('diagnosticos', v)} />
+              <Textarea aria-label="Impresión clínica" rows={2} value={form.diagnostico} onChange={(e) => actualizar('diagnostico', e.target.value)} placeholder="Impresión clínica o comentario (opcional)" />
+            </Hoja>
 
             <HojaOpcional
               titulo="Receta"
@@ -732,6 +737,7 @@ export function AtencionPage() {
             </div>
           </form>
         )}
+        </div>
       </div>
 
       <Dialog open={plantillaDialogo} onOpenChange={setPlantillaDialogo}>

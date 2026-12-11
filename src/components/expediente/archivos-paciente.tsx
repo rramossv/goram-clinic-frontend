@@ -5,6 +5,7 @@ import { apiBlob, apiFetch, apiUpload, ApiRequestError } from '@/lib/api'
 import { comprimirFoto, esFoto, pesoLegible } from '@/lib/comprimir-imagen'
 import { fechaCorta, fechaLarga } from '@/lib/clinica'
 import { Seccion } from '@/components/page-header'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -90,7 +91,13 @@ function Miniatura({ ruta, archivo, onAbrir }: { ruta: string; archivo: Archivo;
  * soloSubir: recepcion sube fotos (el resultado que trae el paciente) pero no
  * ve las que ya estan en el expediente.
  */
-export function ArchivosPaciente({ pacienteId, soloSubir = false }: { pacienteId: string; soloSubir?: boolean }) {
+export function ArchivosPaciente({ pacienteId, soloSubir = false, titulo = 'Fotos y archivos', compacto = false }: {
+  pacienteId: string
+  soloSubir?: boolean
+  titulo?: string
+  /** en la hoja de consulta: sin el recuadro grande cuando no hay nada y miniaturas mas pequenas */
+  compacto?: boolean
+}) {
   const ruta = `/api/v1/pacientes/${pacienteId}/archivos`
   const [lista, setLista] = useState<Archivo[] | null>(null)
   const [todos, setTodos] = useState(false)
@@ -204,7 +211,7 @@ export function ArchivosPaciente({ pacienteId, soloSubir = false }: { pacienteId
 
   return (
     <Seccion
-      titulo="Fotos y archivos"
+      titulo={titulo}
       accion={
         <div className="flex gap-2">
           <Button size="sm" variant="outline" className="sm:hidden" onClick={() => camara.current?.click()}>
@@ -256,6 +263,8 @@ export function ArchivosPaciente({ pacienteId, soloSubir = false }: { pacienteId
         </button>
       ) : lista === null ? (
         <Skeleton className="h-32 rounded-lg" />
+      ) : lista.length === 0 && compacto ? (
+        <p className="text-sm text-muted-foreground">Este paciente aún no tiene exámenes ni fotos. Toque «Subir» para agregar uno.</p>
       ) : lista.length === 0 ? (
         <button
           type="button"
@@ -268,7 +277,7 @@ export function ArchivosPaciente({ pacienteId, soloSubir = false }: { pacienteId
         </button>
       ) : (
         <>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+          <div className={cn('grid gap-2', compacto ? 'grid-cols-3 sm:grid-cols-6 xl:grid-cols-3' : 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6')}>
             {mostrados.map((a) => (
               <Miniatura key={a.id} ruta={ruta} archivo={a} onAbrir={(url) => abrir(a, url)} />
             ))}
