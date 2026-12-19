@@ -116,7 +116,8 @@ export function SignosVitalesEditor({ valor, onChange, edad, anteriores }: Props
   return (
     <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 xl:grid-cols-5">
       <div className="col-span-2 flex min-w-0 flex-col gap-1 sm:col-span-1">
-        <span className="text-xs font-medium text-muted-foreground">Presión arterial</span>
+        <span className="text-xs font-medium text-muted-foreground">Presión (mmHg)</span>
+        {/* la unidad va en la etiqueta: dentro del campo tapaba el tercer digito en pantallas angostas */}
         <div className={cn('flex h-10 items-center rounded-md bg-background ring-1 ring-inset focus-within:ring-2', CLASE_INPUT[tonoPresion])}>
           <input
             aria-label="Presión sistólica"
@@ -133,9 +134,8 @@ export function SignosVitalesEditor({ valor, onChange, edad, anteriores }: Props
             value={valor.presionDiastolica}
             placeholder="80"
             onChange={(e) => set('presionDiastolica')(e.target.value.replace(/\D/g, ''))}
-            className="h-full w-full min-w-0 bg-transparent text-[15px] font-medium text-tinta tabular-nums outline-none placeholder:font-normal placeholder:text-muted-foreground/60"
+            className="h-full w-full min-w-0 bg-transparent pr-3 text-[15px] font-medium text-tinta tabular-nums outline-none placeholder:font-normal placeholder:text-muted-foreground/60"
           />
-          <span className="pr-3 text-xs text-muted-foreground">mmHg</span>
         </div>
         <p className={cn('min-h-4 text-[11px] leading-4', tonoPresion === 'alerta' ? 'font-medium text-destructive' : tonoPresion === 'aviso' ? 'text-aviso' : 'text-muted-foreground')}>
           {pista(tonoPresion, anteriores?.presionSistolica && anteriores?.presionDiastolica ? `${anteriores.presionSistolica}/${anteriores.presionDiastolica}` : null)}
