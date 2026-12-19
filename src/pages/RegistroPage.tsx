@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { apiFetch, ApiRequestError } from '@/lib/api'
 import { useAuth, type LoginResponse, type TipoPractica } from '@/lib/auth-context'
@@ -12,6 +12,8 @@ import { Building2, Check, ChevronLeft, Gift, Stethoscope } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { invitacionGuardada, olvidarInvitacion } from '@/lib/referido'
 import { LISTA_PAISES, paisDe, type CodigoPais } from '@/lib/pais'
+import { cookiesMeta, idEvento, rastrear } from '@/lib/metaPixel'
+import { campanaGuardada, origenCampana } from '@/lib/campana'
 
 interface RegistroClinicaResponse {
   tenantId: string
@@ -130,6 +132,20 @@ export function RegistroPage() {
       })
   }, [searchParams])
 
+  // Meta: llego al registro
+  useEffect(() => {
+    rastrear('ViewContent', { content_name: esPrueba ? 'Registro prueba 7 dias' : 'Registro' })
+  }, [esPrueba])
+
+  // Meta: eligio tipo de practica y plan (tambien cuando ya venian en el enlace)
+  const ultimoPlanMedido = useRef<string | null>(null)
+  useEffect(() => {
+    const plan = planes.find((p) => p.codigo === planCodigo)
+    if (!plan || ultimoPlanMedido.current === plan.codigo) return
+    ultimoPlanMedido.current = plan.codigo
+    rastrear('InitiateCheckout', { value: Number(plan.precioMensual), currency: 'USD', content_name: plan.nombre })
+  }, [planCodigo, planes])
+
   const planesVisibles = useMemo(() => {
     if (!tipoPractica) return []
     return planes.filter((p) => p.codigo.startsWith(PREFIJO_PLANES[tipoPractica]))
@@ -160,6 +176,10 @@ export function RegistroPage() {
     if (!planCodigo || !tipoPractica) return
     setError(null)
     setEnviando(true)
+    // el mismo id va al Pixel y al servidor: Meta cuenta la prueba una sola vez
+    const eventoPrueba = idEvento()
+    const campana = campanaGuardada()
+    const { fbp, fbc } = cookiesMeta(campana?.fbclid, campana?.en)
     try {
       await apiFetch<RegistroClinicaResponse>('/api/v1/clinicas/registro', {
         method: 'POST',
@@ -182,9 +202,17 @@ export function RegistroPage() {
           zonaHoraria,
           prueba: esPrueba,
           telefono: telefono.trim() || null,
+          metaEventId: esPrueba ? eventoPrueba : null,
+          fbp,
+          fbc,
+          origen: origenCampana(),
         },
       })
       olvidarInvitacion()
+      const plan = planes.find((p) => p.codigo === planCodigo)
+      const valor = Number(plan?.precioMensual ?? 0)
+      rastrear('CompleteRegistration', { content_name: plan?.nombre, value: valor, currency: 'USD', status: esPrueba ? 'prueba' : 'pago' })
+      if (esPrueba) rastrear('StartTrial', { value: valor, currency: 'USD', predicted_ltv: valor * 12 }, eventoPrueba)
       if (social) {
         const r = await apiFetch<{ sesion: LoginResponse | null }>('/api/v1/auth/social', { method: 'POST', auth: false, body: social })
         if (r.sesion) iniciarConRespuesta(r.sesion)

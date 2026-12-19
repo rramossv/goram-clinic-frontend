@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom'
 import { ProtectedRoute, RequierePermiso } from '@/lib/protected-route'
 import { AppLayout } from '@/components/app-layout'
 import { MarcaGoRam } from '@/components/marca'
+import { useMetaPageView } from '@/hooks/use-meta-page-view'
 
 // Cada pantalla se descarga solo cuando se abre: la primera visita (portada o
 // ingreso) baja una fraccion del sistema, importante en datos moviles.
@@ -56,6 +57,7 @@ function Cargando() {
 }
 
 function App() {
+  useMetaPageView()
   return (
     <Suspense fallback={<Cargando />}>
       <Routes>
