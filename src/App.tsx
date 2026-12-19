@@ -13,6 +13,7 @@ function perezosa<K extends string>(cargar: () => Promise<Record<K, ComponentTyp
 
 const LandingPage = perezosa(() => import('@/pages/LandingPage'), 'LandingPage')
 const LoginPage = perezosa(() => import('@/pages/LoginPage'), 'LoginPage')
+const PruebaPage = perezosa(() => import('@/pages/PruebaPage'), 'PruebaPage')
 const RegistroPage = perezosa(() => import('@/pages/RegistroPage'), 'RegistroPage')
 const OlvidePasswordPage = perezosa(() => import('@/pages/OlvidePasswordPage'), 'OlvidePasswordPage')
 const RestablecerPasswordPage = perezosa(() => import('@/pages/RestablecerPasswordPage'), 'RestablecerPasswordPage')
@@ -63,6 +64,8 @@ function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
+        {/* landing de los anuncios: 7 dias gratis sin tarjeta */}
+        <Route path="/prueba" element={<PruebaPage />} />
         <Route path="/registro" element={<RegistroPage />} />
         <Route path="/olvide-password" element={<OlvidePasswordPage />} />
         <Route path="/restablecer-password" element={<RestablecerPasswordPage />} />

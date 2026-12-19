@@ -1,0 +1,158 @@
+/*
+ * /prueba: landing de campana. Mismo mundo que la portada (.gl): blanco y
+ * niebla azulada, un solo verde azulado de marca, Instrument Sans en titulos
+ * y Public Sans en texto. Todo bajo .gp, nunca en :root.
+ * Mobile-first: la base es el telefono; 900px en adelante, dos columnas.
+ */
+
+.gp {
+  --gp-tinta: #0d1f33;
+  --gp-texto: #33465c;
+  --gp-texto2: #5a6b7f;
+  --gp-azul: #076961;
+  --gp-azul-hover: #05554f;
+  --gp-celeste: #93eadc;
+  --gp-marino: #081f2a;
+  --gp-niebla: #f2f6fa;
+  --gp-filete: #dde5ee;
+  --gp-titulo: 'Instrument Sans Variable', 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --gp-sombra: 0 1px 2px rgb(8 31 42 / 0.06), 0 14px 36px -14px rgb(8 31 42 / 0.22);
+
+  min-height: 100svh;
+  background: #fff;
+  color: var(--gp-texto);
+  font-family: 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+.gp :focus-visible { outline: 2px solid var(--gp-azul); outline-offset: 3px; border-radius: 6px; }
+.gp h1, .gp h2, .gp h3 {
+  margin: 0;
+  font-family: var(--gp-titulo);
+  color: var(--gp-tinta);
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.gp h2 { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.35rem); font-weight: 600; }
+:where(.gp) p { margin: 0; }
+.gp-ancho { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
+.gp-angosto { max-width: 720px; }
+
+/* ---------- barra: solo la marca, sin enlaces de salida ---------- */
+.gp-barra { border-bottom: 1px solid var(--gp-filete); background: #fff; }
+.gp-barra-fila { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; }
+.gp-marca { display: inline-flex; align-items: center; gap: 0.6rem; font-family: var(--gp-titulo); font-size: 1.15rem; font-weight: 600; color: var(--gp-tinta); }
+.gp-marca b { font-weight: 700; color: var(--gp-azul); }
+.gp-barra-sello { display: none; font-size: 0.85rem; font-weight: 600; color: var(--gp-azul); }
+
+/* ---------- boton ---------- */
+.gp-boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+  width: 100%; min-height: 3.5rem; padding: 0 1.5rem; border-radius: 12px;
+  background: var(--gp-azul); color: #fff; font-weight: 700; font-size: 1.08rem; text-decoration: none;
+  box-shadow: 0 10px 24px -12px rgb(7 105 97 / 0.65);
+  transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+.gp-boton:hover { background: var(--gp-azul-hover); transform: translateY(-1px); }
+.gp-boton:active { transform: translateY(0); }
+.gp-boton-claro { background: #fff; color: var(--gp-marino); box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.5); }
+.gp-boton-claro:hover { background: var(--gp-celeste); }
+
+/* ---------- hero ---------- */
+.gp-hero { background: linear-gradient(180deg, var(--gp-niebla) 0%, #fff 100%); padding: 2rem 0 2.5rem; }
+.gp-hero-grid { display: grid; gap: 2rem; }
+.gp-etiqueta { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gp-azul); }
+.gp-hero h1 { margin-top: 0.75rem; font-size: clamp(2.1rem, 1.4rem + 3.4vw, 3.9rem); font-weight: 600; }
+.gp-hero h1 span { display: block; color: var(--gp-azul); }
+.gp-bajada { margin: 1rem 0 1.6rem; font-size: 1.1rem; color: var(--gp-texto2); max-width: 34rem; }
+.gp-checks { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; font-size: 0.92rem; color: var(--gp-texto); }
+.gp-checks li { display: inline-flex; align-items: center; gap: 0.35rem; }
+.gp-checks svg { width: 1rem; height: 1rem; color: var(--gp-azul); stroke-width: 2.6; }
+
+.gp-hero-foto { position: relative; margin: 0; }
+.gp-hero-foto img {
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 72% 30%;
+  border-radius: 22px 22px 22px 64px; box-shadow: var(--gp-sombra);
+}
+.gp-ficha {
+  position: absolute; left: 0.9rem; bottom: 0.9rem;
+  display: flex; flex-direction: column; gap: 0.1rem;
+  padding: 0.65rem 0.9rem; border-radius: 12px; background: rgb(255 255 255 / 0.95);
+  box-shadow: var(--gp-sombra); border-left: 4px solid var(--gp-azul);
+  animation: gp-ficha 700ms 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.gp-ficha-dia { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gp-azul); }
+.gp-ficha-texto { font-size: 0.92rem; font-weight: 600; color: var(--gp-tinta); }
+@keyframes gp-ficha { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* ---------- secciones ---------- */
+.gp-seccion { padding: 3.25rem 0; }
+.gp-beneficios { display: grid; gap: 1rem; margin-top: 1.75rem; }
+.gp-beneficio { padding: 1.4rem; border: 1px solid var(--gp-filete); border-radius: 16px; background: #fff; }
+.gp-beneficio h3 { margin-top: 1rem; font-size: 1.2rem; font-weight: 600; }
+.gp-beneficio p { margin-top: 0.45rem; color: var(--gp-texto2); }
+.gp-icono {
+  display: inline-grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 12px;
+  background: rgb(7 105 97 / 0.09); color: var(--gp-azul);
+}
+.gp-icono svg { width: 1.45rem; height: 1.45rem; }
+
+.gp-confianza { background: var(--gp-niebla); }
+.gp-confianza-fila { display: flex; align-items: center; gap: 1.1rem; }
+.gp-confianza-fila p:not(.gp-bandera) { margin-top: 0.4rem; color: var(--gp-texto2); max-width: 40rem; }
+.gp-bandera { font-size: 2.75rem; line-height: 1; flex-shrink: 0; }
+.gp-testimonios { display: grid; gap: 1rem; margin-top: 1.75rem; }
+.gp-testimonio { padding: 1.4rem; border-radius: 16px; background: #fff; border: 1px solid var(--gp-filete); }
+.gp-testimonio blockquote { margin: 0; font-size: 1.05rem; color: var(--gp-tinta); }
+.gp-testimonio p { margin-top: 0.75rem; font-size: 0.9rem; color: var(--gp-texto2); }
+
+.gp-precio { text-align: center; padding: 2rem 1.25rem; border: 1px solid var(--gp-filete); border-radius: 20px; }
+.gp-precio-cifra { margin-top: 0.4rem; font-family: var(--gp-titulo); font-size: 1.25rem; color: var(--gp-texto2); }
+.gp-precio-cifra b { font-size: clamp(3rem, 2.4rem + 3vw, 4.25rem); font-weight: 600; letter-spacing: -0.03em; color: var(--gp-tinta); font-variant-numeric: tabular-nums; }
+.gp-precio-cifra span { margin-left: 0.2rem; font-size: 1.1rem; }
+.gp-precio-condiciones { margin-top: 0.4rem; font-weight: 600; color: var(--gp-texto); }
+
+.gp-preguntas { margin-top: 1.5rem; border-top: 1px solid var(--gp-filete); }
+.gp-preguntas details { border-bottom: 1px solid var(--gp-filete); }
+.gp-preguntas summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  min-height: 3.5rem; padding: 0.9rem 0; cursor: pointer; list-style: none;
+  font-weight: 600; font-size: 1.05rem; color: var(--gp-tinta);
+}
+.gp-preguntas summary::-webkit-details-marker { display: none; }
+.gp-preguntas summary::after { content: '+'; font-size: 1.5rem; font-weight: 400; color: var(--gp-azul); transition: transform 200ms ease; }
+.gp-preguntas details[open] summary::after { transform: rotate(45deg); }
+.gp-preguntas details p { padding: 0 0 1.1rem; color: var(--gp-texto2); }
+
+.gp-cierre { padding: 1rem 0 3.5rem; }
+.gp-cierre-caja { padding: 2.25rem 1.4rem; border-radius: 24px; background: var(--gp-marino); color: #c9d8e2; text-align: center; }
+.gp-cierre-caja h2 { color: #fff; }
+.gp-cierre-caja p { margin: 0.6rem 0 1.5rem; }
+
+.gp-pie { padding: 1.5rem 0 2rem; border-top: 1px solid var(--gp-filete); font-size: 0.85rem; color: var(--gp-texto2); text-align: center; }
+
+/* ---------- aparece al hacer scroll ---------- */
+.gp-aparece { opacity: 0; transform: translateY(18px); transition: opacity 600ms ease, transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.gp-aparece.gp-visible { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-aparece { opacity: 1; transform: none; transition: none; }
+  .gp-ficha { animation: none; }
+  .gp-boton { transition: none; }
+}
+
+/* ---------- pantallas medianas y grandes ---------- */
+@media (min-width: 640px) {
+  .gp-boton { width: auto; }
+  .gp-barra-sello { display: inline; }
+  .gp-beneficios, .gp-testimonios { grid-template-columns: repeat(3, 1fr); }
+  .gp-cierre-caja { padding: 3rem 2rem; }
+}
+@media (min-width: 900px) {
+  .gp-hero { padding: 4rem 0 4.5rem; }
+  .gp-hero-grid { grid-template-columns: 1.05fr 1fr; align-items: center; gap: 3.5rem; }
+  .gp-hero-foto img { aspect-ratio: 5 / 4; }
+  .gp-seccion { padding: 4.5rem 0; }
+}

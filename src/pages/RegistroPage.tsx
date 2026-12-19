@@ -46,7 +46,7 @@ const OPCIONES_TIPO = [
 ]
 
 function tipoInicial(tipo: string | null, plan: string | null): TipoPractica | null {
-  if (tipo === 'individual' || plan?.startsWith('CONSULTORIO')) return 'INDIVIDUAL'
+  if (tipo === 'individual' || tipo === 'consultorio' || plan?.startsWith('CONSULTORIO')) return 'INDIVIDUAL'
   if (tipo === 'clinica' || plan?.startsWith('CLINICA')) return 'CLINICA'
   return null
 }
