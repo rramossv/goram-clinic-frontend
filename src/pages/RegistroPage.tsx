@@ -54,6 +54,9 @@ export function RegistroPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const planPreseleccionado = searchParams.get('plan')
+  // campana de anuncios (/prueba): 7 dias gratis sin tarjeta, entra directo al sistema
+  const esPrueba = searchParams.get('trial') === '7'
+  const [telefono, setTelefono] = useState('')
 
   const [tipoPractica, setTipoPractica] = useState<TipoPractica | null>(() =>
     tipoInicial(searchParams.get('tipo'), planPreseleccionado),
@@ -177,6 +180,8 @@ export function RegistroPage() {
           codigoReferido: invitacion?.codigo ?? null,
           pais: codigoPais,
           zonaHoraria,
+          prueba: esPrueba,
+          telefono: telefono.trim() || null,
         },
       })
       olvidarInvitacion()
@@ -186,7 +191,8 @@ export function RegistroPage() {
       } else {
         await login(emailAdmin, password)
       }
-      navigate('/activar', { replace: true })
+      // con prueba gratis entra directo; si no, paga el primer mes antes de entrar
+      navigate(esPrueba ? '/panel' : '/activar', { replace: true })
     } catch (err) {
       if (err instanceof ApiRequestError) {
         setError(err.body?.message ?? 'No se pudo completar el registro')
@@ -211,12 +217,20 @@ export function RegistroPage() {
         )}
         <CardHeader>
           <CardTitle className="text-2xl">
-            {tipoPractica === null ? 'Cree su cuenta' : esIndividual ? 'Registre su consultorio' : 'Registre su clínica'}
+            {esPrueba
+              ? 'Empiece sus 7 días gratis'
+              : tipoPractica === null
+                ? 'Cree su cuenta'
+                : esIndividual
+                  ? 'Registre su consultorio'
+                  : 'Registre su clínica'}
           </CardTitle>
           <CardDescription>
-            {tipoPractica === null
-              ? 'Primero cuéntenos cómo trabaja, para mostrarle solo lo que necesita.'
-              : 'Cree su espacio en GoRam Clinic y empiece a atender a sus pacientes hoy mismo.'}
+            {esPrueba
+              ? 'Sin tarjeta y sin compromiso. Al día 7 usted decide si continúa; sus datos se guardan siempre.'
+              : tipoPractica === null
+                ? 'Primero cuéntenos cómo trabaja, para mostrarle solo lo que necesita.'
+                : 'Cree su espacio en GoRam Clinic y empiece a atender a sus pacientes hoy mismo.'}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -284,7 +298,7 @@ export function RegistroPage() {
                             {seleccionado && <Check className="size-4 text-primary" />}
                           </div>
                           <span className="text-lg font-semibold">${plan.precioMensual.toFixed(2)}</span>
-                          <span className="text-xs text-muted-foreground">al mes</span>
+                          <span className="text-xs text-muted-foreground">{esPrueba ? 'al mes, después de los 7 días' : 'al mes'}</span>
                         </button>
                       )
                     })}
@@ -386,6 +400,22 @@ export function RegistroPage() {
                     </label>
                   )}
                 </div>
+                {esPrueba && (
+                  <div className="flex flex-col gap-2 sm:col-span-2">
+                    <Label htmlFor="telefono">Teléfono o WhatsApp</Label>
+                    <Input
+                      id="telefono"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      required
+                      placeholder={codigoPais === 'SV' ? 'Ej. 7000 0000' : undefined}
+                      value={telefono}
+                      onChange={(e) => setTelefono(e.target.value)}
+                    />
+                    <p className="text-xs text-muted-foreground">Para ayudarle a configurar su consultorio si lo necesita.</p>
+                  </div>
+                )}
                 {social ? (
                   <div className="flex flex-col gap-1.5 rounded-lg border border-border bg-muted/40 px-3 py-2.5 sm:col-span-2">
                     <p className="text-sm">
@@ -444,9 +474,11 @@ export function RegistroPage() {
                   ? esIndividual
                     ? 'Creando su consultorio...'
                     : 'Creando su clínica...'
-                  : esIndividual
-                    ? 'Crear mi consultorio'
-                    : 'Crear mi clínica'}
+                  : esPrueba
+                    ? 'Empezar mis 7 días gratis'
+                    : esIndividual
+                      ? 'Crear mi consultorio'
+                      : 'Crear mi clínica'}
               </Button>
 
               <p className="text-center text-sm text-muted-foreground">

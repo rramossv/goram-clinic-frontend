@@ -10,6 +10,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 import { paisDe } from '@/lib/pais'
+import { DIAS_PRUEBA, diasRestantes } from '@/lib/prueba'
+import { enlaceWhatsApp, telefonoWhatsApp } from '@/lib/whatsapp'
 import { toast } from 'sonner'
 import { Ban, Banknote, CheckCircle2, Clock, Copy, Gift, History, LogOut, MoreHorizontal, RotateCcw, Search, Tag, Users } from 'lucide-react'
 
@@ -45,6 +47,10 @@ interface Clinica {
   /** tarjeta afiliada al cobro automatico de Wompi */
   cobroAutomatico: boolean
   pais: string
+  /** prueba gratis de 7 dias (campana); null si entro pagando */
+  pruebaHasta: string | null
+  /** citas agendadas en total */
+  citas: number
 }
 
 interface Resumen {
@@ -85,8 +91,21 @@ const CORREO_DEMO = 'consultorio.demo@goram.sv'
 const dinero = (n: number) => `$${Number(n).toLocaleString('es-SV', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const fecha = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('es-SV', { day: 'numeric', month: 'short', year: 'numeric' }) : '—')
 
+type EstadoPrueba = 'activa' | 'vencida' | 'pago'
+
+/** Estado de una clinica que entro por la prueba gratis; null si entro pagando. */
+function estadoPrueba(c: Clinica): EstadoPrueba | null {
+  if (!c.pruebaHasta) return null
+  if (c.ultimoPagoEn) return 'pago'
+  return new Date(c.pruebaHasta).getTime() > Date.now() ? 'activa' : 'vencida'
+}
+
+const diaDePrueba = (c: Clinica) => Math.min(DIAS_PRUEBA, DIAS_PRUEBA - diasRestantes(c.pruebaHasta!) + 1)
+
 function estadoDe(c: Clinica): { etiqueta: string; tono: 'exito' | 'aviso' | 'peligro' } {
   if (c.estadoClinica === 'SUSPENDIDO') return { etiqueta: 'Suspendida por GoRam', tono: 'peligro' }
+  if (estadoPrueba(c) === 'activa') return { etiqueta: `En prueba · día ${diaDePrueba(c)} de ${DIAS_PRUEBA}`, tono: 'aviso' }
+  if (estadoPrueba(c) === 'vencida') return { etiqueta: 'Prueba vencida', tono: 'aviso' }
   if (c.estadoSuscripcion === 'SUSPENDIDA') return { etiqueta: 'Suspendida por falta de pago', tono: 'peligro' }
   if (c.requierePago) return { etiqueta: c.ultimoPagoEn ? 'Pago vencido' : 'Esperando primer pago', tono: 'aviso' }
   if (c.estadoSuscripcion === 'PENDIENTE_PAGO') return { etiqueta: 'En gracia', tono: 'aviso' }
@@ -214,6 +233,8 @@ export function AdminPage() {
             </div>
           ))}
         </dl>
+
+        {clinicas && <PruebasSeccion clinicas={clinicas} />}
 
         <GastosSeccion onCambio={() => apiFetch<Resumen>('/api/v1/admin/resumen').then(setResumen).catch(() => {})} />
 
@@ -451,6 +472,84 @@ export function AdminPage() {
         </DialogContent>
       </Dialog>
     </div>
+  )
+}
+
+const ESTADO_PRUEBA: Record<EstadoPrueba, { etiqueta: string; clase: string }> = {
+  activa: { etiqueta: 'Activa', clase: TONOS.aviso },
+  vencida: { etiqueta: 'Vencida', clase: TONOS.peligro },
+  pago: { etiqueta: 'Pagó', clase: TONOS.exito },
+}
+
+/** Clinicas que entraron por la prueba gratis de la campana: para darles seguimiento por telefono. */
+function PruebasSeccion({ clinicas }: { clinicas: Clinica[] }) {
+  const enPrueba = clinicas.filter((c) => c.pruebaHasta)
+  if (enPrueba.length === 0) return null
+  const cuenta = (e: EstadoPrueba) => enPrueba.filter((c) => estadoPrueba(c) === e).length
+  return (
+    <section className="rounded-lg border bg-card" aria-labelledby="pruebas-titulo">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b px-4 py-3 sm:px-5">
+        <h2 id="pruebas-titulo" className="font-semibold text-tinta">
+          Clínicas en prueba gratis
+        </h2>
+        <p className="text-xs text-muted-foreground tabular-nums">
+          {cuenta('activa')} en prueba · {cuenta('vencida')} vencidas · {cuenta('pago')} pagaron
+        </p>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[640px] text-sm">
+          <thead>
+            <tr className="text-left text-xs text-muted-foreground">
+              <th className="px-4 py-2 font-medium sm:px-5">Clínica</th>
+              <th className="px-3 py-2 font-medium">Teléfono</th>
+              <th className="px-3 py-2 font-medium">Día de prueba</th>
+              <th className="px-3 py-2 font-medium">Uso</th>
+              <th className="px-4 py-2 font-medium sm:px-5">Estado</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {enPrueba.map((c) => {
+              const e = estadoPrueba(c)!
+              const pais = paisDe(c.pais)
+              const wa = telefonoWhatsApp(c.telefono, pais.prefijo, pais.digitosTelefono)
+              return (
+                <tr key={c.id}>
+                  <td className="px-4 py-2.5 sm:px-5">
+                    <p className="font-medium text-tinta">{c.nombre}</p>
+                    <p className="text-xs text-muted-foreground">{[c.adminNombre, fecha(c.registradaEn)].filter(Boolean).join(' · ')}</p>
+                  </td>
+                  <td className="px-3 py-2.5 tabular-nums">
+                    {c.telefono ? (
+                      wa ? (
+                        <a
+                          href={enlaceWhatsApp(wa, `Hola ${c.adminNombre ?? ''}, le saluda el equipo de GoRam Clinic. ¿Cómo le va con su prueba gratis?`)}
+                          target="_blank"
+                          rel="noopener"
+                          className="text-primary hover:underline"
+                        >
+                          {c.telefono}
+                        </a>
+                      ) : (
+                        c.telefono
+                      )
+                    ) : (
+                      '—'
+                    )}
+                  </td>
+                  <td className="px-3 py-2.5 tabular-nums">{e === 'activa' ? `${diaDePrueba(c)} de ${DIAS_PRUEBA}` : e === 'vencida' ? `Venció ${fecha(c.pruebaHasta)}` : '—'}</td>
+                  <td className="px-3 py-2.5 tabular-nums">
+                    {c.citas} {c.citas === 1 ? 'cita' : 'citas'} · {c.pacientes} {c.pacientes === 1 ? 'expediente' : 'expedientes'}
+                  </td>
+                  <td className="px-4 py-2.5 sm:px-5">
+                    <span className={cn('inline-flex rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset', ESTADO_PRUEBA[e].clase)}>{ESTADO_PRUEBA[e].etiqueta}</span>
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
   )
 }
 

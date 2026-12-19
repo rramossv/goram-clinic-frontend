@@ -234,6 +234,22 @@ export interface SuscripcionResponse {
   /** precioMensual es un precio pactado con GoRam, no el de lista */
   precioEspecial: boolean
   precioPlan: number
+  /** prueba gratis de 7 dias todavia sin pagar (vigente o vencida); null si entro pagando */
+  pruebaHasta: string | null
+}
+
+/** GET /api/v1/suscripciones/prueba */
+export interface PruebaResumen {
+  pruebaHasta: string
+  /** dia de prueba, 1 a 7 */
+  dia: number
+  diasRestantes: number
+  vencida: boolean
+  citas: number
+  pacientes: number
+  recetas: number
+  nombreAdmin: string | null
+  precioMensual: number
 }
 
 /** Cobro automatico mensual con el enlace recurrente de Wompi */

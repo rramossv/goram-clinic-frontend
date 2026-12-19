@@ -10,6 +10,7 @@ import { AvisoNotificaciones } from '@/components/notificaciones/aviso-notificac
 import { AsistenteAyuda } from '@/components/ayuda/asistente-ayuda'
 import { MarcaGoRam } from '@/components/marca'
 import { cn } from '@/lib/utils'
+import { diasRestantes } from '@/lib/prueba'
 import { CalendarDays, LayoutDashboard, Menu, MessageCircleQuestion, Receipt, Search, Stethoscope, Users } from 'lucide-react'
 
 function tituloDe(pathname: string, consultorio: boolean) {
@@ -73,6 +74,7 @@ export function AppLayout() {
   const [buscando, setBuscando] = useState(false)
   const [ayuda, setAyuda] = useState(false)
   const [finGracia, setFinGracia] = useState<string | null>(null)
+  const [pruebaHasta, setPruebaHasta] = useState<string | null>(null)
   const navigate = useNavigate()
 
   // sin suscripcion al dia el servidor responde 402: se va a activar/pagar
@@ -83,6 +85,7 @@ export function AppLayout() {
       .then((s) => {
         if (s.requierePago) return irAActivar()
         setFinGracia(s.finGracia)
+        setPruebaHasta(s.pruebaHasta)
         // pagado el mes, el administrador guarda su tarjeta antes de entrar
         if (sesion?.rol === 'ADMIN_CLINICA') {
           apiFetch<CobroAutomaticoEstado>('/api/v1/suscripciones/cobro-automatico')
@@ -149,6 +152,20 @@ export function AppLayout() {
             {puede(sesion, 'administrar') && (
               <NavLink to="/suscripcion" className="font-semibold text-primary hover:underline">
                 Pagar ahora
+              </NavLink>
+            )}
+          </div>
+        )}
+        {pruebaHasta && (
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-primary/20 bg-primary/[0.07] px-4 py-2.5 text-sm text-tinta md:px-8 print:hidden">
+            <span>
+              <b className="font-semibold">Prueba gratis:</b>{' '}
+              {diasRestantes(pruebaHasta) <= 1 ? 'hoy es su último día' : `le quedan ${diasRestantes(pruebaHasta)} días`}
+              <span className="text-muted-foreground"> · sus datos se guardan siempre</span>
+            </span>
+            {puede(sesion, 'administrar') && (
+              <NavLink to="/activar" className="font-semibold text-primary hover:underline">
+                Activar plan
               </NavLink>
             )}
           </div>
