@@ -196,6 +196,10 @@ export function PrivacidadPage() {
             Google Chrome), que puede procesar el audio en los servidores de su fabricante.
           </li>
           <li><strong>Pagos:</strong> los datos de la tarjeta los procesa directamente la pasarela de pago; GoRam no los guarda.</li>
+          <li>
+            <strong>Publicidad:</strong> cuando una clínica se registra desde un anuncio, enviamos a Meta datos del registro (correo y teléfono
+            codificados de forma irreversible, y el plan elegido) para medir la efectividad de nuestros anuncios. Nunca se envía información de pacientes.
+          </li>
         </ul>
         <p>Solo entregaremos información a autoridades cuando una ley o una orden judicial lo exija.</p>
       </section>
@@ -229,7 +233,8 @@ export function PrivacidadPage() {
         <h2>8. Almacenamiento en su equipo</h2>
         <p>
           El sistema guarda en su navegador lo necesario para funcionar: la sesión, sus preferencias y borradores de consultas para que no se pierdan
-          si se va la luz. No usamos cookies de publicidad ni de rastreo.
+          si se va la luz. Nuestras páginas públicas usan cookies de Meta para medir la efectividad de nuestros anuncios. Dentro del sistema
+          (expedientes, agenda y consultas) no se usan cookies de publicidad ni de rastreo, y nunca se envía a Meta información de pacientes.
         </p>
       </section>
       <section>
