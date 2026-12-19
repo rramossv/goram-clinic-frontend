@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { apiFetch } from '@/lib/api'
 import type { PlanResponse } from '@/types'
 import { MarcaGoRam } from '@/components/marca'
 import { rastrear } from '@/lib/metaPixel'
 import { conCampana } from '@/lib/campana'
-import { ArrowRight, BellRing, Check, FolderOpen, QrCode } from 'lucide-react'
+import { ArrowRight, BellRing, CalendarCheck, Check, FolderOpen, QrCode } from 'lucide-react'
 import '@fontsource-variable/instrument-sans'
 import './PruebaPage.css'
 
@@ -13,12 +13,9 @@ import './PruebaPage.css'
  * /prueba: pagina solo para el trafico de los anuncios. Sin menu ni enlaces de
  * salida: cada boton lleva al registro con la prueba de 7 dias y el
  * consultorio individual ya elegido, conservando los utm_* del anuncio.
- * noindex (meta aqui y X-Robots-Tag en nginx). Mobile-first y liviana: una
- * sola foto, sin librerias de animacion.
+ * noindex (meta aqui y X-Robots-Tag en nginx). Mobile-first y liviana: la
+ * foto de la doctora de la campana y capturas reales del sistema.
  */
-
-// Cambiar por la foto de la doctora de la campana (mismo tamano 3:2, .webp)
-const FOTO = { src: '/landing/medico.webp', ancho: 1800, alto: 1200, alt: 'Médico sonriente con su bata y estetoscopio' }
 
 const BENEFICIOS = [
   {
@@ -47,8 +44,16 @@ const PREGUNTAS = [
     r: 'No. Se registra con su correo y su teléfono, y entra directo. No le pedimos ningún dato de pago durante los 7 días.',
   },
   {
+    p: '¿Los dos planes tienen los 7 días gratis?',
+    r: 'Sí. Elija Consultorio o Consultorio Pro: cualquiera de los dos lo prueba 7 días sin pagar. Al terminar, paga el precio del plan que eligió.',
+  },
+  {
     p: '¿Qué pasa al día 7?',
     r: 'Usted decide si continúa. Si activa su plan, sigue trabajando sin interrupciones. Si no, su cuenta queda en pausa y sus pacientes, citas y recetas se guardan: cuando active, todo sigue ahí.',
+  },
+  {
+    p: '¿Puedo cambiar de plan después?',
+    r: 'Sí. Puede pasar de Consultorio a Consultorio Pro, o al revés, desde su panel cuando quiera.',
   },
   {
     p: '¿Mis datos están seguros?',
@@ -56,48 +61,31 @@ const PREGUNTAS = [
   },
 ] as const
 
-const DESTINO = '/registro?tipo=consultorio&trial=7'
+// Respaldo si la API de planes no responde: los precios vigentes al publicar.
+const PLANES_RESPALDO = [
+  { codigo: 'CONSULTORIO', nombre: 'Consultorio', precio: 30, agendaEnLinea: false },
+  { codigo: 'CONSULTORIO_PRO', nombre: 'Consultorio Pro', precio: 50, agendaEnLinea: true },
+]
 
-function BotonPrueba({ claro = false }: { claro?: boolean }) {
+type PlanVista = (typeof PLANES_RESPALDO)[number]
+
+function destino(plan?: string) {
+  return conCampana(`/registro?tipo=consultorio&trial=7${plan ? `&plan=${plan}` : ''}`)
+}
+
+function BotonPrueba({ claro = false, plan, texto = 'Empezar mis 7 días gratis' }: { claro?: boolean; plan?: string; texto?: string }) {
   return (
-    <Link to={conCampana(DESTINO)} className={claro ? 'gp-boton gp-boton-claro' : 'gp-boton'}>
-      Empezar mis 7 días gratis
+    <Link to={destino(plan)} className={claro ? 'gp-boton gp-boton-claro' : 'gp-boton'}>
+      {texto}
       <ArrowRight className="size-5" aria-hidden="true" />
     </Link>
   )
 }
 
-/** Aparece suave al entrar en pantalla (sin movimiento si el sistema pide reducirlo). */
-function Aparece({ children, className = '', retraso = 0 }: { children: ReactNode; className?: string; retraso?: number }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [visible, setVisible] = useState(false)
-  useEffect(() => {
-    const el = ref.current
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setVisible(true)
-      return
-    }
-    const obs = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setVisible(true)
-          obs.disconnect()
-        }
-      },
-      { rootMargin: '0px 0px -10% 0px' },
-    )
-    obs.observe(el)
-    return () => obs.disconnect()
-  }, [])
-  return (
-    <div ref={ref} className={`gp-aparece ${visible ? 'gp-visible' : ''} ${className}`} style={{ transitionDelay: `${retraso}ms` }}>
-      {children}
-    </div>
-  )
-}
-
 export function PruebaPage() {
-  const [desde, setDesde] = useState<number | null>(null)
+  const [planes, setPlanes] = useState<PlanVista[]>(PLANES_RESPALDO)
+  const [barraVisible, setBarraVisible] = useState(false)
+  const heroRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     document.title = 'Pruebe GoRam Clinic gratis 7 días'
@@ -106,15 +94,29 @@ export function PruebaPage() {
     robots.content = 'noindex'
     document.head.appendChild(robots)
     rastrear('ViewContent', { content_name: 'Landing prueba 7 dias' })
-    // precio en vivo del plan de consultorio mas barato
+    // precios en vivo de los planes de consultorio individual
     apiFetch<PlanResponse[]>('/api/v1/planes', { auth: false })
-      .then((planes) => {
-        const precios = planes.filter((p) => p.codigo.startsWith('CONSULTORIO')).map((p) => Number(p.precioMensual))
-        if (precios.length) setDesde(Math.min(...precios))
+      .then((lista) => {
+        const vivos = lista
+          .filter((p) => p.codigo.startsWith('CONSULTORIO'))
+          .map((p) => ({ codigo: p.codigo, nombre: p.nombre, precio: Number(p.precioMensual), agendaEnLinea: !!p.incluyeAgendaEnLinea }))
+          .sort((a, b) => a.precio - b.precio)
+        if (vivos.length) setPlanes(vivos)
       })
       .catch(() => {})
     return () => robots.remove()
   }, [])
+
+  // En el celular, una barra fija con el boton aparece cuando el hero sale de pantalla.
+  useEffect(() => {
+    const el = heroRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const obs = new IntersectionObserver(([e]) => setBarraVisible(!e.isIntersecting), { threshold: 0 })
+    obs.observe(el)
+    return () => obs.disconnect()
+  }, [])
+
+  const desde = Math.min(...planes.map((p) => p.precio))
 
   return (
     <div className="gp">
@@ -131,14 +133,15 @@ export function PruebaPage() {
       </header>
 
       <main>
-        <section className="gp-hero">
+        <section className="gp-hero" ref={heroRef} aria-labelledby="gp-titulo">
           <div className="gp-ancho gp-hero-grid">
             <div className="gp-hero-texto">
-              <p className="gp-etiqueta">Para médicos con consultorio propio</p>
-              <h1>
-                Su consultorio ordenado en 7 días. <span>Pruébelo gratis.</span>
+              <h1 id="gp-titulo">
+                Su consultorio en orden, desde el primer paciente.
               </h1>
-              <p className="gp-bajada">Agenda, expedientes y recetas con QR desde su celular. Sin tarjeta, sin compromiso.</p>
+              <p className="gp-bajada">
+                Agenda, expedientes y recetas con QR en su celular y en la computadora. <strong>Pruébelo 7 días gratis, sin tarjeta.</strong>
+              </p>
               <BotonPrueba />
               <ul className="gp-checks" aria-label="Condiciones de la prueba">
                 <li>
@@ -151,105 +154,152 @@ export function PruebaPage() {
                 </li>
                 <li>
                   <Check aria-hidden="true" />
-                  Sus datos se guardan siempre
+                  Desde ${desde}/mes después
                 </li>
               </ul>
             </div>
-            <figure className="gp-hero-foto">
-              <img src={FOTO.src} alt={FOTO.alt} width={FOTO.ancho} height={FOTO.alto} fetchPriority="high" decoding="async" />
-              <figcaption className="gp-ficha" aria-hidden="true">
-                <span className="gp-ficha-dia">Día 1</span>
-                <span className="gp-ficha-texto">Primer paciente registrado</span>
-              </figcaption>
+
+            <div className="gp-escena">
+              <img
+                className="gp-escena-foto"
+                src="/landing/doctora-1000.webp"
+                srcSet="/landing/doctora-640.webp 640w, /landing/doctora-1000.webp 1000w"
+                sizes="(min-width: 900px) 480px, 92vw"
+                alt="Doctora sonriente con bata blanca y una laptop en su consultorio"
+                width={1000}
+                height={1250}
+                fetchPriority="high"
+              />
+              <figure className="gp-telefono">
+                <img src="/landing/hoja-del-dia.webp" alt="Pantalla Hoja del día de GoRam Clinic en un celular, con las citas de hoy" width={430} height={700} />
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <section className="gp-seccion gp-producto" aria-labelledby="gp-beneficios">
+          <div className="gp-ancho gp-producto-grid">
+            <div>
+              <h2 id="gp-beneficios">Lo que cambia en su consultorio desde la primera semana.</h2>
+              <dl className="gp-beneficios">
+                {BENEFICIOS.map(({ icono: Icono, titulo, texto }) => (
+                  <div key={titulo} className="gp-beneficio">
+                    <dt>
+                      <Icono aria-hidden="true" />
+                      {titulo}
+                    </dt>
+                    <dd>{texto}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <figure className="gp-pantalla">
+              <img
+                src="/landing/agenda-semana.webp"
+                alt="Agenda semanal de GoRam Clinic con las citas de cada paciente"
+                width={1180}
+                height={820}
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption>La agenda de la semana, tal como la verá en su computadora.</figcaption>
             </figure>
           </div>
         </section>
 
-        <section className="gp-seccion" aria-labelledby="gp-beneficios">
+        <section className="gp-seccion gp-planes" aria-labelledby="gp-planes">
           <div className="gp-ancho">
-            <Aparece>
-              <h2 id="gp-beneficios">Lo que cambia en su consultorio desde la primera semana</h2>
-            </Aparece>
-            <div className="gp-beneficios">
-              {BENEFICIOS.map(({ icono: Icono, titulo, texto }, i) => (
-                <Aparece key={titulo} retraso={i * 90} className="gp-beneficio">
-                  <span className="gp-icono">
-                    <Icono aria-hidden="true" />
-                  </span>
-                  <h3>{titulo}</h3>
-                  <p>{texto}</p>
-                </Aparece>
-              ))}
+            <h2 id="gp-planes">Elija su plan. Los dos empiezan con 7 días gratis.</h2>
+            <p className="gp-parrafo">Pacientes sin límite. Sin contratos: cancele cuando quiera.</p>
+            <div className="gp-tarifas">
+              {planes.map((p, i) => {
+                const principal = i === 0
+                return (
+                  <article key={p.codigo} className={principal ? 'gp-plan' : 'gp-plan gp-plan-pro'}>
+                    <h3>{p.nombre}</h3>
+                    <p className="gp-plan-precio">
+                      <span className="gp-plan-moneda">$</span>
+                      {p.precio}
+                      <span className="gp-plan-periodo">al mes, después de los 7 días</span>
+                    </p>
+                    <ul>
+                      <li>
+                        <Check aria-hidden="true" />
+                        Agenda, expedientes y recetas con QR
+                      </li>
+                      <li>
+                        <Check aria-hidden="true" />
+                        Recordatorios a sus pacientes
+                      </li>
+                      <li>
+                        <Check aria-hidden="true" />
+                        Acceso para su recepcionista
+                      </li>
+                      {p.agendaEnLinea && (
+                        <li className="gp-plan-extra">
+                          <CalendarCheck aria-hidden="true" />
+                          <span>
+                            <b>Agenda en línea:</b> sus pacientes reservan su cita desde un enlace, sin llamarle.
+                          </span>
+                        </li>
+                      )}
+                    </ul>
+                    <BotonPrueba plan={p.codigo} claro={!principal} texto="Probar 7 días gratis" />
+                  </article>
+                )
+              })}
             </div>
           </div>
         </section>
 
-        <section className="gp-seccion gp-confianza" aria-labelledby="gp-confianza">
-          <div className="gp-ancho">
-            <Aparece className="gp-confianza-fila">
-              <p className="gp-bandera" aria-hidden="true">
-                🇸🇻
-              </p>
-              <div>
-                <h2 id="gp-confianza">Hecho en El Salvador</h2>
-                <p>Pensado para la forma de trabajar de los consultorios de aquí, con soporte en español cuando lo necesite.</p>
-              </div>
-            </Aparece>
-            {TESTIMONIOS.length > 0 && (
-              <div className="gp-testimonios">
-                {TESTIMONIOS.map((t, i) => (
-                  <Aparece key={t.nombre} retraso={i * 90} className="gp-testimonio">
-                    <blockquote>“{t.texto}”</blockquote>
-                    <p>
-                      <b>{t.nombre}</b> · {t.detalle}
-                    </p>
-                  </Aparece>
-                ))}
-              </div>
-            )}
+        <section className="gp-seccion gp-pais" aria-labelledby="gp-pais">
+          <div className="gp-ancho gp-pais-fila">
+            <span className="gp-bandera" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <div>
+              <h2 id="gp-pais">Hecho en El Salvador.</h2>
+              <p className="gp-parrafo">Pensado para la forma de trabajar de los consultorios de aquí, con soporte en español cuando lo necesite.</p>
+            </div>
           </div>
-        </section>
-
-        <section className="gp-seccion" aria-labelledby="gp-precio">
-          <div className="gp-ancho">
-            <Aparece className="gp-precio">
-              <p className="gp-etiqueta" id="gp-precio">
-                Después de la prueba
-              </p>
-              <p className="gp-precio-cifra">
-                desde <b>${desde ?? 30}</b>
-                <span>/mes</span>
-              </p>
-              <p className="gp-precio-condiciones">Sin contratos · Cancele cuando quiera</p>
-            </Aparece>
-          </div>
+          {TESTIMONIOS.length > 0 && (
+            <div className="gp-ancho gp-testimonios">
+              {TESTIMONIOS.map((t) => (
+                <figure key={t.nombre} className="gp-testimonio">
+                  <blockquote>“{t.texto}”</blockquote>
+                  <figcaption>
+                    <b>{t.nombre}</b> · {t.detalle}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="gp-seccion" aria-labelledby="gp-preguntas">
           <div className="gp-ancho gp-angosto">
-            <Aparece>
-              <h2 id="gp-preguntas">Preguntas frecuentes</h2>
-            </Aparece>
+            <h2 id="gp-preguntas">Preguntas frecuentes</h2>
             <div className="gp-preguntas">
-              {PREGUNTAS.map(({ p, r }, i) => (
-                <Aparece key={p} retraso={i * 70}>
-                  <details>
-                    <summary>{p}</summary>
-                    <p>{r}</p>
-                  </details>
-                </Aparece>
+              {PREGUNTAS.map(({ p, r }) => (
+                <details key={p}>
+                  <summary>{p}</summary>
+                  <p>{r}</p>
+                </details>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="gp-cierre">
-          <div className="gp-ancho">
-            <Aparece className="gp-cierre-caja">
-              <h2>Empiece hoy y decida en 7 días.</h2>
+        <section className="gp-cierre" aria-labelledby="gp-cierre">
+          <div className="gp-ancho gp-cierre-grid">
+            <div>
+              <h2 id="gp-cierre">Empiece hoy y decida en 7 días.</h2>
               <p>Registre a su próximo paciente en minutos. Sin tarjeta.</p>
               <BotonPrueba claro />
-            </Aparece>
+            </div>
+            <img className="gp-cierre-foto" src="/landing/doctora-640.webp" alt="" width={640} height={800} loading="lazy" decoding="async" />
           </div>
         </section>
       </main>
@@ -257,6 +307,13 @@ export function PruebaPage() {
       <footer className="gp-pie">
         <div className="gp-ancho">© {new Date().getFullYear()} GoRam Clinic · El Salvador</div>
       </footer>
+
+      <div className={barraVisible ? 'gp-flotante gp-flotante-visible' : 'gp-flotante'} aria-hidden={!barraVisible}>
+        <Link to={destino()} className="gp-boton" tabIndex={barraVisible ? 0 : -1}>
+          Empezar mis 7 días gratis
+          <ArrowRight className="size-5" aria-hidden="true" />
+        </Link>
+      </div>
     </div>
   )
 }
