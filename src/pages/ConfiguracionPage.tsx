@@ -89,7 +89,7 @@ function DatosClinica() {
         setClinica(c)
         setValores({
           nombre: c.nombre,
-          nit: c.nit,
+          nit: c.nit ?? '',
           nrc: c.nrc ?? '',
           giro: c.giro ?? '',
           telefono: c.telefono ?? '',
@@ -137,8 +137,8 @@ function DatosClinica() {
           <Input required {...campo('nombre')} />
         </div>
         <div className={cn('flex flex-col gap-2', !esSV && 'sm:col-span-2')}>
-          <Label htmlFor="nit">{pais.nit}</Label>
-          <Input required {...campo('nit')} />
+          <Label htmlFor="nit">{pais.nit}{esSV && ' (opcional)'}</Label>
+          <Input required={!esSV} {...campo('nit')} />
         </div>
         {esSV && (
           <div className="flex flex-col gap-2">

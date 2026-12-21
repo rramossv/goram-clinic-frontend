@@ -74,7 +74,6 @@ export function RegistroPage() {
   const zonaHoraria = zonaElegida && pais.zonas.some((z) => z.id === zonaElegida) ? zonaElegida : pais.zonas[0].id
   const [nombreClinica, setNombreClinica] = useState('')
   const [nit, setNit] = useState('')
-  const [nrc, setNrc] = useState('')
   const [giro, setGiro] = useState('')
   const [nombreAdmin, setNombreAdmin] = useState('')
   const [adminAtiendePacientes, setAdminAtiendePacientes] = useState(false)
@@ -186,8 +185,8 @@ export function RegistroPage() {
         auth: false,
         body: {
           nombreClinica,
-          nit,
-          nrc: codigoPais === 'SV' ? nrc || null : null,
+          nit: codigoPais === 'SV' ? null : nit,
+          nrc: null,
           giro: giro || null,
           nombreAdmin,
           emailAdmin,
@@ -391,14 +390,11 @@ export function RegistroPage() {
                     onChange={(e) => setNombreClinica(e.target.value)}
                   />
                 </div>
-                <div className={cn('flex flex-col gap-2', codigoPais !== 'SV' && 'sm:col-span-2')}>
-                  <Label htmlFor="nit">{pais.nit}</Label>
-                  <Input id="nit" required value={nit} onChange={(e) => setNit(e.target.value)} />
-                </div>
-                {codigoPais === 'SV' && (
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor="nrc">NRC (opcional)</Label>
-                    <Input id="nrc" value={nrc} onChange={(e) => setNrc(e.target.value)} />
+                {/* En El Salvador no se pide NIT ni NRC al registrarse: abruma y no se usa */}
+                {codigoPais !== 'SV' && (
+                  <div className="flex flex-col gap-2 sm:col-span-2">
+                    <Label htmlFor="nit">{pais.nit}</Label>
+                    <Input id="nit" required value={nit} onChange={(e) => setNit(e.target.value)} />
                   </div>
                 )}
                 <div className="flex flex-col gap-2 sm:col-span-2">

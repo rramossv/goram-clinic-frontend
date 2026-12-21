@@ -322,7 +322,7 @@ export interface ServicioResponse {
 export interface ClinicaResponse {
   id: string
   nombre: string
-  nit: string
+  nit: string | null
   nrc: string | null
   giro: string | null
   telefono: string | null
