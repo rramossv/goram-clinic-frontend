@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>GoRam Clinic · 7 días gratis</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 1.5rem;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; line-height: 1.55;
+    background: #081f2a; color: #c6d6e0;
+  }
+  main { width: min(100%, 24rem); text-align: center; }
+  h1 { margin: 0 0 0.6rem; font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.02em; color: #fff; }
+  p { margin: 0 0 1.2rem; }
+  .pasos { margin: 0 0 1.5rem; padding: 1rem 1.1rem; border-radius: 14px; background: rgb(147 234 220 / 0.1); text-align: left; }
+  .pasos b { color: #93eadc; }
+  a.boton, button {
+    display: flex; align-items: center; justify-content: center; width: 100%; min-height: 3.3rem; margin-top: 0.7rem;
+    border: 0; border-radius: 14px; font: inherit; font-weight: 700; font-size: 1.02rem; text-decoration: none; cursor: pointer;
+  }
+  a.boton { background: #076961; color: #fff; }
+  button { background: transparent; color: #93eadc; box-shadow: inset 0 0 0 1.5px rgb(147 234 220 / 0.5); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div id="cargando">
+    <h1>Abriendo GoRam Clinic…</h1>
+    <p>Un momento.</p>
+  </div>
+  <div id="ayuda" hidden>
+    <h1>Ábralo en su navegador</h1>
+    <p>Instagram abre los enlaces dentro de su app. Para registrarse sin problemas, ábralo en Safari o Chrome:</p>
+    <div class="pasos">Toque <b>···</b> arriba a la derecha y elija <b>"Abrir en el navegador externo"</b>.</div>
+    <button id="copiar" type="button">Copiar enlace</button>
+    <a class="boton" id="seguir" href="/prueba">Continuar aquí de todos modos</a>
+  </div>
+</main>
+<script>
+  (function () {
+    var ua = navigator.userAgent || '';
+    var dentroDeApp = /Instagram|FBAN|FBAV|FB_IAB|FBIOS/i.test(ua);
+    var consulta = location.search || '?utm_source=instagram&utm_medium=social';
+    var ruta = 'clinic.goramsv.com/prueba' + consulta;
+    var destino = 'https://' + ruta;
+    document.getElementById('seguir').href = destino;
+
+    function mostrarAyuda() {
+      document.getElementById('cargando').hidden = true;
+      document.getElementById('ayuda').hidden = false;
+    }
+    document.getElementById('copiar').onclick = function () {
+      var b = this;
+      var listo = function () { b.textContent = 'Enlace copiado ✓'; };
+      if (navigator.clipboard) navigator.clipboard.writeText(destino).then(listo, function () { prompt('Copie este enlace:', destino); });
+      else prompt('Copie este enlace:', destino);
+    };
+
+    if (!dentroDeApp) { location.replace(destino); return; }
+
+    if (/Android/i.test(ua)) {
+      // Abre el navegador del telefono; si no se puede, sigue en la pagina normal.
+      location.href = 'intent://' + ruta + '#Intent;scheme=https;S.browser_fallback_url=' + encodeURIComponent(destino) + ';end';
+      setTimeout(mostrarAyuda, 2000);
+      return;
+    }
+    if (/iPhone|iPad|iPod/i.test(ua)) {
+      // iOS 17 o más nuevo abre Safari con este enlace; si no, se muestran las instrucciones.
+      location.href = 'x-safari-' + destino;
+      setTimeout(mostrarAyuda, 1500);
+      return;
+    }
+    location.replace(destino);
+  })();
+</script>
+</body>
+</html>
