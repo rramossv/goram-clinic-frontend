@@ -153,42 +153,6 @@
 .gp-dinero h2 { color: #fff; }
 .gp-dinero .gp-parrafo { color: #9fb6c4; }
 .gp-dinero-grid { display: grid; gap: 2rem; }
-.gp-calc {
-  display: grid; overflow: hidden; border-radius: 24px;
-  background: rgb(255 255 255 / 0.05); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
-}
-.gp-calc-controles { display: grid; gap: 1.6rem; padding: 1.5rem 1.35rem; }
-.gp-calc-campo { display: grid; gap: 0.75rem; }
-.gp-calc-etiqueta { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; font-size: 0.95rem; color: #dbe7ee; }
-.gp-calc-valor { font-family: var(--gp-titulo); font-size: 1.5rem; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
-.gp-calc input[type='range'] {
-  -webkit-appearance: none; appearance: none; width: 100%; height: 2rem; margin: 0; background: transparent; cursor: pointer;
-}
-.gp-calc input[type='range']::-webkit-slider-runnable-track {
-  height: 6px; border-radius: 99px;
-  background: linear-gradient(90deg, var(--gp-celeste) var(--gp-lleno), rgb(255 255 255 / 0.16) var(--gp-lleno));
-}
-.gp-calc input[type='range']::-moz-range-track { height: 6px; border-radius: 99px; background: rgb(255 255 255 / 0.16); }
-.gp-calc input[type='range']::-moz-range-progress { height: 6px; border-radius: 99px; background: var(--gp-celeste); }
-.gp-calc input[type='range']::-webkit-slider-thumb {
-  -webkit-appearance: none; appearance: none; width: 1.6rem; height: 1.6rem; margin-top: calc(3px - 0.8rem); border-radius: 50%;
-  background: #fff; border: 0; box-shadow: 0 0 0 5px rgb(147 234 220 / 0.35), 0 4px 10px rgb(0 0 0 / 0.35);
-  transition: box-shadow 160ms ease;
-}
-.gp-calc input[type='range']::-moz-range-thumb {
-  width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #fff; border: 0;
-  box-shadow: 0 0 0 5px rgb(147 234 220 / 0.35), 0 4px 10px rgb(0 0 0 / 0.35);
-}
-.gp-calc input[type='range']:active::-webkit-slider-thumb { box-shadow: 0 0 0 9px rgb(147 234 220 / 0.3), 0 4px 10px rgb(0 0 0 / 0.35); }
-.gp-calc-resultado { padding: 1.5rem 1.35rem 1.6rem; background: #fff; color: var(--gp-texto); }
-.gp-calc-resultado-etiqueta { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gp-texto2); }
-.gp-calc-cifra {
-  display: block; margin: 0.2rem 0 0.6rem; font-family: var(--gp-titulo); font-size: clamp(3rem, 2.4rem + 3vw, 4.25rem);
-  font-weight: 600; line-height: 1; letter-spacing: -0.04em; color: #b42318; font-variant-numeric: tabular-nums;
-}
-.gp-calc-resultado p { font-size: 1rem; text-wrap: pretty; }
-.gp-calc-resultado b { color: var(--gp-tinta); }
-
 /* asi trabaja: tres momentos de la consulta junto a la agenda real */
 .gp-producto-grid { display: grid; gap: 2.5rem; align-items: center; margin-top: 2rem; }
 .gp-pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
@@ -316,8 +280,10 @@
   position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 21;
   display: grid; place-items: center; width: 3.4rem; height: 3.4rem; border-radius: 50%;
   background: #1f9d55; color: #fff; box-shadow: 0 10px 24px -8px rgb(8 31 42 / 0.55);
-  transition: transform 320ms var(--gp-salida), bottom 320ms var(--gp-salida);
+  opacity: 0; visibility: hidden;
+  transition: transform 320ms var(--gp-salida), bottom 320ms var(--gp-salida), opacity 260ms ease, visibility 0s 320ms;
 }
+.gp-wa-alto { opacity: 1; visibility: visible; transition: transform 320ms var(--gp-salida), bottom 320ms var(--gp-salida), opacity 260ms ease, visibility 0s; }
 .gp-wa:hover { transform: scale(1.06); }
 .gp-wa svg { width: 1.6rem; height: 1.6rem; }
 .gp-wa-alto { bottom: calc(5.6rem + env(safe-area-inset-bottom)); }
@@ -339,9 +305,6 @@
   .gp-garantias { grid-template-columns: repeat(3, auto); justify-content: start; gap: 0.7rem 2.25rem; }
   .gp-tarifas { grid-template-columns: 1fr 1fr; }
   .gp-testimonios { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
-  .gp-calc { grid-template-columns: 1.2fr 1fr; }
-  .gp-calc-controles { padding: 2rem; }
-  .gp-calc-resultado { padding: 2rem; display: flex; flex-direction: column; justify-content: center; }
   .gp-cierre-grid > div { padding: 3.25rem 2.5rem; }
 }
 @media (min-width: 900px) {

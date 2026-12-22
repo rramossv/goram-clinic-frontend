@@ -5,6 +5,7 @@ import { apiFetch } from '@/lib/api'
 import type { PlanResponse } from '@/types'
 import { MarcaGoRam } from '@/components/marca'
 import { cn } from '@/lib/utils'
+import { CalculadoraCitas } from '@/components/landing/calculadora-citas'
 import {
   ArrowRight,
   Bell,
@@ -15,7 +16,6 @@ import {
   FileHeart,
   KeyRound,
   Lock,
-  Mail,
   MessageCircle,
   Mic,
   Plus,
@@ -34,6 +34,12 @@ import './LandingPage.css'
  */
 
 const CORREO = 'soporte@goramsv.com'
+// WhatsApp oficial de GR Clinic (+503 7552 4384)
+const WHATSAPP = '50375524384'
+const WHATSAPP_VISIBLE = '7552 4384'
+const enlaceWhatsapp = (texto: string) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`
+// prueba de 7 dias sin tarjeta: solo planes de consultorio
+const PRUEBA = '/registro?tipo=consultorio&trial=7'
 
 const AGENDA = [
   { icon: CalendarClock, titulo: 'Día o semana completa', texto: 'Cada cita con el nombre del paciente, la hora y el motivo de consulta.' },
@@ -62,7 +68,7 @@ const SEGURIDAD = [
 ] as const
 
 const PREGUNTAS = [
-  ['¿Necesito instalar algo?', 'No. GoRam Clinic funciona en el navegador de su computadora, tablet o teléfono. Si quiere, lo agrega a la pantalla de inicio del teléfono y se abre como una app.'],
+  ['¿Necesito instalar algo?', 'No. GR Clinic funciona en el navegador de su computadora, tablet o teléfono. Si quiere, lo agrega a la pantalla de inicio del teléfono y se abre como una app.'],
   ['¿Funciona en el teléfono?', 'Sí. En el teléfono la navegación queda abajo, al alcance del pulgar, y puede recibir avisos de sus citas y de los pacientes que llegan a sala de espera.'],
   ['¿Cómo funciona la receta con código QR?', 'Cada receta sale con su logo, su J.V.P.M., su firma y un código único. La farmacia lo escanea y confirma que la receta es auténtica, quién la firmó y qué medicamentos indica.'],
   ['¿Puedo tener asistente o varios médicos?', 'Sí. Su asistente o recepcionista tiene su propio usuario, y en los planes Clínica puede sumar varios médicos, cada uno con su agenda.'],
@@ -79,7 +85,7 @@ function Marca({ claro }: { claro?: boolean }) {
     <span className={cn('gl-marca', claro && 'gl-marca-clara')}>
       <MarcaGoRam className="size-9" />
       <span>
-        GoRam <b>Clinic</b>
+        GR <b>Clinic</b>
       </span>
     </span>
   )
@@ -89,15 +95,44 @@ export function LandingPage() {
   const { sesion } = useAuth()
   const [planes, setPlanes] = useState<PlanResponse[]>([])
   const [cargandoPlanes, setCargandoPlanes] = useState(true)
+  // la burbuja de WhatsApp aparece al bajar, para no tapar la portada
+  const [verWhatsapp, setVerWhatsapp] = useState(false)
+  useEffect(() => {
+    const revisar = () => setVerWhatsapp(window.scrollY > 520)
+    revisar()
+    window.addEventListener('scroll', revisar, { passive: true })
+    return () => window.removeEventListener('scroll', revisar)
+  }, [])
 
   useEffect(() => {
-    document.title = 'GoRam Clinic · Sistema para consultorios y clínicas de El Salvador'
+    document.title = 'GR Clinic · Sistema para consultorios y clínicas de El Salvador'
     apiFetch<PlanResponse[]>('/api/v1/planes', { auth: false })
       // consultorios primero, luego clinicas; dentro de cada uno, por precio
       .then((p) => setPlanes([...p].sort((a, b) => Number(b.codigo.startsWith('CONSULTORIO')) - Number(a.codigo.startsWith('CONSULTORIO')) || Number(a.precioMensual) - Number(b.precioMensual))))
       .catch(() => setPlanes([]))
       .finally(() => setCargandoPlanes(false))
   }, [])
+
+  // Aparicion suave de cada bloque al entrar en pantalla (sin JS, todo visible).
+  useEffect(() => {
+    if (sesion || typeof IntersectionObserver === 'undefined') return
+    const bloques = document.querySelectorAll<HTMLElement>('.gl [data-aparece]')
+    const obs = new IntersectionObserver(
+      (entradas) =>
+        entradas.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('gl-visto')
+            obs.unobserve(e.target)
+          }
+        }),
+      { rootMargin: '0px 0px -8% 0px' },
+    )
+    bloques.forEach((b) => {
+      b.classList.add('gl-oculto')
+      obs.observe(b)
+    })
+    return () => obs.disconnect()
+  }, [sesion, cargandoPlanes])
 
   if (sesion) {
     return <Navigate to="/panel" replace />
@@ -113,7 +148,7 @@ export function LandingPage() {
 
       <header className="gl-nav">
         <div className="gl-ancho gl-nav-fila">
-          <Link to="/" aria-label="GoRam Clinic, inicio">
+          <Link to="/" aria-label="GR Clinic, inicio">
             <Marca />
           </Link>
           <nav aria-label="Secciones" className="gl-nav-enlaces">
@@ -126,8 +161,8 @@ export function LandingPage() {
             <Link to="/login" className="gl-enlace">
               Ingresar
             </Link>
-            <Link to="/registro" className="gl-boton gl-boton-chico">
-              Crear cuenta
+            <Link to={PRUEBA} className="gl-boton gl-boton-chico">
+              Probar gratis
             </Link>
           </div>
         </div>
@@ -138,13 +173,16 @@ export function LandingPage() {
         <section className="gl-hero">
           <div className="gl-ancho gl-hero-grid">
             <div className="gl-hero-texto">
-              <h1>Su consultorio en orden, de la agenda a la receta.</h1>
+              <p className="gl-antetitulo">Hecho en El Salvador</p>
+              <h1>
+                Su consultorio en orden, <em>de la agenda a la receta.</em>
+              </h1>
               <p className="gl-bajada">
-                GoRam Clinic reúne citas, expedientes, recetas y facturación en un solo sistema, hecho para médicos y clínicas de El Salvador. Funciona en su computadora, su tablet y su teléfono.
+                GR Clinic reúne citas, expedientes, recetas y cobros en un solo sistema, y le recuerda la cita a cada paciente por usted. En su computadora, su tablet y su teléfono.
               </p>
               <div className="gl-hero-acciones">
-                <Link to="/registro" className="gl-boton">
-                  Crear cuenta
+                <Link to={PRUEBA} className="gl-boton">
+                  Pruébelo 7 días gratis
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
                 <a href="#planes" className="gl-boton-linea">
@@ -154,29 +192,46 @@ export function LandingPage() {
               <ul className="gl-hero-puntos">
                 <li>
                   <Check aria-hidden="true" />
+                  7 días gratis, sin tarjeta y sin contratos
+                </li>
+                <li>
+                  <Check aria-hidden="true" />
                   Recetas con su J.V.P.M. y código QR
                 </li>
                 <li>
                   <Check aria-hidden="true" />
-                  Avisos de citas en su teléfono
-                </li>
-                <li>
-                  <Check aria-hidden="true" />
-                  Información de cada clínica aislada
+                  Le ayudamos a configurarlo por WhatsApp
                 </li>
               </ul>
             </div>
 
             <div className="gl-hero-visual">
               <div className="gl-hero-foto">
-                <img src="/landing/medico.webp" alt="Médico sonriente con estetoscopio y libreta" width={1800} height={1200} fetchPriority="high" />
+                <img
+                  src="/landing/doctora-1000.webp"
+                  srcSet="/landing/doctora-640.webp 640w, /landing/doctora-1000.webp 1000w"
+                  sizes="(min-width: 900px) 520px, 90vw"
+                  alt="Doctora sonriente con bata blanca y una laptop en su consultorio"
+                  width={1000}
+                  height={1250}
+                  fetchPriority="high"
+                />
+              </div>
+              <div className="gl-aviso" aria-hidden="true">
+                <span className="gl-aviso-icono">
+                  <Bell />
+                </span>
+                <span className="gl-aviso-texto">
+                  <b>Recordatorio enviado</b>
+                  <span>María López · mañana, 10:00 a. m.</span>
+                </span>
               </div>
               <figure className="gl-hero-telefono gl-dispositivo">
                 <img src="/landing/dispositivo-telefono.webp" alt="" width={760} height={1505} fetchPriority="high" />
                 <div className="gl-dispositivo-pantalla">
                   <img
                     src="/landing/panel-telefono-real.png"
-                    alt="Captura real de la hoja del día de GoRam Clinic en un teléfono"
+                    alt="Captura real de la hoja del día de GR Clinic en un teléfono"
                     width={430}
                     height={932}
                     fetchPriority="high"
@@ -205,9 +260,21 @@ export function LandingPage() {
           </ul>
         </section>
 
+        {/* ---------- el dinero de las citas perdidas ---------- */}
+        <section className="gl-dinero" aria-labelledby="dinero-titulo">
+          <div className="gl-ancho gl-dinero-grid" data-aparece>
+            <div>
+              <p className="gl-antetitulo gl-antetitulo-claro">Haga la cuenta</p>
+              <h2 id="dinero-titulo">Cada paciente que no llega es dinero que se pierde.</h2>
+              <p className="gl-parrafo">Mueva las barras con los números de una semana normal en su consultorio.</p>
+            </div>
+            <CalculadoraCitas desde={planes.length ? Number(precio(planes[0])) : 30} />
+          </div>
+        </section>
+
         {/* ---------- agenda en la tablet ---------- */}
         <section id="funciones" className="gl-seccion gl-agenda" aria-labelledby="agenda-titulo">
-          <div className="gl-ancho gl-agenda-grid">
+          <div className="gl-ancho gl-agenda-grid" data-aparece>
             <div className="gl-agenda-texto">
               <h2 id="agenda-titulo">Toda su semana, a un vistazo.</h2>
               <p className="gl-parrafo">Agendar toma segundos: toque una hora libre, escriba el nombre del paciente y listo. Si es nuevo, lo registra ahí mismo.</p>
@@ -228,7 +295,7 @@ export function LandingPage() {
             <figure className="gl-agenda-visual gl-dispositivo">
               <img src="/landing/dispositivo-tablet.webp" alt="" width={1400} height={1050} loading="lazy" decoding="async" />
               <div className="gl-dispositivo-pantalla">
-                <img src="/landing/agenda-tablet-real.png" alt="Captura real de la agenda semanal de GoRam Clinic en una tablet" width={1180} height={820} loading="lazy" decoding="async" />
+                <img src="/landing/agenda-tablet-real.png" alt="Captura real de la agenda semanal de GR Clinic en una tablet" width={1180} height={820} loading="lazy" decoding="async" />
               </div>
             </figure>
           </div>
@@ -237,11 +304,11 @@ export function LandingPage() {
         {/* ---------- la consulta ---------- */}
         <section className="gl-seccion gl-consulta" aria-labelledby="consulta-titulo">
           <div className="gl-ancho">
-            <div className="gl-cabecera">
+            <div className="gl-cabecera" data-aparece>
               <h2 id="consulta-titulo">La consulta, con el expediente al lado.</h2>
               <p className="gl-parrafo">Alergias en rojo, antecedentes, medicamentos actuales y consultas anteriores, sin cambiar de pantalla.</p>
             </div>
-            <figure className="gl-ventana">
+            <figure className="gl-ventana" data-aparece>
               <img src="/landing/consulta-escritorio-real.png" alt="Captura real de una consulta con expediente lateral, signos vitales y diagnóstico" width={1440} height={940} loading="lazy" decoding="async" />
             </figure>
             <ul className="gl-tres">
@@ -257,7 +324,7 @@ export function LandingPage() {
 
         {/* ---------- receta ---------- */}
         <section className="gl-seccion gl-receta" aria-labelledby="receta-titulo">
-          <div className="gl-ancho gl-receta-grid">
+          <div className="gl-ancho gl-receta-grid" data-aparece>
             <div className="gl-receta-papel">
               <img src="/landing/receta.png" alt="Receta impresa con el logo del consultorio, la J.V.P.M., la firma del médico y un código QR" width={1224} height={1584} loading="lazy" decoding="async" />
             </div>
@@ -286,7 +353,7 @@ export function LandingPage() {
 
         {/* ---------- los pacientes ---------- */}
         <section className="gl-seccion gl-pacientes" aria-labelledby="pacientes-titulo">
-          <div className="gl-ancho gl-pacientes-grid">
+          <div className="gl-ancho gl-pacientes-grid" data-aparece>
             <div className="gl-pacientes-foto">
               <img src="/landing/consulta-familia.webp" alt="Médico conversando con una madre y su hija en el consultorio" width={1600} height={1067} loading="lazy" decoding="async" />
             </div>
@@ -305,7 +372,7 @@ export function LandingPage() {
         {/* ---------- planes ---------- */}
         <section id="planes" className="gl-seccion gl-planes" aria-labelledby="planes-titulo">
           <div className="gl-ancho">
-            <div className="gl-cabecera gl-cabecera-centro">
+            <div className="gl-cabecera gl-cabecera-centro" data-aparece>
               <h2 id="planes-titulo">Un plan para cada práctica.</h2>
               <p className="gl-parrafo">Precio mensual por consultorio o clínica. Pacientes sin límite en todos los planes.</p>
             </div>
@@ -330,6 +397,9 @@ export function LandingPage() {
                         {precio(p)}
                         <span className="gl-plan-periodo">al mes</span>
                       </p>
+                      <p className="gl-plan-prueba">
+                        {p.codigo.startsWith('CONSULTORIO') ? '7 días gratis, sin tarjeta' : 'Para equipos de varios médicos'}
+                      </p>
                       <ul>
                         <li>
                           <Check aria-hidden="true" />
@@ -350,9 +420,15 @@ export function LandingPage() {
                           </li>
                         )}
                       </ul>
-                      <Link to={`/registro?plan=${p.codigo}`} className={destacado ? 'gl-boton' : 'gl-boton-linea'}>
-                        Elegir {p.nombre}
-                      </Link>
+                      {p.codigo.startsWith('CONSULTORIO') ? (
+                        <Link to={`${PRUEBA}&plan=${p.codigo}`} className={destacado ? 'gl-boton' : 'gl-boton-linea'}>
+                          Probar 7 días gratis
+                        </Link>
+                      ) : (
+                        <Link to={`/registro?plan=${p.codigo}`} className="gl-boton-linea">
+                          Elegir {p.nombre}
+                        </Link>
+                      )}
                     </article>
                   )
                 })}
@@ -363,7 +439,7 @@ export function LandingPage() {
 
         {/* ---------- seguridad ---------- */}
         <section id="seguridad" className="gl-seguridad" aria-labelledby="seg-titulo">
-          <div className="gl-ancho gl-seguridad-grid">
+          <div className="gl-ancho gl-seguridad-grid" data-aparece>
             <div>
               <ShieldCheck className="gl-seguridad-sello" aria-hidden="true" />
               <h2 id="seg-titulo">Datos de salud, tratados como lo que son.</h2>
@@ -385,12 +461,14 @@ export function LandingPage() {
 
         {/* ---------- preguntas ---------- */}
         <section id="preguntas" className="gl-seccion" aria-labelledby="preguntas-titulo">
-          <div className="gl-ancho gl-preguntas-grid">
+          <div className="gl-ancho gl-preguntas-grid" data-aparece>
             <div>
               <h2 id="preguntas-titulo">Preguntas frecuentes</h2>
-              <p className="gl-parrafo">
-                ¿Tiene otra duda? Escríbanos a <a href={`mailto:${CORREO}`}>{CORREO}</a> y le respondemos.
-              </p>
+              <p className="gl-parrafo">¿Tiene otra duda? Escríbanos y le responde una persona, no un robot.</p>
+              <a className="gl-wa-enlace" href={enlaceWhatsapp('Hola, tengo una pregunta sobre GR Clinic.')} target="_blank" rel="noopener noreferrer">
+                <MessageCircle aria-hidden="true" />
+                WhatsApp {WHATSAPP_VISIBLE}
+              </a>
             </div>
             <div className="gl-preguntas">
               {PREGUNTAS.map(([p, r]) => (
@@ -408,18 +486,18 @@ export function LandingPage() {
 
         {/* ---------- cierre ---------- */}
         <section className="gl-cierre" aria-labelledby="cierre-titulo">
-          <div className="gl-ancho gl-cierre-interior">
+          <div className="gl-ancho gl-cierre-interior" data-aparece>
             <FileHeart className="gl-cierre-icono" aria-hidden="true" />
             <h2 id="cierre-titulo">Dedique su tiempo a sus pacientes, no al papeleo.</h2>
-            <p>Cree la cuenta de su consultorio en unos minutos y empiece a agendar hoy.</p>
+            <p>Regístrese en dos minutos, atienda a sus pacientes 7 días gratis y decida después. Sin tarjeta.</p>
             <div className="gl-cierre-acciones">
-              <Link to="/registro" className="gl-boton-blanco">
-                Crear cuenta
+              <Link to={PRUEBA} className="gl-boton-blanco">
+                Pruébelo 7 días gratis
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
-              <a href={`mailto:${CORREO}?subject=${encodeURIComponent('Quiero conocer GoRam Clinic')}`} className="gl-enlace-blanco">
-                <Mail className="size-4" aria-hidden="true" />
-                Escríbanos
+              <a href={enlaceWhatsapp('Hola, quiero conocer GR Clinic.')} target="_blank" rel="noopener noreferrer" className="gl-enlace-blanco">
+                <MessageCircle className="size-4" aria-hidden="true" />
+                Escríbanos por WhatsApp
               </a>
             </div>
           </div>
@@ -430,7 +508,7 @@ export function LandingPage() {
         <div className="gl-ancho gl-pie-grid">
           <div className="gl-pie-marca">
             <Marca />
-            <p>Sistema para consultorios y clínicas de El Salvador. Un producto de GoRam.</p>
+            <p>Sistema para consultorios y clínicas de El Salvador. GR Clinic es un producto de GoRam.</p>
           </div>
           <nav aria-label="Producto">
             <h3>Producto</h3>
@@ -442,11 +520,15 @@ export function LandingPage() {
           <nav aria-label="Cuenta">
             <h3>Cuenta</h3>
             <Link to="/login">Ingresar</Link>
+            <Link to={PRUEBA}>Probar 7 días gratis</Link>
             <Link to="/registro">Crear cuenta</Link>
             <Link to="/olvide-password">Recuperar contraseña</Link>
           </nav>
           <div>
             <h3>Contacto</h3>
+            <a href={enlaceWhatsapp('Hola, quiero conocer GR Clinic.')} target="_blank" rel="noopener noreferrer">
+              WhatsApp {WHATSAPP_VISIBLE}
+            </a>
             <a href={`mailto:${CORREO}`}>{CORREO}</a>
           </div>
         </div>
@@ -455,6 +537,10 @@ export function LandingPage() {
           <Link to="/privacidad">Aviso de privacidad</Link>
         </div>
       </footer>
+
+      <a className={cn('gl-wa', verWhatsapp && 'gl-wa-visible')} tabIndex={verWhatsapp ? 0 : -1} href={enlaceWhatsapp('Hola, quiero conocer GR Clinic.')} target="_blank" rel="noopener noreferrer" aria-label="Escríbanos por WhatsApp">
+        <MessageCircle aria-hidden="true" />
+      </a>
     </div>
   )
 }

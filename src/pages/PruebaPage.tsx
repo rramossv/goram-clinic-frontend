@@ -5,6 +5,7 @@ import type { PlanResponse } from '@/types'
 import { MarcaGoRam } from '@/components/marca'
 import { rastrear } from '@/lib/metaPixel'
 import { conCampana } from '@/lib/campana'
+import { CalculadoraCitas } from '@/components/landing/calculadora-citas'
 import { ArrowRight, BellRing, CalendarCheck, Check, FileSignature, FolderOpen, LockKeyhole, MessageCircle, Smartphone, Wrench } from 'lucide-react'
 import '@fontsource-variable/instrument-sans'
 import './PruebaPage.css'
@@ -20,7 +21,7 @@ import './PruebaPage.css'
 
 // WhatsApp de ventas/soporte de GR Clinic, solo digitos con codigo de pais
 // (ej. '50370000000'). Vacio: el boton de WhatsApp no se muestra.
-const WHATSAPP_VENTAS = ''
+const WHATSAPP_VENTAS = '50375524384'
 
 const PASOS = [
   {
@@ -98,59 +99,6 @@ function BotonPrueba({ claro = false, plan, texto = 'Empezar mis 7 días gratis'
       {texto}
       <ArrowRight className="size-5" aria-hidden="true" />
     </Link>
-  )
-}
-
-const dinero = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
-
-/** Cuanto se pierde al mes por las citas a las que el paciente no llega. */
-function Calculadora({ desde }: { desde: number }) {
-  const [faltas, setFaltas] = useState(3)
-  const [precio, setPrecio] = useState(25)
-  const perdida = faltas * precio * 4
-  const recuperar = Math.max(1, Math.ceil(desde / precio))
-  return (
-    <div className="gp-calc">
-      <div className="gp-calc-controles">
-        <label className="gp-calc-campo">
-          <span className="gp-calc-etiqueta">
-            Pacientes que no llegan por semana
-            <output className="gp-calc-valor">{faltas}</output>
-          </span>
-          <input
-            type="range"
-            min={1}
-            max={10}
-            step={1}
-            value={faltas}
-            onChange={(e) => setFaltas(Number(e.target.value))}
-            style={{ '--gp-lleno': `${((faltas - 1) / 9) * 100}%` } as React.CSSProperties}
-          />
-        </label>
-        <label className="gp-calc-campo">
-          <span className="gp-calc-etiqueta">
-            Lo que cobra por consulta
-            <output className="gp-calc-valor">${precio}</output>
-          </span>
-          <input
-            type="range"
-            min={10}
-            max={80}
-            step={5}
-            value={precio}
-            onChange={(e) => setPrecio(Number(e.target.value))}
-            style={{ '--gp-lleno': `${((precio - 10) / 70) * 100}%` } as React.CSSProperties}
-          />
-        </label>
-      </div>
-      <div className="gp-calc-resultado" aria-live="polite">
-        <span className="gp-calc-resultado-etiqueta">Se le van al mes</span>
-        <strong className="gp-calc-cifra">{dinero(perdida)}</strong>
-        <p>
-          Con recuperar <b>{recuperar === 1 ? 'un solo paciente' : `${recuperar} pacientes`}</b> al mes, GR Clinic ya se pagó.
-        </p>
-      </div>
-    </div>
   )
 }
 
@@ -300,7 +248,7 @@ export function PruebaPage() {
               <h2 id="gp-dinero">¿Cuánto le cuestan las citas a las que no llegan?</h2>
               <p className="gp-parrafo">Mueva las barras con sus números de una semana normal.</p>
             </div>
-            <Calculadora desde={desde} />
+            <CalculadoraCitas desde={desde} />
           </div>
         </section>
 

@@ -359,3 +359,76 @@
   .gl-preguntas details p { padding-right: 0; }
   .gl-pie-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ===================== GR Clinic: capa nueva (dic 2026) ===================== */
+.gl-antetitulo {
+  margin: 0 0 1rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gl-azul);
+}
+.gl-antetitulo-claro { color: var(--gl-celeste); }
+.gl-hero h1 em {
+  font-style: normal; color: var(--gl-azul);
+  background: linear-gradient(transparent 70%, rgb(147 234 220 / 0.55) 70%, rgb(147 234 220 / 0.55) 92%, transparent 92%);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.gl-hero-foto img { object-position: 50% 16%; }
+
+/* aviso de recordatorio sobre la foto */
+.gl-aviso {
+  position: absolute; z-index: 2; top: 7%; right: -1.5rem;
+  display: flex; align-items: center; gap: 0.7rem;
+  max-width: 80%; padding: 0.7rem 1rem 0.7rem 0.7rem; border-radius: 16px;
+  background: rgb(255 255 255 / 0.97); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 1px 2px rgb(8 31 42 / 0.1), 0 20px 40px -16px rgb(8 31 42 / 0.45);
+}
+.gl-aviso-icono { flex: none; display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 11px; background: var(--gl-azul); color: #fff; }
+.gl-aviso-icono svg { width: 1.1rem; height: 1.1rem; }
+.gl-aviso-texto { display: grid; line-height: 1.3; min-width: 0; }
+.gl-aviso-texto b { font-size: 0.88rem; font-weight: 700; color: var(--gl-tinta); }
+.gl-aviso-texto span { font-size: 0.8rem; color: var(--gl-texto2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (prefers-reduced-motion: no-preference) {
+  .gl-aviso { animation: gl-aviso 700ms 1200ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @keyframes gl-aviso { from { opacity: 0; transform: translateY(-10px) scale(0.96); } to { opacity: 1; transform: none; } }
+}
+
+/* calculadora de citas perdidas, banda marina */
+.gl-dinero {
+  padding-block: clamp(3.75rem, 8vw, 6rem);
+  background-color: var(--gl-marino); color: #c6d6e0;
+  background-image: radial-gradient(70% 90% at 100% 0%, rgb(7 105 97 / 0.5), transparent 65%);
+}
+.gl-dinero h2 { color: #fff; font-size: clamp(1.9rem, 1.3rem + 2.2vw, 2.9rem); }
+.gl-dinero .gl-parrafo { color: #9fb6c4; }
+.gl-dinero-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+
+/* planes */
+.gl-plan-prueba { margin: -0.35rem 0 0; font-size: 0.85rem; font-weight: 600; color: var(--gl-azul); }
+
+/* WhatsApp */
+.gl-wa-enlace {
+  display: inline-flex; align-items: center; gap: 0.55rem; margin-top: 1.25rem; padding: 0.7rem 1.1rem; border-radius: 12px;
+  background: #e8f7ee; color: #146c3c; font-weight: 700; text-decoration: none; transition: background-color 160ms ease;
+}
+.gl-wa-enlace:hover { background: #d4f0df; }
+.gl-wa-enlace svg { width: 1.2rem; height: 1.2rem; }
+.gl-wa {
+  position: fixed; right: 1.1rem; bottom: calc(1.1rem + env(safe-area-inset-bottom)); z-index: 30;
+  display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%;
+  background: #1f9d55; color: #fff; box-shadow: 0 10px 24px -8px rgb(8 31 42 / 0.55);
+  opacity: 0; visibility: hidden; transform: translateY(12px) scale(0.9);
+  transition: opacity 260ms ease, transform 320ms cubic-bezier(0.16, 1, 0.3, 1), visibility 0s 320ms;
+}
+.gl-wa-visible { opacity: 1; visibility: visible; transform: none; transition: opacity 260ms ease, transform 320ms cubic-bezier(0.16, 1, 0.3, 1), visibility 0s; }
+.gl-wa-visible:hover { transform: scale(1.07); }
+.gl-wa svg { width: 1.65rem; height: 1.65rem; }
+
+/* aparicion al hacer scroll (gl-oculto solo lo pone el JS) */
+.gl-oculto { opacity: 0; transform: translateY(20px); }
+.gl-visto { opacity: 1; transform: none; transition: opacity 750ms cubic-bezier(0.16, 1, 0.3, 1), transform 750ms cubic-bezier(0.16, 1, 0.3, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .gl-oculto, .gl-visto { opacity: 1; transform: none; transition: none; }
+}
+
+@media (max-width: 1023px) {
+  .gl-dinero-grid { grid-template-columns: minmax(0, 1fr); }
+  .gl-aviso { right: -0.25rem; top: 5%; }
+}
