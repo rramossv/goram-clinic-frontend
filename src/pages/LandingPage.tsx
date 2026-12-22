@@ -38,8 +38,6 @@ const CORREO = 'soporte@goramsv.com'
 const WHATSAPP = '50375524384'
 const WHATSAPP_VISIBLE = '7552 4384'
 const enlaceWhatsapp = (texto: string) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`
-// prueba de 7 dias sin tarjeta: solo planes de consultorio
-const PRUEBA = '/registro?tipo=consultorio&trial=7'
 
 const AGENDA = [
   { icon: CalendarClock, titulo: 'Día o semana completa', texto: 'Cada cita con el nombre del paciente, la hora y el motivo de consulta.' },
@@ -161,8 +159,8 @@ export function LandingPage() {
             <Link to="/login" className="gl-enlace">
               Ingresar
             </Link>
-            <Link to={PRUEBA} className="gl-boton gl-boton-chico">
-              Probar gratis
+            <Link to="/registro" className="gl-boton gl-boton-chico">
+              Crear cuenta
             </Link>
           </div>
         </div>
@@ -181,8 +179,8 @@ export function LandingPage() {
                 GR Clinic reúne citas, expedientes, recetas y cobros en un solo sistema, y le recuerda la cita a cada paciente por usted. En su computadora, su tablet y su teléfono.
               </p>
               <div className="gl-hero-acciones">
-                <Link to={PRUEBA} className="gl-boton">
-                  Pruébelo 7 días gratis
+                <Link to="/registro" className="gl-boton">
+                  Crear cuenta
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
                 <a href="#planes" className="gl-boton-linea">
@@ -192,11 +190,11 @@ export function LandingPage() {
               <ul className="gl-hero-puntos">
                 <li>
                   <Check aria-hidden="true" />
-                  7 días gratis, sin tarjeta y sin contratos
+                  Recetas con su J.V.P.M. y código QR
                 </li>
                 <li>
                   <Check aria-hidden="true" />
-                  Recetas con su J.V.P.M. y código QR
+                  Avisos de citas en su teléfono
                 </li>
                 <li>
                   <Check aria-hidden="true" />
@@ -396,9 +394,7 @@ export function LandingPage() {
                         <span className="gl-plan-moneda">$</span>
                         {precio(p)}
                         <span className="gl-plan-periodo">al mes</span>
-                      </p>
-                      <p className="gl-plan-prueba">
-                        {p.codigo.startsWith('CONSULTORIO') ? '7 días gratis, sin tarjeta' : 'Para equipos de varios médicos'}
+
                       </p>
                       <ul>
                         <li>
@@ -420,15 +416,9 @@ export function LandingPage() {
                           </li>
                         )}
                       </ul>
-                      {p.codigo.startsWith('CONSULTORIO') ? (
-                        <Link to={`${PRUEBA}&plan=${p.codigo}`} className={destacado ? 'gl-boton' : 'gl-boton-linea'}>
-                          Probar 7 días gratis
-                        </Link>
-                      ) : (
-                        <Link to={`/registro?plan=${p.codigo}`} className="gl-boton-linea">
-                          Elegir {p.nombre}
-                        </Link>
-                      )}
+                      <Link to={`/registro?plan=${p.codigo}`} className={destacado ? 'gl-boton' : 'gl-boton-linea'}>
+                        Elegir {p.nombre}
+                      </Link>
                     </article>
                   )
                 })}
@@ -489,10 +479,10 @@ export function LandingPage() {
           <div className="gl-ancho gl-cierre-interior" data-aparece>
             <FileHeart className="gl-cierre-icono" aria-hidden="true" />
             <h2 id="cierre-titulo">Dedique su tiempo a sus pacientes, no al papeleo.</h2>
-            <p>Regístrese en dos minutos, atienda a sus pacientes 7 días gratis y decida después. Sin tarjeta.</p>
+            <p>Cree la cuenta de su consultorio en unos minutos y empiece a agendar hoy.</p>
             <div className="gl-cierre-acciones">
-              <Link to={PRUEBA} className="gl-boton-blanco">
-                Pruébelo 7 días gratis
+              <Link to="/registro" className="gl-boton-blanco">
+                Crear cuenta
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
               <a href={enlaceWhatsapp('Hola, quiero conocer GR Clinic.')} target="_blank" rel="noopener noreferrer" className="gl-enlace-blanco">
@@ -520,7 +510,6 @@ export function LandingPage() {
           <nav aria-label="Cuenta">
             <h3>Cuenta</h3>
             <Link to="/login">Ingresar</Link>
-            <Link to={PRUEBA}>Probar 7 días gratis</Link>
             <Link to="/registro">Crear cuenta</Link>
             <Link to="/olvide-password">Recuperar contraseña</Link>
           </nav>
