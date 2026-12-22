@@ -436,3 +436,81 @@
 /* demostracion interactiva */
 .gl-demo { background: var(--gl-niebla); }
 .gl-demo-caja { margin-top: 2.25rem; }
+
+/* ===================== rediseño: recorrido, marcos, pulso, planes por grupo ===================== */
+.gl-pulso { display: block; width: 9rem; height: auto; margin-bottom: 1.1rem; overflow: visible; }
+.gl-pulso path { stroke: var(--gl-azul); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 320; stroke-dashoffset: 0; }
+.gl-pulso-claro { margin-inline: auto; }
+.gl-pulso-claro path { stroke: var(--gl-celeste); }
+.gl-oculto .gl-pulso path { stroke-dashoffset: 320; }
+.gl-visto .gl-pulso path { stroke-dashoffset: 0; transition: stroke-dashoffset 1600ms 250ms cubic-bezier(0.65, 0, 0.35, 1); }
+
+/* recorrido: tres capitulos unidos por una linea */
+.gl-capitulos { position: relative; list-style: none; margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding: 0 0 0 4.25rem; display: grid; gap: clamp(4rem, 9vw, 7.5rem); }
+.gl-capitulos::before {
+  content: ''; position: absolute; left: 1.3rem; top: 1rem; bottom: 1rem; width: 2px; border-radius: 2px;
+  background: linear-gradient(var(--gl-azul), var(--gl-celeste) 55%, rgb(147 234 220 / 0));
+}
+.gl-capitulo { position: relative; display: grid; gap: clamp(1.75rem, 4vw, 3.5rem); align-items: center; }
+.gl-capitulo-lado { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+.gl-capitulo-invertido { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); }
+.gl-capitulo-num {
+  position: absolute; left: -4.25rem; top: 0; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%;
+  background: var(--gl-marino); color: var(--gl-celeste); font-family: var(--gl-titulo); font-size: 0.85rem; font-weight: 700;
+  box-shadow: 0 0 0 6px #fff; font-variant-numeric: tabular-nums;
+}
+.gl-capitulo-lado .gl-capitulo-num, .gl-capitulo-invertido .gl-capitulo-num { top: 50%; transform: translateY(-50%); }
+.gl-capitulo-momento { margin: 0 0 0.6rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gl-azul); }
+.gl-capitulo h3 { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.35rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.08; text-wrap: balance; }
+.gl-capitulo-texto > p:not(.gl-capitulo-momento) { margin-top: 0.9rem; font-size: 1.05rem; color: var(--gl-texto2); max-width: 34rem; text-wrap: pretty; }
+.gl-capitulo-texto-ancho { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem 3rem; align-items: end; }
+.gl-capitulo-texto-ancho > p:not(.gl-capitulo-momento) { margin-top: 0; }
+.gl-capitulo-invertido .gl-receta-papel { order: -1; }
+
+.gl-mini { list-style: none; margin: 1.6rem 0 0; padding: 0; display: grid; gap: 0.85rem; }
+.gl-mini li { display: flex; gap: 0.75rem; align-items: flex-start; font-size: 0.95rem; line-height: 1.5; color: var(--gl-texto2); }
+.gl-mini li svg { flex: none; width: 1.15rem; height: 1.15rem; margin-top: 0.15rem; color: var(--gl-azul); }
+.gl-mini b { color: var(--gl-tinta); font-weight: 600; }
+.gl-mini-fila { margin-top: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 2rem; }
+
+/* un solo marco para todas las pantallas del sistema */
+.gl-marco {
+  margin: 0; overflow: hidden; border-radius: 18px; background: #fff; border: 1px solid var(--gl-filete);
+  box-shadow: 0 2px 4px rgb(8 31 42 / 0.04), 0 40px 80px -40px rgb(8 31 42 / 0.42);
+}
+.gl-marco-barra { display: flex; align-items: center; gap: 0.35rem; padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--gl-filete); background: var(--gl-niebla); }
+.gl-marco-barra i { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #c9d4de; }
+.gl-marco-barra span {
+  margin-left: 0.6rem; padding: 0.1rem 0.75rem; border-radius: 99px; background: #fff;
+  font-size: 0.75rem; font-weight: 600; color: var(--gl-texto2); box-shadow: inset 0 0 0 1px var(--gl-filete);
+}
+.gl-marco img { display: block; width: 100%; height: auto; }
+
+/* planes en dos grupos */
+.gl-grupos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.gl-grupo { display: grid; gap: 1.1rem; align-content: start; padding: 1.25rem; border-radius: 24px; background: #fff; box-shadow: inset 0 0 0 1px var(--gl-filete); }
+.gl-grupo-cabeza { display: flex; gap: 0.9rem; align-items: center; padding: 0.25rem 0.25rem 0.5rem; }
+.gl-grupo-cabeza h3 { font-size: 1.25rem; font-weight: 600; }
+.gl-grupo-cabeza p { margin-top: 0.15rem; font-size: 0.92rem; color: var(--gl-texto2); }
+.gl-grupo-planes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+.gl-grupo .gl-plan { padding: 1.5rem 1.25rem 1.25rem; background: var(--gl-niebla); border-color: transparent; }
+.gl-grupo .gl-plan-destacado { background: #fff; border-color: var(--gl-azul); }
+.gl-plan h4 { font-size: 1.1rem; font-weight: 600; font-family: var(--gl-titulo); color: var(--gl-tinta); margin: 0; }
+.gl-grupo .gl-plan-precio { font-size: 2.6rem; }
+
+@media (max-width: 1100px) {
+  .gl-grupos { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1023px) {
+  .gl-capitulo-lado, .gl-capitulo-invertido, .gl-capitulo-texto-ancho { grid-template-columns: minmax(0, 1fr); }
+  .gl-capitulo-invertido .gl-receta-papel { order: 0; max-width: 26rem; }
+  .gl-capitulo-lado .gl-capitulo-num, .gl-capitulo-invertido .gl-capitulo-num { top: 0; transform: none; }
+  .gl-mini-fila { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 639px) {
+  .gl-capitulos { padding-left: 3rem; }
+  .gl-capitulos::before { left: 0.95rem; }
+  .gl-capitulo-num { left: -3rem; width: 2rem; height: 2rem; font-size: 0.72rem; box-shadow: 0 0 0 4px #fff; }
+  .gl-grupo { padding: 0.9rem; }
+  .gl-grupo-planes { grid-template-columns: minmax(0, 1fr); }
+}

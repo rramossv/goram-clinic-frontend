@@ -14,7 +14,6 @@ import {
   CalendarOff,
   Check,
   ClipboardList,
-  FileHeart,
   KeyRound,
   Lock,
   MessageCircle,
@@ -53,10 +52,21 @@ const CONSULTA = [
   { icon: Mic, texto: 'Dicte las notas con la voz; lo escrito se guarda como borrador si se va la luz.' },
 ] as const
 
-const PACIENTES = [
-  'Recordatorio de su cita por WhatsApp, con su nombre y el del consultorio.',
-  'Al salir, sus medicamentos e indicaciones claras en su teléfono.',
-  'Una receta que cualquier farmacia verifica con el código QR.',
+const GRUPOS = [
+  {
+    clave: 'consultorio',
+    titulo: 'Para su consultorio',
+    texto: 'Un médico, con su asistente o recepcionista.',
+    icon: Stethoscope,
+    filtro: (codigo: string) => codigo.startsWith('CONSULTORIO'),
+  },
+  {
+    clave: 'clinica',
+    titulo: 'Para su clínica',
+    texto: 'Varios médicos, con agenda y expedientes compartidos.',
+    icon: Users,
+    filtro: (codigo: string) => !codigo.startsWith('CONSULTORIO'),
+  },
 ] as const
 
 const SEGURIDAD = [
@@ -77,6 +87,15 @@ const PREGUNTAS = [
 
 function precio(p: PlanResponse) {
   return Number(p.precioMensual).toFixed(0)
+}
+
+/** Sello de GR Clinic: una linea de pulso que se dibuja al aparecer. */
+function Pulso({ claro }: { claro?: boolean }) {
+  return (
+    <svg className={cn('gl-pulso', claro && 'gl-pulso-claro')} viewBox="0 0 240 40" fill="none" aria-hidden="true">
+      <path d="M2 22 H86 L96 22 L105 5 L116 36 L126 11 L134 22 H238" />
+    </svg>
+  )
 }
 
 function Marca({ claro }: { claro?: boolean }) {
@@ -241,24 +260,6 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* ---------- franja de confianza ---------- */}
-        <section className="gl-franja" aria-label="Hecho para El Salvador">
-          <ul className="gl-ancho">
-            <li>
-              <b>J.V.P.M.</b> en recetas, constancias e incapacidades
-            </li>
-            <li>
-              <b>IVA del 13 %</b> calculado en cada factura
-            </li>
-            <li>
-              <b>DUI y NIT</b> en la ficha del paciente
-            </li>
-            <li>
-              <b>Computadora, tablet y teléfono</b>
-            </li>
-          </ul>
-        </section>
-
         {/* ---------- el dinero de las citas perdidas ---------- */}
         <section className="gl-dinero" aria-labelledby="dinero-titulo">
           <div className="gl-ancho gl-dinero-grid" data-aparece>
@@ -285,100 +286,98 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* ---------- agenda en la tablet ---------- */}
-        <section id="funciones" className="gl-seccion gl-agenda" aria-labelledby="agenda-titulo">
-          <div className="gl-ancho gl-agenda-grid" data-aparece>
-            <div className="gl-agenda-texto">
-              <h2 id="agenda-titulo">Toda su semana, a un vistazo.</h2>
-              <p className="gl-parrafo">Agendar toma segundos: toque una hora libre, escriba el nombre del paciente y listo. Si es nuevo, lo registra ahí mismo.</p>
-              <ul className="gl-lista-iconos">
-                {AGENDA.map(({ icon: Icono, titulo, texto }) => (
-                  <li key={titulo}>
-                    <span className="gl-icono">
-                      <Icono aria-hidden="true" />
-                    </span>
-                    <span>
-                      <b>{titulo}</b>
-                      {texto}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <figure className="gl-agenda-visual gl-dispositivo">
-              <img src="/landing/dispositivo-tablet.webp" alt="" width={1400} height={1050} loading="lazy" decoding="async" />
-              <div className="gl-dispositivo-pantalla">
-                <img src="/landing/agenda-tablet-real.png" alt="Captura real de la agenda semanal de GR Clinic en una tablet" width={1180} height={820} loading="lazy" decoding="async" />
-              </div>
-            </figure>
-          </div>
-        </section>
-
-        {/* ---------- la consulta ---------- */}
-        <section className="gl-seccion gl-consulta" aria-labelledby="consulta-titulo">
+        {/* ---------- el recorrido de una consulta ---------- */}
+        <section id="funciones" className="gl-seccion gl-recorrido" aria-labelledby="recorrido-titulo">
           <div className="gl-ancho">
             <div className="gl-cabecera" data-aparece>
-              <h2 id="consulta-titulo">La consulta, con el expediente al lado.</h2>
-              <p className="gl-parrafo">Alergias en rojo, antecedentes, medicamentos actuales y consultas anteriores, sin cambiar de pantalla.</p>
+              <Pulso />
+              <p className="gl-antetitulo">El recorrido de una consulta</p>
+              <h2 id="recorrido-titulo">De la cita a la receta, todo en un solo lugar.</h2>
             </div>
-            <figure className="gl-ventana" data-aparece>
-              <img src="/landing/consulta-escritorio-real.png" alt="Captura real de una consulta con expediente lateral, signos vitales y diagnóstico" width={1440} height={940} loading="lazy" decoding="async" />
-            </figure>
-            <ul className="gl-tres">
-              {CONSULTA.map(({ icon: Icono, texto }) => (
-                <li key={texto}>
-                  <Icono aria-hidden="true" />
-                  <p>{texto}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
 
-        {/* ---------- receta ---------- */}
-        <section className="gl-seccion gl-receta" aria-labelledby="receta-titulo">
-          <div className="gl-ancho gl-receta-grid" data-aparece>
-            <div className="gl-receta-papel">
-              <img src="/landing/receta.png" alt="Receta impresa con el logo del consultorio, la J.V.P.M., la firma del médico y un código QR" width={1224} height={1584} loading="lazy" decoding="async" />
-            </div>
-            <div className="gl-receta-texto">
-              <h2 id="receta-titulo">Una receta que habla bien de usted.</h2>
-              <p className="gl-parrafo">
-                Con un clic sale en carta o media carta, con su logo, su especialidad, su J.V.P.M. y su firma. El código QR permite a cualquier farmacia confirmar que es auténtica.
-              </p>
-              <ul className="gl-checks">
-                <li>
-                  <Check aria-hidden="true" />
-                  Medicamentos que usted ya recetó, sugeridos al escribir
-                </li>
-                <li>
-                  <Check aria-hidden="true" />
-                  Constancias e incapacidades con las fechas calculadas
-                </li>
-                <li>
-                  <Check aria-hidden="true" />
-                  Del paciente, la farmacia solo ve las iniciales
-                </li>
-              </ul>
-            </div>
-          </div>
-        </section>
+            <ol className="gl-capitulos">
+              <li className="gl-capitulo gl-capitulo-lado" data-aparece>
+                <span className="gl-capitulo-num" aria-hidden="true">01</span>
+                <div className="gl-capitulo-texto">
+                  <p className="gl-capitulo-momento">Antes de la consulta</p>
+                  <h3>Toda su semana, a un vistazo.</h3>
+                  <p>Agendar toma segundos: toque una hora libre, escriba el nombre del paciente y listo. Si es nuevo, lo registra ahí mismo.</p>
+                  <ul className="gl-mini">
+                    {AGENDA.map(({ icon: Icono, titulo, texto }) => (
+                      <li key={titulo}>
+                        <Icono aria-hidden="true" />
+                        <span>
+                          <b>{titulo}.</b> {texto}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <figure className="gl-marco">
+                  <span className="gl-marco-barra" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                    <span>Agenda</span>
+                  </span>
+                  <img src="/landing/agenda-tablet-real.png" alt="Captura real de la agenda semanal de GR Clinic" width={1180} height={820} loading="lazy" decoding="async" />
+                </figure>
+              </li>
 
-        {/* ---------- los pacientes ---------- */}
-        <section className="gl-seccion gl-pacientes" aria-labelledby="pacientes-titulo">
-          <div className="gl-ancho gl-pacientes-grid" data-aparece>
-            <div className="gl-pacientes-foto">
-              <img src="/landing/consulta-familia.webp" alt="Médico conversando con una madre y su hija en el consultorio" width={1600} height={1067} loading="lazy" decoding="async" />
-            </div>
-            <div>
-              <h2 id="pacientes-titulo">Sus pacientes también lo notan.</h2>
-              <p className="gl-parrafo">Una atención ordenada se siente desde antes de llegar al consultorio hasta después de salir.</p>
-              <ol className="gl-pasos">
-                {PACIENTES.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ol>
-            </div>
+              <li className="gl-capitulo gl-capitulo-ancho" data-aparece>
+                <span className="gl-capitulo-num" aria-hidden="true">02</span>
+                <div className="gl-capitulo-texto gl-capitulo-texto-ancho">
+                  <div>
+                    <p className="gl-capitulo-momento">Durante la consulta</p>
+                    <h3>El expediente, al lado de la nota.</h3>
+                  </div>
+                  <p>Alergias en rojo, antecedentes, medicamentos actuales y consultas anteriores, sin cambiar de pantalla.</p>
+                </div>
+                <figure className="gl-marco">
+                  <span className="gl-marco-barra" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                    <span>Consulta</span>
+                  </span>
+                  <img src="/landing/consulta-escritorio-real.png" alt="Captura real de una consulta con expediente lateral, signos vitales y diagnóstico" width={1440} height={940} loading="lazy" decoding="async" />
+                </figure>
+                <ul className="gl-mini gl-mini-fila">
+                  {CONSULTA.map(({ icon: Icono, texto }) => (
+                    <li key={texto}>
+                      <Icono aria-hidden="true" />
+                      <span>{texto}</span>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+
+              <li className="gl-capitulo gl-capitulo-lado gl-capitulo-invertido" data-aparece>
+                <span className="gl-capitulo-num" aria-hidden="true">03</span>
+                <div className="gl-capitulo-texto">
+                  <p className="gl-capitulo-momento">Al terminar</p>
+                  <h3>Una receta que habla bien de usted.</h3>
+                  <p>Con un clic sale en carta o media carta, con su logo, su especialidad, su J.V.P.M. y su firma. El código QR permite a cualquier farmacia confirmar que es auténtica.</p>
+                  <ul className="gl-checks">
+                    <li>
+                      <Check aria-hidden="true" />
+                      Medicamentos que usted ya recetó, sugeridos al escribir
+                    </li>
+                    <li>
+                      <Check aria-hidden="true" />
+                      Constancias e incapacidades con las fechas calculadas
+                    </li>
+                    <li>
+                      <Check aria-hidden="true" />
+                      Su paciente se lleva sus indicaciones en el teléfono
+                    </li>
+                  </ul>
+                </div>
+                <div className="gl-receta-papel">
+                  <img src="/landing/receta.png" alt="Receta impresa con el logo del consultorio, la J.V.P.M., la firma del médico y un código QR" width={1224} height={1584} loading="lazy" decoding="async" />
+                </div>
+              </li>
+            </ol>
           </div>
         </section>
 
@@ -387,7 +386,7 @@ export function LandingPage() {
           <div className="gl-ancho">
             <div className="gl-cabecera gl-cabecera-centro" data-aparece>
               <h2 id="planes-titulo">Un plan para cada práctica.</h2>
-              <p className="gl-parrafo">Precio mensual por consultorio o clínica. Pacientes sin límite en todos los planes.</p>
+              <p className="gl-parrafo">Precio mensual, sin contratos. Pacientes sin límite en todos los planes.</p>
             </div>
             {cargandoPlanes ? (
               <p className="gl-cargando">Cargando planes…</p>
@@ -396,45 +395,63 @@ export function LandingPage() {
                 No pudimos cargar los planes en este momento. Escríbanos a <a href={`mailto:${CORREO}`}>{CORREO}</a> y le enviamos los precios.
               </p>
             ) : (
-              <div className="gl-tarifario" role="list">
-                {planes.map((p) => {
-                  const destacado = p.codigo === 'CONSULTORIO_PRO'
+              <div className="gl-grupos">
+                {GRUPOS.map(({ clave, titulo, texto, icon: IconoGrupo, filtro }) => {
+                  const lista = planes.filter((p) => filtro(p.codigo))
+                  if (lista.length === 0) return null
                   return (
-                    <article key={p.id} role="listitem" className={cn('gl-plan', destacado && 'gl-plan-destacado')}>
-                      <header>
-                        <h3>{p.nombre}</h3>
-                        {destacado && <span className="gl-plan-marca">Recomendado</span>}
+                    <div key={clave} className="gl-grupo" data-aparece>
+                      <header className="gl-grupo-cabeza">
+                        <span className="gl-icono">
+                          <IconoGrupo aria-hidden="true" />
+                        </span>
+                        <div>
+                          <h3>{titulo}</h3>
+                          <p>{texto}</p>
+                        </div>
                       </header>
-                      <p className="gl-plan-precio">
-                        <span className="gl-plan-moneda">$</span>
-                        {precio(p)}
-                        <span className="gl-plan-periodo">al mes</span>
-
-                      </p>
-                      <ul>
-                        <li>
-                          <Check aria-hidden="true" />
-                          {p.limiteDoctores === null ? 'Médicos sin límite' : p.limiteDoctores === 1 ? '1 médico' : `Hasta ${p.limiteDoctores} médicos`}
-                        </li>
-                        <li>
-                          <Check aria-hidden="true" />
-                          {p.limiteUsuarios === null ? 'Usuarios sin límite' : `${p.limiteUsuarios} usuarios en total`}
-                        </li>
-                        <li>
-                          <Check aria-hidden="true" />
-                          Agenda, expedientes, recetas y avisos
-                        </li>
-                        {p.incluyeAgendaEnLinea && (
-                          <li>
-                            <Check aria-hidden="true" />
-                            Agenda en línea para sus pacientes
-                          </li>
-                        )}
-                      </ul>
-                      <Link to={`/registro?plan=${p.codigo}`} className={destacado ? 'gl-boton' : 'gl-boton-linea'}>
-                        Elegir {p.nombre}
-                      </Link>
-                    </article>
+                      <div className="gl-grupo-planes" role="list">
+                        {lista.map((p) => {
+                          const destacado = p.codigo === 'CONSULTORIO_PRO' || p.codigo === 'CLINICA'
+                          return (
+                            <article key={p.id} role="listitem" className={cn('gl-plan', destacado && 'gl-plan-destacado')}>
+                              <header>
+                                <h4>{p.nombre}</h4>
+                                {destacado && <span className="gl-plan-marca">Recomendado</span>}
+                              </header>
+                              <p className="gl-plan-precio">
+                                <span className="gl-plan-moneda">$</span>
+                                {precio(p)}
+                                <span className="gl-plan-periodo">al mes</span>
+                              </p>
+                              <ul>
+                                <li>
+                                  <Check aria-hidden="true" />
+                                  {p.limiteDoctores === null ? 'Médicos sin límite' : p.limiteDoctores === 1 ? '1 médico' : `Hasta ${p.limiteDoctores} médicos`}
+                                </li>
+                                <li>
+                                  <Check aria-hidden="true" />
+                                  {p.limiteUsuarios === null ? 'Usuarios sin límite' : `${p.limiteUsuarios} usuarios en total`}
+                                </li>
+                                <li>
+                                  <Check aria-hidden="true" />
+                                  Agenda, expedientes, recetas y avisos
+                                </li>
+                                {p.incluyeAgendaEnLinea && (
+                                  <li>
+                                    <Check aria-hidden="true" />
+                                    Agenda en línea para sus pacientes
+                                  </li>
+                                )}
+                              </ul>
+                              <Link to={`/registro?plan=${p.codigo}`} className={destacado ? 'gl-boton' : 'gl-boton-linea'}>
+                                Elegir {p.nombre}
+                              </Link>
+                            </article>
+                          )
+                        })}
+                      </div>
+                    </div>
                   )
                 })}
               </div>
@@ -492,7 +509,7 @@ export function LandingPage() {
         {/* ---------- cierre ---------- */}
         <section className="gl-cierre" aria-labelledby="cierre-titulo">
           <div className="gl-ancho gl-cierre-interior" data-aparece>
-            <FileHeart className="gl-cierre-icono" aria-hidden="true" />
+            <Pulso claro />
             <h2 id="cierre-titulo">Dedique su tiempo a sus pacientes, no al papeleo.</h2>
             <p>Cree la cuenta de su consultorio en unos minutos y empiece a agendar hoy.</p>
             <div className="gl-cierre-acciones">
