@@ -432,3 +432,7 @@
   .gl-dinero-grid { grid-template-columns: minmax(0, 1fr); }
   .gl-aviso { right: -0.25rem; top: 5%; }
 }
+
+/* demostracion interactiva */
+.gl-demo { background: var(--gl-niebla); }
+.gl-demo-caja { margin-top: 2.25rem; }

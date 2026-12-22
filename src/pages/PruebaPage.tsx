@@ -6,6 +6,7 @@ import { MarcaGoRam } from '@/components/marca'
 import { rastrear } from '@/lib/metaPixel'
 import { conCampana } from '@/lib/campana'
 import { CalculadoraCitas } from '@/components/landing/calculadora-citas'
+import { DemoAgenda } from '@/components/landing/demo-agenda'
 import { ArrowRight, BellRing, CalendarCheck, Check, FileSignature, FolderOpen, LockKeyhole, MessageCircle, Smartphone, Wrench } from 'lucide-react'
 import '@fontsource-variable/instrument-sans'
 import './PruebaPage.css'
@@ -249,6 +250,19 @@ export function PruebaPage() {
               <p className="gp-parrafo">Mueva las barras con sus números de una semana normal.</p>
             </div>
             <CalculadoraCitas desde={desde} />
+          </div>
+        </section>
+
+        <section className="gp-seccion gp-demo" aria-labelledby="gp-demo">
+          <div className="gp-ancho">
+            <div className="gp-encabezado" data-aparece>
+              <p className="gp-antetitulo">Pruébelo aquí mismo</p>
+              <h2 id="gp-demo">Agende una cita y vea qué pasa después.</h2>
+              <p className="gp-parrafo">Tres toques: usted agenda, GR Clinic le recuerda al paciente y él confirma.</p>
+            </div>
+            <div className="gp-demo-caja" data-aparece>
+              <DemoAgenda destino={destino()} textoBoton="Empezar mis 7 días gratis" />
+            </div>
           </div>
         </section>
 

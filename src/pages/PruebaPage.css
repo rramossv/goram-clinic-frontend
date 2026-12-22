@@ -326,3 +326,7 @@
   .gp-wa-alto { bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
   .gp-pie { padding-bottom: 2rem; }
 }
+
+/* demostracion interactiva */
+.gp-demo { background: var(--gp-niebla); }
+.gp-demo-caja { margin-top: 2rem; }

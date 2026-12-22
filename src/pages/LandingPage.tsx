@@ -6,6 +6,7 @@ import type { PlanResponse } from '@/types'
 import { MarcaGoRam } from '@/components/marca'
 import { cn } from '@/lib/utils'
 import { CalculadoraCitas } from '@/components/landing/calculadora-citas'
+import { DemoAgenda } from '@/components/landing/demo-agenda'
 import {
   ArrowRight,
   Bell,
@@ -267,6 +268,20 @@ export function LandingPage() {
               <p className="gl-parrafo">Mueva las barras con los números de una semana normal en su consultorio.</p>
             </div>
             <CalculadoraCitas desde={planes.length ? Number(precio(planes[0])) : 30} />
+          </div>
+        </section>
+
+        {/* ---------- demostracion que se toca ---------- */}
+        <section className="gl-seccion gl-demo" aria-labelledby="demo-titulo">
+          <div className="gl-ancho">
+            <div className="gl-cabecera" data-aparece>
+              <p className="gl-antetitulo">Pruébelo aquí mismo</p>
+              <h2 id="demo-titulo">Agende una cita y vea qué pasa después.</h2>
+              <p className="gl-parrafo">Tres toques: usted agenda, GR Clinic le recuerda al paciente y él confirma. Sin registrarse.</p>
+            </div>
+            <div className="gl-demo-caja" data-aparece>
+              <DemoAgenda destino="/registro" textoBoton="Crear cuenta" />
+            </div>
           </div>
         </section>
 

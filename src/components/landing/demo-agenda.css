@@ -1,0 +1,174 @@
+/* Demostracion interactiva de la agenda. Todo bajo .dm; marca GR Clinic. */
+.dm {
+  --dm-tinta: #0b1d2b;
+  --dm-texto: #2f4356;
+  --dm-texto2: #5a6b7f;
+  --dm-azul: #076961;
+  --dm-celeste: #93eadc;
+  --dm-marino: #081f2a;
+  --dm-niebla: #f2f6fa;
+  --dm-filete: #dbe4ec;
+  --dm-salida: cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  color: var(--dm-texto);
+}
+.dm button { font: inherit; cursor: pointer; }
+.dm :focus-visible { outline: 2px solid var(--dm-azul); outline-offset: 3px; }
+
+/* pasos */
+.dm-etapas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+.dm-etapa { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: 600; color: var(--dm-texto2); transition: color 240ms ease; }
+.dm-etapa-num {
+  display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%;
+  background: #fff; box-shadow: inset 0 0 0 1.5px var(--dm-filete); font-size: 0.8rem; font-variant-numeric: tabular-nums;
+  transition: background-color 240ms ease, box-shadow 240ms ease, color 240ms ease;
+}
+.dm-etapa-num svg { width: 0.95rem; height: 0.95rem; stroke-width: 3; }
+.dm-etapa-actual { color: var(--dm-tinta); }
+.dm-etapa-actual .dm-etapa-num { background: var(--dm-azul); color: #fff; box-shadow: 0 0 0 5px rgb(7 105 97 / 0.15); }
+.dm-etapa-hecha .dm-etapa-num { background: var(--dm-celeste); color: var(--dm-marino); box-shadow: none; }
+.dm-estado { margin: 1rem 0 0; min-height: 3em; font-size: 1rem; color: var(--dm-tinta); font-weight: 500; text-wrap: pretty; }
+
+/* escenario */
+.dm-escenario { display: grid; gap: 1.25rem; margin-top: 0.75rem; align-items: start; }
+
+/* agenda del medico */
+.dm-agenda {
+  position: relative; overflow: hidden; border-radius: 20px; background: #fff;
+  border: 1px solid var(--dm-filete);
+  box-shadow: 0 1px 2px rgb(8 31 42 / 0.06), 0 24px 48px -24px rgb(8 31 42 / 0.3);
+}
+.dm-agenda-cabeza {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  padding: 0.9rem 1.1rem; border-bottom: 1px solid var(--dm-filete); background: var(--dm-niebla); font-size: 0.85rem; color: var(--dm-texto2);
+}
+.dm-agenda-cabeza b { color: var(--dm-tinta); }
+.dm-agenda-dia { padding: 0.2rem 0.65rem; border-radius: 99px; background: #fff; box-shadow: inset 0 0 0 1px var(--dm-filete); font-weight: 600; color: var(--dm-tinta); }
+.dm-filas { list-style: none; margin: 0; padding: 0.35rem 0; }
+.dm-fila { display: grid; grid-template-columns: 3.2rem 1fr auto; align-items: center; gap: 0.75rem; min-height: 4.1rem; padding: 0.45rem 1.1rem; }
+.dm-fila + .dm-fila { border-top: 1px dashed var(--dm-filete); }
+.dm-hora { font-size: 0.85rem; font-weight: 600; color: var(--dm-texto2); font-variant-numeric: tabular-nums; }
+.dm-cita { display: grid; min-width: 0; padding: 0.45rem 0.7rem; border-left: 3px solid var(--dm-azul); border-radius: 4px 10px 10px 4px; background: rgb(147 234 220 / 0.18); font-size: 0.8rem; color: var(--dm-texto2); }
+.dm-cita b { font-size: 0.92rem; color: var(--dm-tinta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dm-fila-vacia .dm-cita { border-left-color: var(--dm-filete); background: transparent; }
+.dm-cita-nueva { animation: dm-entra 520ms var(--dm-salida) both; }
+@keyframes dm-entra { from { opacity: 0; transform: translateX(-8px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+.dm-sello { padding: 0.2rem 0.6rem; border-radius: 99px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+.dm-sello-ok { background: #def7e8; color: #146c3c; }
+.dm-sello-pendiente { background: #fff4d6; color: #8a5a00; }
+.dm-sello-cambia { animation: dm-sello 600ms var(--dm-salida) both; }
+@keyframes dm-sello { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: none; } }
+
+.dm-libre {
+  grid-column: 2 / 4; display: flex; align-items: center; gap: 0.55rem; min-height: 3rem; padding: 0 0.9rem;
+  border: 1.5px dashed var(--dm-azul); border-radius: 12px; background: rgb(7 105 97 / 0.05);
+  color: var(--dm-azul); font-size: 0.92rem; font-weight: 700; text-align: left;
+  animation: dm-pulso 1.8s ease-in-out infinite;
+  transition: background-color 160ms ease;
+}
+.dm-libre:hover { background: rgb(7 105 97 / 0.1); }
+.dm-libre svg { flex: none; width: 1.15rem; height: 1.15rem; }
+@keyframes dm-pulso { 0%, 100% { box-shadow: 0 0 0 0 rgb(7 105 97 / 0.25); } 50% { box-shadow: 0 0 0 7px rgb(7 105 97 / 0); } }
+
+.dm-elegir { grid-column: 2 / 4; display: grid; gap: 0.5rem; padding: 0.7rem; border-radius: 12px; background: var(--dm-niebla); animation: dm-entra 360ms var(--dm-salida) both; }
+.dm-elegir-titulo { font-size: 0.8rem; font-weight: 700; color: var(--dm-tinta); }
+.dm-elegir-opciones { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.dm-chip {
+  min-height: 2.5rem; padding: 0 0.85rem; border: 0; border-radius: 99px; background: #fff;
+  box-shadow: inset 0 0 0 1px var(--dm-filete); color: var(--dm-tinta); font-size: 0.85rem; font-weight: 600;
+  transition: box-shadow 160ms ease, background-color 160ms ease;
+}
+.dm-chip:hover { background: var(--dm-celeste); box-shadow: none; }
+
+.dm-aviso {
+  position: absolute; left: 50%; bottom: 0.9rem; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 0.55rem; width: max-content; max-width: calc(100% - 1.5rem);
+  padding: 0.6rem 0.95rem; border-radius: 12px; background: var(--dm-marino); color: #e6f2f0; font-size: 0.85rem;
+  box-shadow: 0 16px 30px -12px rgb(8 31 42 / 0.6);
+  animation: dm-toast 520ms 120ms var(--dm-salida) both;
+}
+.dm-aviso svg { flex: none; width: 1.1rem; height: 1.1rem; color: var(--dm-celeste); }
+.dm-aviso b { color: #fff; }
+@keyframes dm-toast { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* telefono del paciente */
+.dm-telefono {
+  justify-self: center; width: min(100%, 17.5rem); padding: 9px; border-radius: 42px; background: var(--dm-marino);
+  box-shadow: 0 2px 4px rgb(8 31 42 / 0.25), 0 36px 60px -24px rgb(8 31 42 / 0.6);
+}
+.dm-telefono-pantalla {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 25rem; border-radius: 34px;
+  background: linear-gradient(165deg, #12424a 0%, #081f2a 70%);
+}
+.dm-isla { position: absolute; z-index: 2; top: 0.6rem; left: 50%; width: 5.5rem; height: 1.45rem; border-radius: 99px; background: #000; transform: translateX(-50%); }
+.dm-bloqueo { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 3.5rem 1.25rem 1.5rem; color: #fff; text-align: center; }
+.dm-reloj { font-family: 'Instrument Sans Variable', ui-sans-serif, sans-serif; font-size: 3.6rem; font-weight: 600; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.dm-fecha { margin-top: 0.35rem; font-size: 0.9rem; color: #a9c2cf; }
+.dm-espera {
+  margin-top: auto; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 0.85rem; border-radius: 14px;
+  background: rgb(255 255 255 / 0.08); font-size: 0.78rem; color: #cfe0e8; text-wrap: balance;
+}
+.dm-espera svg { flex: none; width: 0.95rem; height: 0.95rem; }
+
+.dm-correo { flex: 1; display: flex; flex-direction: column; gap: 0.75rem; padding: 2.75rem 0.85rem 1rem; }
+.dm-notif {
+  display: flex; gap: 0.6rem; align-items: center; padding: 0.7rem; border-radius: 18px;
+  background: rgb(255 255 255 / 0.92); color: var(--dm-texto2); font-size: 0.75rem; line-height: 1.3;
+  animation: dm-baja 600ms var(--dm-salida) both;
+}
+.dm-notif span:last-child { display: grid; }
+.dm-notif b { font-size: 0.82rem; color: var(--dm-tinta); }
+.dm-notif-icono { flex: none; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 10px; background: var(--dm-azul); color: #fff; }
+.dm-notif-icono svg { width: 1rem; height: 1rem; }
+@keyframes dm-baja { from { opacity: 0; transform: translateY(-24px) scale(0.96); } to { opacity: 1; transform: none; } }
+
+.dm-mensaje {
+  display: grid; gap: 0.7rem; padding: 1rem; border-radius: 20px; background: #fff; color: var(--dm-texto); font-size: 0.85rem;
+  animation: dm-entra 520ms 250ms var(--dm-salida) both;
+}
+.dm-mensaje p { margin: 0; color: var(--dm-tinta); font-weight: 500; }
+.dm-mensaje dl { margin: 0; display: grid; gap: 0.35rem; padding: 0.65rem 0.75rem; border-radius: 12px; background: var(--dm-niebla); }
+.dm-mensaje dl div { display: flex; justify-content: space-between; gap: 0.75rem; }
+.dm-mensaje dt { color: var(--dm-texto2); }
+.dm-mensaje dd { margin: 0; font-weight: 700; color: var(--dm-tinta); }
+.dm-confirmar {
+  min-height: 2.9rem; border: 0; border-radius: 12px; background: var(--dm-azul); color: #fff; font-weight: 700; font-size: 0.9rem;
+  animation: dm-pulso 1.8s ease-in-out infinite; transition: background-color 160ms ease;
+}
+.dm-confirmar:hover { background: #05554f; }
+.dm-cancelar { text-align: center; font-size: 0.78rem; color: var(--dm-texto2); }
+.dm-gracias { justify-items: center; text-align: center; padding: 1.4rem 1rem; }
+.dm-gracias svg { width: 2.6rem; height: 2.6rem; color: #1f9d55; animation: dm-sello 600ms var(--dm-salida) both; }
+
+/* cierre de la demostracion */
+.dm-final {
+  display: grid; gap: 1rem; margin-top: 1.5rem; padding: 1.25rem 1.35rem; border-radius: 18px;
+  background: #fff; box-shadow: inset 0 0 0 1px var(--dm-filete);
+  animation: dm-entra 520ms 300ms var(--dm-salida) both;
+}
+.dm-final p { margin: 0; font-size: 1rem; color: var(--dm-texto); text-wrap: pretty; }
+.dm-final b { color: var(--dm-tinta); }
+.dm-final-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+.dm-boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3.1rem; padding: 0 1.4rem;
+  border-radius: 12px; background: var(--dm-azul); color: #fff; font-weight: 700; text-decoration: none;
+  box-shadow: 0 10px 22px -12px rgb(7 105 97 / 0.75); transition: background-color 160ms ease;
+}
+.dm-boton:hover { background: #05554f; }
+.dm-boton svg { width: 1.1rem; height: 1.1rem; }
+.dm-repetir { display: inline-flex; align-items: center; gap: 0.4rem; border: 0; background: none; color: var(--dm-texto2); font-weight: 600; padding: 0.5rem; }
+.dm-repetir:hover { color: var(--dm-tinta); }
+.dm-repetir svg { width: 1rem; height: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dm *, .dm *::before { animation: none !important; transition: none !important; }
+}
+@media (max-width: 819px) {
+  .dm-telefono-pantalla { min-height: 21rem; }
+  .dm-reloj { font-size: 3rem; }
+}
+@media (min-width: 820px) {
+  .dm-escenario { grid-template-columns: minmax(0, 1fr) 17.5rem; gap: 2rem; align-items: center; }
+  .dm-final { grid-template-columns: 1fr auto; align-items: center; }
+}
