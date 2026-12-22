@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { apiFetch, ApiRequestError } from '@/lib/api'
+import { MarcaGoRam } from '@/components/marca'
 import { useAuth, type LoginResponse, type TipoPractica } from '@/lib/auth-context'
 import { BotonesSociales, type CredencialSocial } from '@/components/acceso-social'
 import type { PlanResponse } from '@/types'
@@ -70,6 +71,8 @@ export function RegistroPage() {
   // ?pais=GT desde la pagina de cada pais; sin el, El Salvador
   const [codigoPais, setCodigoPais] = useState<CodigoPais>(() => paisDe(searchParams.get('pais')?.toUpperCase()).codigo)
   const pais = paisDe(codigoPais)
+  // Desde el anuncio (prueba de 7 dias) el pais ya va elegido: menos que llenar
+  const [verPaises, setVerPaises] = useState(() => !esPrueba || !!searchParams.get('pais'))
   const [zonaElegida, setZonaElegida] = useState<string | null>(null)
   const zonaHoraria = zonaElegida && pais.zonas.some((z) => z.id === zonaElegida) ? zonaElegida : pais.zonas[0].id
   const [nombreClinica, setNombreClinica] = useState('')
@@ -232,7 +235,15 @@ export function RegistroPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-carton p-4 py-10">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-carton p-4 py-10">
+      {esPrueba && (
+        <span className="flex items-center gap-2 font-semibold text-tinta">
+          <MarcaGoRam className="size-8" />
+          <span>
+            GR <span className="text-primary">Clinic</span>
+          </span>
+        </span>
+      )}
       <Card className="w-full max-w-2xl">
         {invitacion && (
           <div className="-mt-(--card-spacing) flex items-center gap-2.5 border-b bg-primary/[0.06] px-(--card-spacing) py-3 text-sm text-tinta">
@@ -333,6 +344,16 @@ export function RegistroPage() {
                 )}
               </div>
 
+              {!verPaises ? (
+                <button
+                  type="button"
+                  onClick={() => setVerPaises(true)}
+                  className="-mt-2 flex w-fit items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+                >
+                  <span aria-hidden="true">{pais.bandera}</span>
+                  {pais.nombre} · <span className="underline underline-offset-4">¿Está en otro país?</span>
+                </button>
+              ) : (
               <div className="flex flex-col gap-2">
                 <Label>¿En qué país está su {esIndividual ? 'consultorio' : 'clínica'}?</Label>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup">
@@ -378,6 +399,7 @@ export function RegistroPage() {
                   </p>
                 )}
               </div>
+              )}
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-2 sm:col-span-2">
@@ -397,10 +419,12 @@ export function RegistroPage() {
                     <Input id="nit" required value={nit} onChange={(e) => setNit(e.target.value)} />
                   </div>
                 )}
-                <div className="flex flex-col gap-2 sm:col-span-2">
-                  <Label htmlFor="giro">Giro (opcional)</Label>
-                  <Input id="giro" value={giro} onChange={(e) => setGiro(e.target.value)} />
-                </div>
+                {!esPrueba && (
+                  <div className="flex flex-col gap-2 sm:col-span-2">
+                    <Label htmlFor="giro">Giro (opcional)</Label>
+                    <Input id="giro" value={giro} onChange={(e) => setGiro(e.target.value)} />
+                  </div>
+                )}
                 <div className="flex flex-col gap-2 sm:col-span-2">
                   <Label htmlFor="nombreAdmin">
                     {esIndividual ? 'Su nombre, como aparecerá en citas y recetas' : 'Su nombre (administrador de la clínica)'}
