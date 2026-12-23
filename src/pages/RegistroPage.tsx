@@ -15,6 +15,7 @@ import { invitacionGuardada, olvidarInvitacion } from '@/lib/referido'
 import { LISTA_PAISES, paisDe, type CodigoPais } from '@/lib/pais'
 import { cookiesMeta, idEvento, rastrear } from '@/lib/metaPixel'
 import { campanaGuardada, origenCampana } from '@/lib/campana'
+import { RegistroPrueba } from '@/components/registro/registro-prueba'
 
 interface RegistroClinicaResponse {
   tenantId: string
@@ -53,6 +54,16 @@ function tipoInicial(tipo: string | null, plan: string | null): TipoPractica | n
 }
 
 export function RegistroPage() {
+  const [searchParams] = useSearchParams()
+  // campana de anuncios (/prueba): formulario corto de 4 datos, aparte
+  if (searchParams.get('trial') === '7') {
+    // RegistroPrueba decide: con sesion previa va al panel; recien registrado, a la bienvenida
+    return <RegistroPrueba planInicial={searchParams.get('plan')} />
+  }
+  return <RegistroNormal />
+}
+
+function RegistroNormal() {
   const { sesion, login, iniciarConRespuesta } = useAuth()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
@@ -139,14 +150,15 @@ export function RegistroPage() {
     rastrear('ViewContent', { content_name: esPrueba ? 'Registro prueba 7 dias' : 'Registro' })
   }, [esPrueba])
 
-  // Meta: eligio tipo de practica y plan (tambien cuando ya venian en el enlace)
-  const ultimoPlanMedido = useRef<string | null>(null)
-  useEffect(() => {
+  // Meta: InitiateCheckout cuando empieza a escribir (no al abrir la pagina:
+  // el plan ya viene elegido en el enlace y eso inflaba el conteo)
+  const empezo = useRef(false)
+  function alEscribir() {
+    if (empezo.current) return
+    empezo.current = true
     const plan = planes.find((p) => p.codigo === planCodigo)
-    if (!plan || ultimoPlanMedido.current === plan.codigo) return
-    ultimoPlanMedido.current = plan.codigo
-    rastrear('InitiateCheckout', { value: Number(plan.precioMensual), currency: 'USD', content_name: plan.nombre })
-  }, [planCodigo, planes])
+    rastrear('InitiateCheckout', { value: Number(plan?.precioMensual ?? 0), currency: 'USD', content_name: plan?.nombre })
+  }
 
   const planesVisibles = useMemo(() => {
     if (!tipoPractica) return []
@@ -298,7 +310,7 @@ export function RegistroPage() {
               </p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+            <form onSubmit={handleSubmit} onInput={alEscribir} className="flex flex-col gap-6">
               <button
                 type="button"
                 onClick={() => {

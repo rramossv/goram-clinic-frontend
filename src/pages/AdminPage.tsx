@@ -13,6 +13,7 @@ import { paisDe } from '@/lib/pais'
 import { DIAS_PRUEBA, diasRestantes } from '@/lib/prueba'
 import { enlaceWhatsApp, telefonoWhatsApp } from '@/lib/whatsapp'
 import { toast } from 'sonner'
+import { EmbudoRegistro } from '@/components/admin/embudo-registro'
 import { Ban, Banknote, CheckCircle2, Clock, Copy, Gift, History, LogOut, MoreHorizontal, RotateCcw, Search, Tag, Users } from 'lucide-react'
 
 interface Clinica {
@@ -234,6 +235,7 @@ export function AdminPage() {
           ))}
         </dl>
 
+        <EmbudoRegistro />
         {clinicas && <PruebasSeccion clinicas={clinicas} />}
 
         <GastosSeccion onCambio={() => apiFetch<Resumen>('/api/v1/admin/resumen').then(setResumen).catch(() => {})} />

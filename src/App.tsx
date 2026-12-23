@@ -15,6 +15,7 @@ const LandingPage = perezosa(() => import('@/pages/LandingPage'), 'LandingPage')
 const LoginPage = perezosa(() => import('@/pages/LoginPage'), 'LoginPage')
 const PruebaPage = perezosa(() => import('@/pages/PruebaPage'), 'PruebaPage')
 const RegistroPage = perezosa(() => import('@/pages/RegistroPage'), 'RegistroPage')
+const BienvenidaPage = perezosa(() => import('@/pages/BienvenidaPage'), 'BienvenidaPage')
 const OlvidePasswordPage = perezosa(() => import('@/pages/OlvidePasswordPage'), 'OlvidePasswordPage')
 const RestablecerPasswordPage = perezosa(() => import('@/pages/RestablecerPasswordPage'), 'RestablecerPasswordPage')
 const ActivarPage = perezosa(() => import('@/pages/ActivarPage'), 'ActivarPage')
@@ -77,6 +78,7 @@ function App() {
         <Route path="/cita/:token" element={<MiCitaPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/activar" element={<ActivarPage />} />
+          <Route path="/bienvenida" element={<BienvenidaPage />} />
           <Route path="/pago-wompi" element={<PagoWompiPage />} />
           <Route path="/tarjeta" element={<TarjetaPage />} />
           <Route path="/admin" element={<AdminPage />} />

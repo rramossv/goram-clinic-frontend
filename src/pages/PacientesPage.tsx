@@ -19,7 +19,8 @@ export function PacientesPage() {
   const navigate = useNavigate()
   const [pacientes, setPacientes] = useState<PacienteResponse[]>([])
   const [cargando, setCargando] = useState(true)
-  const [dialogAbierto, setDialogAbierto] = useState(false)
+  // /pacientes?nuevo=1 (desde la bienvenida) abre el formulario de una vez
+  const [dialogAbierto, setDialogAbierto] = useState(() => new URLSearchParams(window.location.search).get('nuevo') === '1')
   const [busqueda, setBusqueda] = useState('')
   const [pagina, setPagina] = useState(1)
 

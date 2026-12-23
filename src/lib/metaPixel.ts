@@ -58,6 +58,12 @@ export function rastrear(evento: string, datos: Record<string, unknown> = {}, ev
   else window.fbq('track', evento, datos)
 }
 
+/** Evento propio (no estandar): pasos del registro que Meta no tiene con nombre. */
+export function rastrearPropio(evento: string, datos: Record<string, unknown> = {}) {
+  if (!window.fbq) return
+  window.fbq('trackCustom', evento, datos)
+}
+
 /** Id unico de evento (deduplicacion navegador/servidor). */
 export function idEvento() {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
