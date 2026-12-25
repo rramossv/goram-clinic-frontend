@@ -13,12 +13,6 @@
     <meta name="apple-mobile-web-app-title" content="GoRam Clinic" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>GoRam Clinic</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap"
-      rel="stylesheet"
-    />
   </head>
   <body>
     <!--
@@ -39,6 +33,42 @@
       FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
     -->
     <div id="root"></div>
+    <!--
+      /prueba en internet lento (anuncios, navegador de Facebook en Android): el titular
+      y la silueta del formulario se pintan con este HTML, sin esperar el JavaScript.
+      App.tsx muestra la misma plantilla mientras baja la pagina, asi no parpadea.
+    -->
+    <style>
+      .pre{min-height:100svh;background:linear-gradient(180deg,#f2f6fa,#fff 70%);font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#2f4356}
+      .pre-barra{background:#081f2a;color:#fff;font-weight:700;font-size:1.15rem;min-height:3.75rem;display:flex;align-items:center;padding:0 1.25rem}
+      .pre-barra b{color:#93eadc}
+      .pre-hero{width:min(1120px,100% - 2.5rem);margin:0 auto;padding:1.25rem 0 2rem}
+      .pre-ante{margin:0 0 .5rem;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#076961}
+      .pre h1{margin:0;font-size:clamp(1.85rem,1.2rem + 3.4vw,3.6rem);font-weight:600;line-height:1.08;letter-spacing:-.035em;color:#0b1d2b}
+      .pre h1 em{font-style:normal;color:#076961}
+      .pre-precio{margin:.7rem 0 1.1rem;font-size:1rem;font-weight:650;line-height:1.4;color:#0b1d2b}
+      .pre-caja{max-width:30rem;padding:1rem;border-radius:20px;background:#fff;border:1px solid #dbe4ec}
+      .pre-caja i{display:block;height:2.75rem;margin:1.6rem 0 0;border-radius:8px;border:1px solid #dbe4ec;background:#fff}
+      .pre-caja i:first-child{margin-top:1.1rem}
+      .pre-caja span{display:flex;align-items:center;justify-content:center;height:3.25rem;margin-top:1.1rem;border-radius:12px;background:#076961;color:#fff;font-weight:600;opacity:.85}
+    </style>
+    <template id="pre-prueba">
+      <div class="pre" aria-busy="true">
+        <div class="pre-barra">GR&nbsp;<b>Clinic</b></div>
+        <div class="pre-hero">
+          <p class="pre-ante">Para médicos con consultorio propio</p>
+          <h1>Cada paciente que no llega es <em>dinero que se pierde.</em></h1>
+          <p class="pre-precio">7 días gratis, sin tarjeta. Después, desde $30/mes.</p>
+          <div class="pre-caja"><i></i><i></i><i></i><i></i><span>Cargando…</span></div>
+        </div>
+      </div>
+    </template>
+    <script>
+      if (location.pathname === '/prueba') {
+        var t = document.getElementById('pre-prueba')
+        document.getElementById('root').appendChild(t.content.cloneNode(true))
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

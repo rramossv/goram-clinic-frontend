@@ -7,7 +7,7 @@ import { origenCampana } from '@/lib/campana'
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:8080'
 
-export type PasoRegistro = 'ABRIO' | 'EMPEZO' | 'ENVIO' | 'ERROR_CLIENTE' | 'ERROR_RED'
+export type PasoRegistro = 'ABRIO' | 'VIO' | 'EMPEZO' | 'ENVIO' | 'ERROR_CLIENTE' | 'ERROR_RED' | 'SALIO'
 
 export function nuevoIntento() {
   return idEvento()
@@ -17,7 +17,7 @@ export function anotarPaso(
   paso: PasoRegistro,
   intento: string,
   prueba: boolean,
-  extra: { tipoError?: string; campo?: string } = {},
+  extra: { tipoError?: string; campo?: string; segundos?: number } = {},
 ) {
   try {
     void fetch(`${BASE}/api/v1/publico/registro-eventos`, {

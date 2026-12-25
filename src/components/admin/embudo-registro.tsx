@@ -19,10 +19,12 @@ interface Embudo {
     prueba: boolean
     plan: string | null
   }[]
+  salidas?: { dispositivo: string; personas: number; medianaSegundos: number | null; vieronFormulario: number }[]
 }
 
 const PASOS = [
-  { paso: 'ABRIO', etiqueta: 'Abrieron el formulario' },
+  { paso: 'ABRIO', etiqueta: 'Abrieron la página del registro' },
+  { paso: 'VIO', etiqueta: 'Vieron el formulario en pantalla' },
   { paso: 'EMPEZO', etiqueta: 'Empezaron a escribir' },
   { paso: 'ENVIO', etiqueta: 'Tocaron "Empezar"' },
   { paso: 'COMPLETO', etiqueta: 'Se registraron' },
@@ -43,6 +45,19 @@ function campana(origen: string | null) {
   if (!origen) return 'Directo'
   const q = new URLSearchParams(origen)
   return [q.get('utm_source'), q.get('utm_campaign'), q.get('utm_content')].filter(Boolean).join(' · ') || origen
+}
+
+const DISPOSITIVOS: Record<string, string> = {
+  facebook: 'Navegador de Facebook',
+  instagram: 'Navegador de Instagram',
+  android: 'Android',
+  iphone: 'iPhone',
+  escritorio: 'Computadora',
+}
+
+function duracion(seg: number | null) {
+  if (seg == null) return '—'
+  return seg < 60 ? `${seg} s` : `${Math.floor(seg / 60)} min ${seg % 60} s`
 }
 
 function fechaHora(iso: string) {
@@ -105,6 +120,26 @@ export function EmbudoRegistro() {
               )
             })}
             <p className="text-xs text-muted-foreground">Personas distintas en el formulario de la prueba de 7 días.</p>
+
+            {datos.salidas && datos.salidas.length > 0 && (
+              <div className="mt-2">
+                <h3 className="text-sm font-medium text-tinta">Se fueron sin escribir nada</h3>
+                <ul className="mt-1 divide-y text-sm">
+                  {datos.salidas.map((s) => (
+                    <li key={s.dispositivo} className="flex justify-between gap-3 py-1.5">
+                      <span>
+                        {DISPOSITIVOS[s.dispositivo] ?? s.dispositivo}
+                        <span className="text-xs text-muted-foreground"> · {s.vieronFormulario} vieron el formulario</span>
+                      </span>
+                      <span className="tabular-nums">
+                        {s.personas} <span className="text-xs text-muted-foreground">· estuvieron {duracion(s.medianaSegundos)}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-1 text-xs text-muted-foreground">Tiempo típico (mediana) antes de irse.</p>
+              </div>
+            )}
           </div>
 
           <div>

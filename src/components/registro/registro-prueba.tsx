@@ -1,7 +1,9 @@
 // Registro de la prueba de 7 dias (campana de anuncios). Solo 4 datos y todo
 // en una pantalla de celular: el resto (nombre del consultorio, especialidad)
 // se pide despues, en la bienvenida, y se puede saltar.
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+// FormularioPrueba vive tambien dentro de /prueba (sin cambiar de pagina);
+// RegistroPrueba es la pagina /registro?trial=7 con el mismo formulario.
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, Loader2 } from 'lucide-react'
 import { apiFetch, ApiRequestError } from '@/lib/api'
@@ -86,12 +88,23 @@ const claseInput = (conError: boolean) =>
     conError ? 'border-destructive focus:border-destructive focus:ring-destructive/15' : 'border-input',
   )
 
-export function RegistroPrueba({ planInicial }: { planInicial: string | null }) {
-  const { login, sesion } = useAuth()
-  // solo quien ya tenia sesion al abrir el formulario va directo al panel
-  const [yaTeniaSesion] = useState(() => !!sesion)
+export type FormularioPruebaRef = { enfocar: () => void }
+
+type FormularioProps = {
+  plan: string
+  /** 'landing': dentro de /prueba (la pagina ya manda su ViewContent). */
+  variante?: 'pagina' | 'landing'
+  encabezado?: ReactNode
+  className?: string
+}
+
+export const FormularioPrueba = forwardRef<FormularioPruebaRef, FormularioProps>(function FormularioPrueba(
+  { plan: planPedido, variante = 'pagina', encabezado, className },
+  ref,
+) {
+  const { login } = useAuth()
   const navigate = useNavigate()
-  const plan = planInicial && PRECIOS[planInicial] ? planInicial : 'CONSULTORIO'
+  const plan = PRECIOS[planPedido] ? planPedido : 'CONSULTORIO'
   const [valores, setValores] = useState<Record<Campo, string>>({ nombre: '', email: '', telefono: '', password: '' })
   const [errores, setErrores] = useState<Partial<Record<Campo, string>>>({})
   const [general, setGeneral] = useState<ReactNode>(null)
@@ -100,6 +113,8 @@ export function RegistroPrueba({ planInicial }: { planInicial: string | null }) 
   const [intentoEnvio, setIntentoEnvio] = useState(false)
   const intento = useRef(nuevoIntento())
   const empezo = useRef(false)
+  const completo = useRef(false)
+  const formRef = useRef<HTMLFormElement>(null)
   const refs = {
     nombre: useRef<HTMLInputElement>(null),
     email: useRef<HTMLInputElement>(null),
@@ -107,9 +122,50 @@ export function RegistroPrueba({ planInicial }: { planInicial: string | null }) 
     password: useRef<HTMLInputElement>(null),
   }
 
+  useImperativeHandle(ref, () => ({
+    enfocar() {
+      formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      const primero = (['nombre', 'email', 'telefono', 'password'] as Campo[]).find((c) => !valores[c]) ?? 'nombre'
+      window.setTimeout(() => refs[primero].current?.focus({ preventScroll: true }), 350)
+    },
+  }))
+
   useEffect(() => {
-    rastrear('ViewContent', { content_name: 'Registro prueba 7 dias' })
+    const inicio = Date.now()
+    if (variante === 'pagina') rastrear('ViewContent', { content_name: 'Registro prueba 7 dias' })
     anotarPaso('ABRIO', intento.current, true)
+
+    // VIO: el formulario de verdad estuvo en pantalla (no solo que abrio la pagina)
+    let visto = false
+    const el = formRef.current
+    const obs =
+      el && typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([e]) => {
+              if (e.isIntersecting && !visto) {
+                visto = true
+                anotarPaso('VIO', intento.current, true)
+                rastrearPropio('FormularioVisto', { content_name: plan })
+                obs?.disconnect()
+              }
+            },
+            { threshold: 0.4 },
+          )
+        : null
+    if (el && obs) obs.observe(el)
+
+    // SALIO: cuantos segundos estuvo antes de irse (cada vez que esconde la pagina; vale el mayor)
+    const alEsconder = () => {
+      if (document.visibilityState === 'hidden' && !completo.current) {
+        anotarPaso('SALIO', intento.current, true, { segundos: Math.round((Date.now() - inicio) / 1000) })
+      }
+    }
+    document.addEventListener('visibilitychange', alEsconder)
+    return () => {
+      obs?.disconnect()
+      document.removeEventListener('visibilitychange', alEsconder)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   function cambiar(campo: Campo, valor: string) {
@@ -201,6 +257,7 @@ export function RegistroPrueba({ planInicial }: { planInicial: string | null }) 
       return
     }
 
+    completo.current = true
     olvidarInvitacion()
     rastrear('CompleteRegistration', { content_name: plan, value: PRECIOS[plan], currency: 'USD', status: 'prueba' })
     rastrear('StartTrial', { value: PRECIOS[plan], currency: 'USD', predicted_ltv: PRECIOS[plan] * 12 }, eventoPrueba)
@@ -213,29 +270,18 @@ export function RegistroPrueba({ planInicial }: { planInicial: string | null }) 
     }
   }
 
-  if (yaTeniaSesion) return <Navigate to="/panel" replace />
-
   const err = (c: Campo) => (errores[c] ? { 'aria-invalid': true, 'aria-describedby': `${c}-error` } : {})
 
   return (
-    <div className="flex min-h-[100svh] justify-center bg-carton px-4 pt-4 pb-6 sm:items-center sm:py-10">
-      <div className="w-full max-w-[400px]">
-        <Link to="/prueba" className="mb-3 flex w-fit items-center gap-2 font-semibold text-tinta">
-          <MarcaGoRam className="size-7" />
-          <span>
-            GR <span className="text-primary">Clinic</span>
-          </span>
-        </Link>
-
-        <form noValidate onSubmit={enviar} className="flex flex-col gap-3 sm:rounded-2xl sm:border sm:bg-card sm:p-7 sm:shadow-sm">
-          <div>
-            <h1 className="font-heading text-[22px] leading-tight font-semibold text-balance text-tinta">
-              Pruebe GR Clinic 7 días gratis, sin tarjeta
-            </h1>
-            {plan === 'CONSULTORIO_PRO' && (
-              <p className="mt-1 text-[13px] text-muted-foreground">Plan Consultorio Pro · lo puede cambiar después</p>
-            )}
-          </div>
+        <form ref={formRef} id="registro" noValidate onSubmit={enviar} className={cn('flex scroll-mt-4 flex-col gap-3', className)}>
+          {(encabezado || plan === 'CONSULTORIO_PRO') && (
+            <div>
+              {encabezado}
+              {plan === 'CONSULTORIO_PRO' && (
+                <p className="mt-1 text-[13px] text-muted-foreground">Plan Consultorio Pro · lo puede cambiar después</p>
+              )}
+            </div>
+          )}
 
           <Fila id="nombre" etiqueta="Su nombre" error={errores.nombre}>
             <input
@@ -340,7 +386,7 @@ export function RegistroPrueba({ planInicial }: { planInicial: string | null }) 
             {enviando ? 'Creando su cuenta…' : 'Empezar mi prueba gratis'}
           </button>
 
-          <p className="text-center text-[11.5px] tracking-tight whitespace-nowrap text-muted-foreground">Sin tarjeta · Cancele cuando quiera · Hecho en El Salvador</p>
+          <p className="text-center text-[11.5px] tracking-tight text-muted-foreground">Sin tarjeta · Cancele cuando quiera · Le ayudamos a configurarlo</p>
           <p className="text-center text-[11.5px] leading-snug text-muted-foreground/90">
             Al continuar acepta los{' '}
             <a href="/terminos" target="_blank" rel="noopener" className="underline underline-offset-2">
@@ -353,6 +399,35 @@ export function RegistroPrueba({ planInicial }: { planInicial: string | null }) 
             .
           </p>
         </form>
+  )
+})
+
+/** Pagina /registro?trial=7: el mismo formulario, solo con la marca arriba. */
+export function RegistroPrueba({ planInicial }: { planInicial: string | null }) {
+  const { sesion } = useAuth()
+  // solo quien ya tenia sesion al abrir el formulario va directo al panel
+  const [yaTeniaSesion] = useState(() => !!sesion)
+  if (yaTeniaSesion) return <Navigate to="/panel" replace />
+
+  return (
+    <div className="flex min-h-[100svh] justify-center bg-carton px-4 pt-4 pb-6 sm:items-center sm:py-10">
+      <div className="w-full max-w-[400px]">
+        <Link to="/prueba" className="mb-3 flex w-fit items-center gap-2 font-semibold text-tinta">
+          <MarcaGoRam className="size-7" />
+          <span>
+            GR <span className="text-primary">Clinic</span>
+          </span>
+        </Link>
+
+        <FormularioPrueba
+          plan={planInicial ?? 'CONSULTORIO'}
+          className="sm:rounded-2xl sm:border sm:bg-card sm:p-7 sm:shadow-sm"
+          encabezado={
+            <h1 className="font-heading text-[22px] leading-tight font-semibold text-balance text-tinta">
+              Pruebe GR Clinic 7 días gratis, sin tarjeta
+            </h1>
+          }
+        />
 
         <p className="mt-4 text-center text-sm text-muted-foreground">
           ¿Ya tiene cuenta?{' '}

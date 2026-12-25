@@ -51,6 +51,9 @@ const ImprimirConsentimientoPage = perezosa(() => import('@/pages/ImpresionPages
 
 /** Mientras baja una pantalla: la marca respirando, sin saltos de diseño. */
 function Cargando() {
+  // /prueba: la misma silueta que ya pinto index.html, para que no parpadee
+  const pre = typeof document !== 'undefined' && location.pathname === '/prueba' ? document.getElementById('pre-prueba') : null
+  if (pre instanceof HTMLTemplateElement) return <div dangerouslySetInnerHTML={{ __html: pre.innerHTML }} />
   return (
     <div className="flex min-h-[60svh] items-center justify-center" role="status" aria-label="Cargando">
       <MarcaGoRam className="size-10 animate-pulse opacity-80" />

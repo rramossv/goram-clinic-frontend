@@ -26,7 +26,8 @@ function etapaDe(paso: Paso) {
   return 3
 }
 
-export function DemoAgenda({ destino, textoBoton }: { destino: string; textoBoton: string }) {
+// alElegir: en /prueba el boton final no cambia de pagina, sube al formulario.
+export function DemoAgenda({ destino, textoBoton, alElegir }: { destino: string; textoBoton: string; alElegir?: () => void }) {
   const [paso, setPaso] = useState<Paso>('agendar')
   const [paciente, setPaciente] = useState<string>(PACIENTES[0])
   const temporizador = useRef<number | null>(null)
@@ -229,7 +230,17 @@ export function DemoAgenda({ destino, textoBoton }: { destino: string; textoBoto
             <b>Eso es GR Clinic.</b> Usted agenda, el sistema recuerda y su paciente confirma, todos los días, sin llamadas.
           </p>
           <div className="dm-final-acciones">
-            <Link to={destino} className="dm-boton">
+            <Link
+              to={destino}
+              className="dm-boton"
+              onClick={
+                alElegir &&
+                ((e) => {
+                  e.preventDefault()
+                  alElegir()
+                })
+              }
+            >
               {textoBoton}
               <ArrowRight aria-hidden="true" />
             </Link>
