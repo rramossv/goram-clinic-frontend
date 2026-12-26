@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
+import { sistemaDelCodigo } from '@/lib/cie11'
 import { useParams, useSearchParams } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { toBlob } from 'html-to-image'
@@ -372,7 +373,7 @@ export function ImprimirRecetaPage() {
             {c.diagnosticos.length > 0 && (
               <p className="col-span-2">
                 <span className="text-slate-500">Dx: </span>
-                {c.diagnosticos.map((d) => (d.codigo ? `${d.descripcion} (${d.codigo})` : d.descripcion)).join('; ')}
+                {c.diagnosticos.map((d) => (d.codigo ? `${d.descripcion} (${sistemaDelCodigo(d.codigo)} ${d.codigo})` : d.descripcion)).join('; ')}
               </p>
             )}
           </section>

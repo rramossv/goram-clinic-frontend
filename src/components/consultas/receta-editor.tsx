@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import type { RecetaItem } from '@/types'
-import { normalizar } from '@/lib/cie10'
+import { normalizar } from '@/lib/normalizar'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { History, Plus, Trash2 } from 'lucide-react'

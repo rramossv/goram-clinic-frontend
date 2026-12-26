@@ -1,6 +1,6 @@
-import { useId, useMemo, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react'
 import type { DiagnosticoItem } from '@/types'
-import { buscarCie10 } from '@/lib/cie10'
+import { buscarCie11, cargarCatalogoCie11, catalogoCie11Cargado, sistemaDelCodigo } from '@/lib/cie11'
 import { cn } from '@/lib/utils'
 import { Plus, Search, X } from 'lucide-react'
 
@@ -14,8 +14,19 @@ export function DiagnosticoEditor({ valor, onChange }: Props) {
   const [abierto, setAbierto] = useState(false)
   const [activo, setActivo] = useState(0)
   const listaId = useId()
+  const [catalogoListo, setCatalogoListo] = useState(catalogoCie11Cargado)
 
-  const resultados = useMemo(() => buscarCie10(texto, 12), [texto])
+  // el catalogo completo (unos 17 000 codigos) se baja una sola vez, al entrar a la consulta
+  useEffect(() => {
+    if (catalogoListo) return
+    let vivo = true
+    cargarCatalogoCie11().then(() => vivo && setCatalogoListo(catalogoCie11Cargado()))
+    return () => {
+      vivo = false
+    }
+  }, [catalogoListo])
+
+  const resultados = useMemo(() => buscarCie11(texto, 12), [texto, catalogoListo])
   const opciones: DiagnosticoItem[] = [
     ...resultados.map((r) => ({ codigo: r.codigo, descripcion: r.descripcion })),
     ...(texto.trim().length > 2 ? [{ codigo: null, descripcion: texto.trim() }] : []),
@@ -54,7 +65,10 @@ export function DiagnosticoEditor({ valor, onChange }: Props) {
             <li key={`${d.codigo}-${d.descripcion}`} className="flex items-center gap-3 px-3 py-2.5">
               <span className="w-5 text-xs font-medium text-muted-foreground tabular-nums">{i + 1}.</span>
               {d.codigo ? (
-                <span className="inline-flex h-6 min-w-14 items-center justify-center rounded-[4px] bg-info-suave px-1.5 font-mono text-xs font-semibold text-info ring-1 ring-info/20 ring-inset">
+                <span
+                  title={sistemaDelCodigo(d.codigo)}
+                  className="inline-flex h-6 min-w-14 items-center justify-center rounded-[4px] bg-info-suave px-1.5 font-mono text-xs font-semibold text-info ring-1 ring-info/20 ring-inset"
+                >
                   {d.codigo}
                 </span>
               ) : (
@@ -63,6 +77,7 @@ export function DiagnosticoEditor({ valor, onChange }: Props) {
               <span className="min-w-0 flex-1 text-sm text-tinta">
                 {d.descripcion}
                 {i === 0 && valor.length > 1 && <span className="ml-2 text-xs text-muted-foreground">Principal</span>}
+                {d.codigo && sistemaDelCodigo(d.codigo) === 'CIE-10' && <span className="ml-2 text-xs text-muted-foreground">CIE-10 (registro anterior)</span>}
               </span>
               <button
                 type="button"
@@ -87,7 +102,7 @@ export function DiagnosticoEditor({ valor, onChange }: Props) {
             aria-autocomplete="list"
             aria-label="Buscar diagnóstico"
             value={texto}
-            placeholder={valor.length ? 'Agregar otro diagnóstico…' : 'Buscar por nombre o código CIE-10 (ej. faringitis, J02)'}
+            placeholder={valor.length ? 'Agregar otro diagnóstico…' : 'Buscar por nombre o código CIE-11 (ej. faringitis, CA02)'}
             onChange={(e) => {
               setTexto(e.target.value)
               setAbierto(true)
@@ -114,7 +129,7 @@ export function DiagnosticoEditor({ valor, onChange }: Props) {
                 className={cn('flex cursor-pointer items-center gap-3 rounded-md px-2.5 py-2 text-sm', i === activo && 'bg-accent')}
               >
                 {o.codigo ? (
-                  <span className="w-14 shrink-0 font-mono text-xs font-semibold text-info">{o.codigo}</span>
+                  <span className="w-16 shrink-0 font-mono text-xs font-semibold text-info">{o.codigo}</span>
                 ) : (
                   <Plus className="ml-0.5 size-4 shrink-0 text-muted-foreground" />
                 )}
@@ -125,7 +140,8 @@ export function DiagnosticoEditor({ valor, onChange }: Props) {
         )}
       </div>
       <p className="text-xs text-muted-foreground">
-        Escriba «pediatría» para ver códigos frecuentes de atención infantil. Si el diagnóstico no aparece, escríbalo y agréguelo sin código.
+        Catálogo CIE-11 completo de la OMS. Aparecen primero los diagnósticos frecuentes; también encuentra el código CIE-10 de siempre (ej. J02).
+        Escriba «pediatría» para ver los de atención infantil. Si el diagnóstico no aparece, escríbalo y agréguelo sin código.
       </p>
     </div>
   )

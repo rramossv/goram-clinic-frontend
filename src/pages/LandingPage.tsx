@@ -48,7 +48,7 @@ const AGENDA = [
 
 const CONSULTA = [
   { icon: ClipboardList, texto: 'Signos vitales con el valor de la consulta anterior al lado, e IMC calculado.' },
-  { icon: Stethoscope, texto: 'Diagnóstico con buscador CIE-10 y plantillas para sus consultas frecuentes.' },
+  { icon: Stethoscope, texto: 'Diagnóstico con buscador CIE-11 y plantillas para sus consultas frecuentes.' },
   { icon: Mic, texto: 'Dicte las notas con la voz; lo escrito se guarda como borrador si se va la luz.' },
 ] as const
 

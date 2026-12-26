@@ -1,4 +1,5 @@
 import type { ConsultaResponse } from '@/types'
+import { sistemaDelCodigo } from '@/lib/cie11'
 import { clasificacionImc, evaluarSigno, fechaLarga, imc, presion, tieneSignos, type Tono } from '@/lib/clinica'
 import { detalleItem } from '@/components/consultas/receta-editor'
 import { cn } from '@/lib/utils'
@@ -63,8 +64,13 @@ export function ListaDiagnosticos({ consulta }: { consulta: ConsultaResponse }) 
     <div className="flex flex-col gap-1.5">
       {consulta.diagnosticos.map((d) => (
         <p key={`${d.codigo}-${d.descripcion}`} className="flex items-baseline gap-2.5 text-sm">
-          {d.codigo && <span className="font-mono text-xs font-semibold text-info">{d.codigo}</span>}
+          {d.codigo && (
+            <span title={sistemaDelCodigo(d.codigo)} className="font-mono text-xs font-semibold text-info">
+              {d.codigo}
+            </span>
+          )}
           <span className="text-tinta">{d.descripcion}</span>
+          {d.codigo && sistemaDelCodigo(d.codigo) === 'CIE-10' && <span className="text-xs text-muted-foreground">CIE-10</span>}
         </p>
       ))}
       {consulta.diagnostico && <p className="text-sm whitespace-pre-wrap text-muted-foreground">{consulta.diagnostico}</p>}

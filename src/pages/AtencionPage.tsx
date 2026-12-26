@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { aCie11 } from '@/lib/cie11'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { apiFetch, ApiRequestError } from '@/lib/api'
 import type { CitaResponse, ConsultaResponse, DiagnosticoItem, PacienteResponse, PlantillaConsulta, PlantillaConsultaDatos, RecetaItem } from '@/types'
@@ -306,7 +307,10 @@ export function AtencionPage() {
       motivoConsulta: f.motivoConsulta.trim() ? f.motivoConsulta : (d.motivoConsulta ?? ''),
       notas: unir(f.notas, d.notas),
       examenFisico: unir(f.examenFisico, d.examenFisico),
-      diagnosticos: [...f.diagnosticos, ...d.diagnosticos.filter((n) => !f.diagnosticos.some((x) => x.codigo === n.codigo && x.descripcion === n.descripcion))],
+      diagnosticos: [
+        ...f.diagnosticos,
+        ...d.diagnosticos.map(aCie11).filter((n) => !f.diagnosticos.some((x) => x.codigo === n.codigo && x.descripcion === n.descripcion)),
+      ],
       diagnostico: unir(f.diagnostico, d.diagnostico),
       recetaItems: [...f.recetaItems.filter((r) => r.medicamento.trim()), ...d.recetaItems.map((r) => ({ ...r }))],
       indicaciones: unir(f.indicaciones, d.indicaciones),
